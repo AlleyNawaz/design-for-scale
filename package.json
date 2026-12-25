@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "lint": "eslint .",
+    "validate:qbank": "node scripts/validate-qbank.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

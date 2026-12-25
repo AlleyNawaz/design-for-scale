@@ -112,13 +112,26 @@ describe('Design for Scale platform integration', () => {
     expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
   });
 
-  it('opens interviews and reveals progressive hints', async () => {
+  it('opens interviews Question Bank, reads a complete answer, views 27 companies, and tests Mock/Timed Studio', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.click(getNavButton('Interviews'));
     expect(await screen.findByRole('heading', { name: 'Interview preparation' })).toBeInTheDocument();
 
+    // Default tab: Question Bank lazy loads all 19 shards
+    expect(await screen.findByText(/69 \/ 10,200/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Why RAM Is Much Faster Than SSD Storage/i }));
+    expect(await screen.findByRole('heading', { name: 'Detailed technical explanation' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Follow-up questions and answers' })).toBeInTheDocument();
+
+    // Companies (27) hub
+    await user.click(screen.getByRole('tab', { name: 'Companies (27)' }));
+    expect(await screen.findByText('Google')).toBeInTheDocument();
+    expect(screen.getByText('Yahoo')).toBeInTheDocument();
+
+    // Switch to Mock & Timed Studio tab
+    await user.click(screen.getByRole('tab', { name: 'Mock & Timed Studio' }));
     await user.click(screen.getByRole('button', { name: /Show hint/i }));
     expect(screen.getByText('Hints')).toBeInTheDocument();
 

@@ -36,6 +36,13 @@ const InterviewSessionSchema = z.object({
   completedAt: z.string(),
 });
 
+const QBankAttemptSchema = z.object({
+  status: z.enum(['mastered', 'needs_review']),
+  attempts: z.number().int().min(1),
+  lastAttemptAt: z.string(),
+  note: z.string().optional(),
+});
+
 const LearningStateSchema = z.object({
   progress: z.record(z.string(), LessonProgressSchema),
   topicStatuses: z.record(z.string(), TopicStatusSchema).default({}),
@@ -48,6 +55,8 @@ const LearningStateSchema = z.object({
   completedExercises: z.array(z.string()).default([]),
   missedInterviewIds: z.array(z.string()).default([]),
   interviewHistory: z.array(InterviewSessionSchema).default([]),
+  qbankBookmarks: z.array(z.string()).default([]),
+  qbankAttempts: z.record(z.string(), QBankAttemptSchema).default({}),
   activePathId: z.string(),
   dailyGoalMinutes: z.number().int().min(5).max(240),
   studyMinutesToday: z.number().int().min(0),
@@ -61,6 +70,7 @@ const LearningStateSchema = z.object({
 
 export type LessonProgress = z.infer<typeof LessonProgressSchema>;
 export type InterviewSessionEntry = z.infer<typeof InterviewSessionSchema>;
+export type QBankAttempt = z.infer<typeof QBankAttemptSchema>;
 type PersistedLearning = z.infer<typeof LearningStateSchema>;
 
 function todayIsoDate(): string {
@@ -79,6 +89,8 @@ const DEFAULT_STATE: PersistedLearning = {
   completedExercises: [],
   missedInterviewIds: [],
   interviewHistory: [],
+  qbankBookmarks: [],
+  qbankAttempts: {},
   activePathId: LEARNING_PATHS[0].id,
   dailyGoalMinutes: 25,
   studyMinutesToday: 0,
@@ -130,6 +142,9 @@ type Action =
   | { type: 'DELETE_NOTE'; lessonId: string }
   | { type: 'MARK_INTERVIEW_PRACTICED'; interviewId: string }
   | { type: 'LOG_INTERVIEW_SESSION'; entry: InterviewSessionEntry }
+  | { type: 'TOGGLE_QBANK_BOOKMARK'; questionId: string }
+  | { type: 'RECORD_QBANK_ATTEMPT'; questionId: string; status: 'mastered' | 'needs_review' }
+  | { type: 'SAVE_QBANK_NOTE'; questionId: string; note: string }
   | { type: 'RESET_LEARNING' };
 
 function touchToday(days: string[]): string[] {
@@ -345,6 +360,47 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
         interviewHistory: [action.entry, ...state.interviewHistory].slice(0, 50),
       };
     }
+    case 'TOGGLE_QBANK_BOOKMARK': {
+      const exists = state.qbankBookmarks.includes(action.questionId);
+      return {
+        ...state,
+        qbankBookmarks: exists
+          ? state.qbankBookmarks.filter((id) => id !== action.questionId)
+          : [action.questionId, ...state.qbankBookmarks],
+      };
+    }
+    case 'RECORD_QBANK_ATTEMPT': {
+      const prev = state.qbankAttempts[action.questionId];
+      return {
+        ...state,
+        studyDays: touchToday(state.studyDays),
+        studyMinutesToday: state.studyMinutesToday + 5,
+        qbankAttempts: {
+          ...state.qbankAttempts,
+          [action.questionId]: {
+            status: action.status,
+            attempts: (prev?.attempts ?? 0) + 1,
+            lastAttemptAt: now,
+            note: prev?.note,
+          },
+        },
+      };
+    }
+    case 'SAVE_QBANK_NOTE': {
+      const prev = state.qbankAttempts[action.questionId];
+      return {
+        ...state,
+        qbankAttempts: {
+          ...state.qbankAttempts,
+          [action.questionId]: {
+            status: prev?.status ?? 'needs_review',
+            attempts: prev?.attempts ?? 1,
+            lastAttemptAt: prev?.lastAttemptAt ?? now,
+            note: action.note,
+          },
+        },
+      };
+    }
     case 'RESET_LEARNING':
       return DEFAULT_STATE;
     default:
@@ -381,6 +437,8 @@ interface LearningContextValue {
   completedExercises: string[];
   missedInterviewIds: string[];
   interviewHistory: InterviewSessionEntry[];
+  qbankBookmarks: string[];
+  qbankAttempts: Record<string, QBankAttempt>;
   recentTopics: string[];
   activePathId: string;
   dailyGoalMinutes: number;
@@ -415,6 +473,9 @@ interface LearningContextValue {
   deleteNote: (lessonId: string) => void;
   markInterviewPracticed: (interviewId: string) => void;
   logInterviewSession: (entry: InterviewSessionEntry) => void;
+  toggleQBankBookmark: (questionId: string) => void;
+  recordQBankAttempt: (questionId: string, status: 'mastered' | 'needs_review') => void;
+  saveQBankNote: (questionId: string, note: string) => void;
   resetLearning: () => void;
 }
 
@@ -563,6 +624,21 @@ export function LearningProvider({ children }: { children: ReactNode }) {
         : `Logged (${entry.selfScore}/10) — strong pass`,
     );
   }, []);
+  const toggleQBankBookmark = useCallback(
+    (questionId: string) => {
+      const exists = state.qbankBookmarks.includes(questionId);
+      dispatch({ type: 'TOGGLE_QBANK_BOOKMARK', questionId });
+      toast(exists ? 'Question bookmark removed' : 'Question bookmarked');
+    },
+    [state.qbankBookmarks],
+  );
+  const recordQBankAttempt = useCallback((questionId: string, status: 'mastered' | 'needs_review') => {
+    dispatch({ type: 'RECORD_QBANK_ATTEMPT', questionId, status });
+    toast.success(status === 'mastered' ? 'Marked mastered' : 'Added to revision queue');
+  }, []);
+  const saveQBankNote = useCallback((questionId: string, note: string) => {
+    dispatch({ type: 'SAVE_QBANK_NOTE', questionId, note });
+  }, []);
   const resetLearning = useCallback(() => {
     dispatch({ type: 'RESET_LEARNING' });
     toast.success('Learning progress reset');
@@ -581,6 +657,8 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       completedExercises: state.completedExercises,
       missedInterviewIds: state.missedInterviewIds,
       interviewHistory: state.interviewHistory,
+      qbankBookmarks: state.qbankBookmarks,
+      qbankAttempts: state.qbankAttempts,
       recentTopics: state.recentTopics,
       activePathId: state.activePathId,
       dailyGoalMinutes: state.dailyGoalMinutes,
@@ -615,6 +693,9 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       deleteNote,
       markInterviewPracticed,
       logInterviewSession,
+      toggleQBankBookmark,
+      recordQBankAttempt,
+      saveQBankNote,
       resetLearning,
     }),
     [
@@ -645,6 +726,9 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       deleteNote,
       markInterviewPracticed,
       logInterviewSession,
+      toggleQBankBookmark,
+      recordQBankAttempt,
+      saveQBankNote,
       resetLearning,
     ],
   );

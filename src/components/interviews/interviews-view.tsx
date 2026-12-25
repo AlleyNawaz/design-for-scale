@@ -11,6 +11,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { QBankBrowser } from '@/components/qbank/qbank-browser';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { INTERVIEW_QUESTIONS } from '@/data/curriculum/interviews';
@@ -22,7 +23,7 @@ import {
 } from '@/data/roadmap/sections-part3';
 import { useLearning } from '@/state/learning-store';
 
-type PrepTab = 'mock' | 'behavioral' | 'sections' | 'framework';
+type PrepTab = 'qbank' | 'companies' | 'mock' | 'behavioral' | 'sections' | 'framework';
 type PracticeMode = 'study' | 'practice' | 'mock' | 'timed' | 'revision';
 
 const CATEGORIES = [
@@ -58,7 +59,7 @@ export function InterviewsView({
     logInterviewSession,
   } = useLearning();
 
-  const [prepTab, setPrepTab] = useState<PrepTab>('mock');
+  const [prepTab, setPrepTab] = useState<PrepTab>('qbank');
   const [mode, setMode] = useState<PracticeMode>('mock');
   const [category, setCategory] = useState<string>('All');
   const [activeId, setActiveId] = useState<string>(INTERVIEW_QUESTIONS[0].id);
@@ -176,6 +177,8 @@ export function InterviewsView({
 
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Interview preparation tabs">
           {([
+            ['qbank', 'Question Bank'],
+            ['companies', 'Companies (27)'],
             ['mock', 'Mock & Timed Studio'],
             ['sections', 'Roadmap Questions'],
             ['behavioral', 'Behavioral & Senior (STAR)'],
@@ -198,6 +201,10 @@ export function InterviewsView({
             </button>
           ))}
         </div>
+
+        {/* Scalable Answer-Complete Question Bank & 27 Company Tracks */}
+        {prepTab === 'qbank' ? <QBankBrowser mode="questions" onOpenLesson={onOpenLesson} /> : null}
+        {prepTab === 'companies' ? <QBankBrowser mode="companies" onOpenLesson={onOpenLesson} /> : null}
 
         {/* Mock / Study / Practice / Timed / Revision Studio */}
         {prepTab === 'mock' ? (
