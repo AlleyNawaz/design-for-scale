@@ -1,71 +1,132 @@
 @import "tailwindcss";
 
-/* Metric-matched fallbacks to prevent layout shift when web fonts swap */
+/* Metric-matched fallbacks to prevent layout shift on web font swap */
 @font-face {
-  font-family: "IBM Plex Sans Fallback";
+  font-family: "Inter Fallback";
   src: local("Helvetica Neue"), local("Arial"), local("Segoe UI");
-  size-adjust: 100.8%;
-  ascent-override: 101%;
-  descent-override: 27%;
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "IBM Plex Mono Fallback";
+  font-family: "JetBrains Mono Fallback";
   src: local("Menlo"), local("SFMono-Regular"), local("Consolas"), local("Courier New");
-  size-adjust: 99.5%;
+  size-adjust: 100%;
   ascent-override: 102%;
-  descent-override: 27%;
+  descent-override: 28%;
   line-gap-override: 0%;
+}
+
+/* Default refined dark theme */
+:root,
+:root[data-theme="dark"] {
+  --bg-canvas: #080b12;
+  --bg-surface: #0e1420;
+  --bg-elevated: #141c2b;
+  --bg-surface-translucent: rgba(8, 11, 18, 0.82);
+  --bg-subtle: #141c2b;
+  --bg-hover: #1b2639;
+  --border-subtle: rgba(148, 163, 184, 0.13);
+  --border-strong: rgba(148, 163, 184, 0.26);
+  --grid-dot: rgba(148, 163, 184, 0.16);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #9aa8bb;
+  --text-muted: #7f90a8;
+
+  --accent: #8b9cff;
+  --accent-hover: #a5b4fc;
+  --accent-soft: rgba(139, 156, 255, 0.14);
+  --accent-ink: #080b12;
+  --accent-border: rgba(139, 156, 255, 0.34);
+
+  --accent-secondary: #45d6c5;
+  --accent-secondary-soft: rgba(69, 214, 197, 0.12);
+  --accent-secondary-border: rgba(69, 214, 197, 0.3);
+
+  --status-ok: #35c98a;
+  --status-ok-soft: rgba(53, 201, 138, 0.12);
+  --status-ok-border: rgba(53, 201, 138, 0.3);
+
+  --status-warn: #f0b85a;
+  --status-warn-soft: rgba(240, 184, 90, 0.12);
+  --status-warn-border: rgba(240, 184, 90, 0.32);
+
+  --status-danger: #f06b78;
+  --status-danger-soft: rgba(240, 107, 120, 0.12);
+  --status-danger-border: rgba(240, 107, 120, 0.32);
+
+  --code-bg: #0b1019;
+  --code-border: rgba(148, 163, 184, 0.14);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.38);
+  --shadow-popover: 0 14px 36px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-strong);
+  --shadow-dialog: 0 24px 64px -12px rgba(0, 0, 0, 0.78), 0 0 0 1px var(--border-strong);
+  --scrim: rgba(4, 6, 11, 0.68);
+
+  color-scheme: dark;
+}
+
+/* Independently tuned light theme (editorial technical paper) */
+:root[data-theme="light"] {
+  --bg-canvas: #f7f8fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f4f9;
+  --bg-surface-translucent: rgba(255, 255, 255, 0.88);
+  --bg-subtle: #eff2f7;
+  --bg-hover: #e5eaf2;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --grid-dot: #d0d8e4;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent: #4353d8;
+  --accent-hover: #3544be;
+  --accent-soft: #eef0ff;
+  --accent-ink: #ffffff;
+  --accent-border: rgba(67, 83, 216, 0.28);
+
+  --accent-secondary: #0e8f82;
+  --accent-secondary-soft: rgba(14, 143, 130, 0.1);
+  --accent-secondary-border: rgba(14, 143, 130, 0.26);
+
+  --status-ok: #0f8a5f;
+  --status-ok-soft: #ecfdf5;
+  --status-ok-border: rgba(15, 138, 95, 0.26);
+
+  --status-warn: #b4690e;
+  --status-warn-soft: #fffbeb;
+  --status-warn-border: rgba(180, 105, 14, 0.28);
+
+  --status-danger: #c83244;
+  --status-danger-soft: #fef2f2;
+  --status-danger-border: rgba(200, 50, 68, 0.28);
+
+  --code-bg: #f4f6fa;
+  --code-border: #e2e8f0;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-popover: 0 10px 28px -6px rgba(15, 23, 42, 0.14), 0 0 0 1px var(--border-subtle);
+  --shadow-dialog: 0 22px 52px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px var(--border-subtle);
+  --scrim: rgba(15, 23, 42, 0.36);
+
+  color-scheme: light;
 }
 
 :root {
-  /* Palette — Light (default) */
-  --bg-canvas: #f6f7f9;
-  --bg-surface: #ffffff;
-  --bg-surface-translucent: rgba(255, 255, 255, 0.86);
-  --bg-subtle: #eef0f3;
-  --bg-hover: #e6e9ee;
-  --border-subtle: #e3e6ea;
-  --border-strong: #c8cdd5;
-  --grid-dot: #d6dbe2;
-
-  --text-primary: #111318;
-  --text-secondary: #4b5260;
-  --text-muted: #646c7a;
-
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: #eff4ff;
-  --accent-ink: #ffffff;
-  --accent-border: rgba(29, 78, 216, 0.28);
-
-  --status-ok: #0f766e;
-  --status-ok-soft: #ecfdf5;
-  --status-ok-border: rgba(15, 118, 110, 0.24);
-
-  --status-warn: #b45309;
-  --status-warn-soft: #fffbeb;
-  --status-warn-border: rgba(180, 83, 9, 0.28);
-
-  --status-danger: #b91c1c;
-  --status-danger-soft: #fef2f2;
-  --status-danger-border: rgba(185, 28, 28, 0.28);
-
-  /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(17, 19, 24, 0.05);
-  --shadow-popover: 0 8px 24px -4px rgba(17, 19, 24, 0.12), 0 0 0 1px var(--border-subtle);
-  --shadow-dialog: 0 20px 48px -12px rgba(17, 19, 24, 0.22), 0 0 0 1px var(--border-subtle);
-  --scrim: rgba(17, 19, 24, 0.36);
-
   /* Typography */
-  --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Radii */
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 10px;
+  --radius-lg: 12px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -78,49 +139,7 @@
   --duration-drawer: 320ms;
 
   /* Layout */
-  --header-height: 52px;
-
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  --bg-canvas: #0d0f12;
-  --bg-surface: #14171c;
-  --bg-surface-translucent: rgba(20, 23, 28, 0.86);
-  --bg-subtle: #1c2027;
-  --bg-hover: #242933;
-  --border-subtle: #262b34;
-  --border-strong: #373f4d;
-  --grid-dot: #232832;
-
-  --text-primary: #f0f2f5;
-  --text-secondary: #a1a9b7;
-  --text-muted: #7f8897;
-
-  --accent: #60a5fa;
-  --accent-hover: #93c5fd;
-  --accent-soft: rgba(96, 165, 250, 0.14);
-  --accent-ink: #0b1220;
-  --accent-border: rgba(96, 165, 250, 0.34);
-
-  --status-ok: #2dd4bf;
-  --status-ok-soft: rgba(45, 212, 191, 0.12);
-  --status-ok-border: rgba(45, 212, 191, 0.28);
-
-  --status-warn: #fbbf24;
-  --status-warn-soft: rgba(251, 191, 36, 0.12);
-  --status-warn-border: rgba(251, 191, 36, 0.28);
-
-  --status-danger: #f87171;
-  --status-danger-soft: rgba(248, 113, 113, 0.12);
-  --status-danger-border: rgba(248, 113, 113, 0.3);
-
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-popover: 0 12px 32px -4px rgba(0, 0, 0, 0.52), 0 0 0 1px var(--border-subtle);
-  --shadow-dialog: 0 24px 56px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-subtle);
-  --scrim: rgba(0, 0, 0, 0.62);
-
-  color-scheme: dark;
+  --header-height: 54px;
 }
 
 @layer base {
@@ -142,7 +161,6 @@
     color: var(--text-primary);
   }
 
-  /* Focus ring — crisp, high-contrast keyboard affordance */
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -165,7 +183,6 @@
     -webkit-touch-callout: none;
   }
 
-  /* Prevent iOS Safari zoom on input focus without disabling pinch zoom */
   @media (pointer: coarse) {
     input,
     textarea,
@@ -175,7 +192,6 @@
   }
 }
 
-/* Utility classes */
 .font-mono-tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -185,18 +201,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.surface-panel {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-}
-
 .app-header {
   height: var(--header-height);
   padding-top: env(safe-area-inset-top, 0px);
   background-color: var(--bg-surface-translucent);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -213,14 +223,13 @@
   overscroll-behavior: contain;
 }
 
-/* Subtle dot-grid surface for the architecture topology canvas */
 .canvas-grid {
   background-color: var(--bg-canvas);
   background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-size: 22px 22px;
 }
 
-/* Pressable feedback — instant response on pointer down */
+/* Tactile press feedback */
 .pressable {
   transition: transform var(--duration-press) var(--ease-out),
     background-color var(--duration-fast) ease,
@@ -232,7 +241,26 @@
   transform: scale(0.97);
 }
 
-/* Base UI Popover / Menu / Select / Tooltip transitions */
+/* Flow packet subtle animation for interactive hero & networking lab */
+@keyframes dfs-flow-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.flow-edge-active {
+  stroke-dasharray: 6 8;
+  animation: dfs-flow-dash 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-edge-active {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* Base UI Popover / Tooltip / Dialog / Drawer transitions */
 .ui-popover {
   transform-origin: var(--transform-origin);
   background-color: var(--bg-surface);
@@ -256,12 +284,11 @@
 .ui-tooltip {
   transform-origin: var(--transform-origin);
   background-color: var(--text-primary);
-  color: var(--bg-surface);
+  color: var(--bg-canvas);
   border-radius: var(--radius-sm);
   padding: 4px 8px;
   font-size: 12px;
   line-height: 1.3;
-  box-shadow: var(--shadow-xs);
   transition: transform 125ms var(--ease-out), opacity 125ms var(--ease-out);
 }
 
@@ -275,7 +302,6 @@
   transition-duration: 0ms;
 }
 
-/* Centered Dialog — exempt from trigger-origin scaling */
 .ui-backdrop {
   background-color: var(--scrim);
   transition: opacity var(--duration-dialog) var(--ease-out);
@@ -310,7 +336,6 @@
   pointer-events: none;
 }
 
-/* Mobile bottom drawer */
 .ui-drawer-popup {
   background-color: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
@@ -329,7 +354,7 @@
   transition: none;
 }
 
-/* Range slider — crisp architectural track */
+/* Range inputs */
 input[type="range"].dfs-range {
   -webkit-appearance: none;
   appearance: none;
@@ -377,7 +402,6 @@ input[type="range"].dfs-range::-moz-range-thumb {
   box-shadow: var(--shadow-xs);
 }
 
-/* Hover styles gated to fine hover-capable pointers */
 @media (hover: hover) and (pointer: fine) {
   .hover-surface:hover:not(:disabled) {
     background-color: var(--bg-subtle);
@@ -393,7 +417,6 @@ input[type="range"].dfs-range::-moz-range-thumb {
   }
 }
 
-/* Reduced motion: gentler transitions, drop spatial travel */
 @media (prefers-reduced-motion: reduce) {
   .pressable:active:not(:disabled) {
     transform: none;

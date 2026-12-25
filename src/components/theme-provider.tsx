@@ -23,10 +23,7 @@ function getInitialTheme(): Theme {
   } catch {
     // Storage unavailable
   }
-  if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    return 'dark';
-  }
-  return 'light';
+  return 'dark';
 }
 
 function applyTheme(theme: Theme) {
@@ -34,7 +31,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.style.colorScheme = theme;
   const metaLight = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: light)"]');
   const metaDark = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]');
-  const color = theme === 'dark' ? '#0d0f12' : '#f6f7f9';
+  const color = theme === 'dark' ? '#080b12' : '#f7f8fb';
   metaLight?.setAttribute('content', color);
   metaDark?.setAttribute('content', color);
 }
