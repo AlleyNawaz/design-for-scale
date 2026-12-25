@@ -1,3 +1,4 @@
+import { DEEP_CASE_STUDIES } from '@/data/case-studies-deep';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
 import { INTERVIEW_QUESTIONS } from '@/data/curriculum/interviews';
 import { ALL_LESSONS } from '@/data/curriculum/lessons';
@@ -100,6 +101,23 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
         subtitle: `Interactive lab · ${lab.domain}`,
         score,
         targetId: lab.id,
+      });
+    }
+  }
+
+  for (const deep of DEEP_CASE_STUDIES) {
+    const score =
+      scoreField(deep.title, tokens, 7) +
+      scoreField(deep.domain, tokens, 3.5) +
+      scoreField(deep.summary, tokens, 2.5);
+    if (score > 0) {
+      results.push({
+        id: `deep-case:${deep.id}`,
+        kind: 'case-study',
+        title: `${deep.title} (Deep guide)`,
+        subtitle: `Case #${deep.catalogNumber} · Full math, API, schema & trade-offs`,
+        score: score + 2,
+        targetId: deep.presetId ?? `p-${deep.catalogNumber}`,
       });
     }
   }

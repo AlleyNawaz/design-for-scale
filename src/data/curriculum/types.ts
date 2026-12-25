@@ -197,9 +197,19 @@ export interface CaseStudy {
 
 export interface InterviewQuestion {
   id: string;
-  category: 'DSA' | 'Database' | 'Backend' | 'System Design' | 'Distributed Systems';
+  category:
+    | 'DSA'
+    | 'OS'
+    | 'Networking'
+    | 'Database'
+    | 'Backend'
+    | 'System Design'
+    | 'Distributed Systems'
+    | 'AI Systems';
   difficulty: Difficulty;
   prompt: string;
+  testingSignal?: string;
+  commonWrongAnswer?: string;
   hints: string[];
   followUps: string[];
   keyPoints: string[];

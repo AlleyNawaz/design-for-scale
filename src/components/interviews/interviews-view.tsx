@@ -3,11 +3,14 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Clock,
   Eye,
   Lightbulb,
+  Pause,
+  Play,
   RotateCcw,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { INTERVIEW_QUESTIONS } from '@/data/curriculum/interviews';
@@ -20,35 +23,127 @@ import {
 import { useLearning } from '@/state/learning-store';
 
 type PrepTab = 'mock' | 'behavioral' | 'sections' | 'framework';
-const CATEGORIES = ['All', 'System Design', 'Distributed Systems', 'Database', 'Backend', 'DSA'] as const;
+type PracticeMode = 'study' | 'practice' | 'mock' | 'timed' | 'revision';
+
+const CATEGORIES = [
+  'All',
+  'System Design',
+  'Distributed Systems',
+  'Database',
+  'Backend',
+  'OS',
+  'Networking',
+  'DSA',
+  'AI Systems',
+] as const;
+
+const RUBRIC_DIMS = [
+  { id: 'req', label: 'Requirements & scope' },
+  { id: 'math', label: 'Capacity math' },
+  { id: 'arch', label: 'Architecture & data' },
+  { id: 'fail', label: 'Failure handling' },
+  { id: 'trade', label: 'Trade-offs & ADRs' },
+] as const;
 
 export function InterviewsView({
   onOpenLesson,
 }: {
   onOpenLesson: (lessonId: string) => void;
 }) {
-  const { practicedInterviews, markInterviewPracticed } = useLearning();
+  const {
+    practicedInterviews,
+    missedInterviewIds,
+    interviewHistory,
+    markInterviewPracticed,
+    logInterviewSession,
+  } = useLearning();
+
   const [prepTab, setPrepTab] = useState<PrepTab>('mock');
+  const [mode, setMode] = useState<PracticeMode>('mock');
   const [category, setCategory] = useState<string>('All');
   const [activeId, setActiveId] = useState<string>(INTERVIEW_QUESTIONS[0].id);
   const [revealedHints, setRevealedHints] = useState<number>(0);
   const [showFollowUps, setShowFollowUps] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [responseDraft, setResponseDraft] = useState('');
+  const [rubric, setRubric] = useState<Record<string, number>>({
+    req: 1,
+    math: 1,
+    arch: 1,
+    fail: 1,
+    trade: 1,
+  });
 
-  const filtered = INTERVIEW_QUESTIONS.filter(
-    (q) => category === 'All' || q.category === category,
-  );
-  const active: InterviewQuestion =
-    filtered.find((q) => q.id === activeId) ?? filtered[0] ?? INTERVIEW_QUESTIONS[0];
+  // Real countdown timer for Timed mode
+  const [timerPresetMin, setTimerPresetMin] = useState(20);
+  const [secondsLeft, setSecondsLeft] = useState(20 * 60);
+  const [timerRunning, setTimerRunning] = useState(false);
+
+  useEffect(() => {
+    if (!timerRunning || mode !== 'timed') return;
+    const handle = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(handle);
+  }, [timerRunning, mode]);
+
+  const baseList =
+    mode === 'revision'
+      ? INTERVIEW_QUESTIONS.filter((q) => missedInterviewIds.includes(q.id))
+      : INTERVIEW_QUESTIONS;
+
+  const filtered = baseList.filter((q) => category === 'All' || q.category === category);
+  const active: InterviewQuestion | null =
+    filtered.find((q) => q.id === activeId) ?? filtered[0] ?? null;
 
   const selectQuestion = (id: string) => {
     setActiveId(id);
     setRevealedHints(0);
-    setShowFollowUps(false);
-    setShowAnswer(false);
+    setShowFollowUps(mode === 'study');
+    setShowAnswer(mode === 'study');
     setResponseDraft('');
   };
+
+  const switchMode = (nextMode: PracticeMode) => {
+    setMode(nextMode);
+    setTimerRunning(false);
+    if (nextMode === 'study') {
+      setShowAnswer(true);
+      setShowFollowUps(true);
+      if (active) setRevealedHints(active.hints.length);
+    } else {
+      setShowAnswer(false);
+      setShowFollowUps(false);
+      setRevealedHints(0);
+    }
+    if (nextMode === 'timed') {
+      setSecondsLeft(timerPresetMin * 60);
+    }
+  };
+
+  const totalRubricScore = RUBRIC_DIMS.reduce((sum, d) => sum + (rubric[d.id] ?? 0), 0);
+
+  const submitSelfAssessment = (missed: boolean) => {
+    if (!active) return;
+    logInterviewSession({
+      id: `ses-${Date.now()}`,
+      questionId: active.id,
+      mode,
+      selfScore: totalRubricScore,
+      missed,
+      completedAt: new Date().toISOString(),
+    });
+    setTimerRunning(false);
+  };
+
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const ss = String(secondsLeft % 60).padStart(2, '0');
 
   const behavioralSection = ALL_ROADMAP_SECTIONS.find((s) => s.number === 27);
   const sectionsWithQuestions = ALL_ROADMAP_SECTIONS.filter(
@@ -64,17 +159,24 @@ export function InterviewsView({
               Interview preparation
             </h1>
             <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[68ch]">
-              Structured technical prompts, all roadmap section questions, behavioral/STAR preparation, senior/architect questions, and the 8-step system design framework.
+              {INTERVIEW_QUESTIONS.length} detailed scenarios with Study, Practice, Mock, Timed, and Revision modes, self-assessment rubrics, roadmap questions, and STAR behavioral prep.
             </p>
           </div>
-          <Badge tone="accent" className="font-mono-tabular self-start sm:self-auto">
-            {practicedInterviews.length} practiced
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {missedInterviewIds.length > 0 ? (
+              <Badge tone="warn" className="font-mono-tabular">
+                {missedInterviewIds.length} in revision queue
+              </Badge>
+            ) : null}
+            <Badge tone="accent" className="font-mono-tabular">
+              {practicedInterviews.length} practiced · {interviewHistory.length} scored
+            </Badge>
+          </div>
         </header>
 
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Interview preparation tabs">
           {([
-            ['mock', 'Mock Scenarios'],
+            ['mock', 'Mock & Timed Studio'],
             ['sections', 'Roadmap Questions'],
             ['behavioral', 'Behavioral & Senior (STAR)'],
             ['framework', '8-Step HLD Framework'],
@@ -97,9 +199,83 @@ export function InterviewsView({
           ))}
         </div>
 
-        {/* Mock Scenario Practice */}
+        {/* Mock / Study / Practice / Timed / Revision Studio */}
         {prepTab === 'mock' ? (
           <div className="flex flex-col gap-4">
+            {/* Mode bar + Timed controls */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Practice mode">
+                {([
+                  ['study', 'Study'],
+                  ['practice', 'Practice'],
+                  ['mock', 'Mock'],
+                  ['timed', 'Timed'],
+                  ['revision', `Revision (${missedInterviewIds.length})`],
+                ] as Array<[PracticeMode, string]>).map(([m, label]) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => switchMode(m)}
+                    className={clsx(
+                      'pressable h-7 rounded-[var(--radius-sm)] border px-2.5 text-xs font-medium cursor-pointer',
+                      mode === m
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]',
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {mode === 'timed' ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Timer duration"
+                    value={timerPresetMin}
+                    onChange={(e) => {
+                      const mins = Number(e.target.value);
+                      setTimerPresetMin(mins);
+                      setTimerRunning(false);
+                      setSecondsLeft(mins * 60);
+                    }}
+                    className="h-7 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
+                  >
+                    <option value={10}>10 min</option>
+                    <option value={20}>20 min</option>
+                    <option value={35}>35 min</option>
+                    <option value={45}>45 min</option>
+                  </select>
+                  <Badge tone={secondsLeft === 0 ? 'danger' : 'accent'} className="font-mono-tabular">
+                    <Clock className="h-3 w-3" />
+                    {mm}:{ss}
+                  </Badge>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="h-7 px-2.5"
+                    onClick={() => setTimerRunning((r) => !r)}
+                    disabled={secondsLeft === 0}
+                  >
+                    {timerRunning ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                    <span>{timerRunning ? 'Pause' : 'Start'}</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    aria-label="Reset timer"
+                    onClick={() => {
+                      setTimerRunning(false);
+                      setSecondsLeft(timerPresetMin * 60);
+                    }}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+
             <div className="flex flex-wrap gap-1.5">
               {CATEGORIES.map((cat) => (
                 <button
@@ -107,7 +283,7 @@ export function InterviewsView({
                   type="button"
                   onClick={() => {
                     setCategory(cat);
-                    const first = INTERVIEW_QUESTIONS.find((q) => cat === 'All' || q.category === cat);
+                    const first = baseList.find((q) => cat === 'All' || q.category === cat);
                     if (first) selectQuestion(first.id);
                   }}
                   className={clsx(
@@ -122,137 +298,208 @@ export function InterviewsView({
               ))}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] gap-6 items-start">
-              <aside className="flex flex-col gap-2">
-                {filtered.map((q) => {
-                  const selected = q.id === active.id;
-                  const practiced = practicedInterviews.includes(q.id);
-                  return (
-                    <button
-                      key={q.id}
-                      type="button"
-                      onClick={() => selectQuestion(q.id)}
-                      className={clsx(
-                        'pressable flex flex-col gap-1.5 rounded-[var(--radius-md)] border p-3 text-left cursor-pointer',
-                        selected
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover-border',
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-medium text-[var(--text-muted)]">{q.category}</span>
-                        <div className="flex items-center gap-1.5">
-                          {practiced ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--status-ok)]" /> : null}
-                          <Badge tone="neutral" className="capitalize">{q.difficulty}</Badge>
+            {!active ? (
+              <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-sm text-[var(--text-secondary)]">
+                {mode === 'revision'
+                  ? 'Your Revision queue is clear! Score any question as "Needs review" below to practice weak areas here.'
+                  : 'No interview scenarios match this category filter.'}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] gap-6 items-start">
+                <aside className="flex flex-col gap-2">
+                  {filtered.map((q) => {
+                    const selected = q.id === active.id;
+                    const practiced = practicedInterviews.includes(q.id);
+                    const missed = missedInterviewIds.includes(q.id);
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => selectQuestion(q.id)}
+                        className={clsx(
+                          'pressable flex flex-col gap-1.5 rounded-[var(--radius-md)] border p-3 text-left cursor-pointer',
+                          selected
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover-border',
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-medium text-[var(--text-muted)]">{q.category}</span>
+                          <div className="flex items-center gap-1.5">
+                            {missed ? <Badge tone="warn">Revise</Badge> : practiced ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--status-ok)]" /> : null}
+                            <Badge tone="neutral" className="capitalize">{q.difficulty}</Badge>
+                          </div>
                         </div>
-                      </div>
-                      <p className="text-xs leading-snug font-medium text-[var(--text-primary)] line-clamp-2">
-                        {q.prompt}
-                      </p>
-                    </button>
-                  );
-                })}
-              </aside>
+                        <p className="text-xs leading-snug font-medium text-[var(--text-primary)] line-clamp-2">
+                          {q.prompt}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </aside>
 
-              <section className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 md:p-6 flex flex-col gap-5">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone="accent">{active.category}</Badge>
-                    <Badge tone="neutral" className="capitalize">{active.difficulty}</Badge>
+                <section className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 md:p-6 flex flex-col gap-5">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone="accent">{active.category}</Badge>
+                      <Badge tone="neutral" className="capitalize">{active.difficulty}</Badge>
+                      <Badge tone="neutral" className="capitalize">{mode} mode</Badge>
+                    </div>
+                    <h2 className="mt-3 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--text-primary)]">
+                      {active.prompt}
+                    </h2>
                   </div>
-                  <h2 className="mt-3 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--text-primary)]">
-                    {active.prompt}
-                  </h2>
-                </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="mock-draft" className="text-xs font-medium text-[var(--text-secondary)]">
-                    Your structured approach (optional scratchpad)
-                  </label>
-                  <textarea
-                    id="mock-draft"
-                    rows={4}
-                    value={responseDraft}
-                    onChange={(e) => setResponseDraft(e.target.value)}
-                    placeholder="1. Requirements & constraints&#10;2. Rough traffic/storage math&#10;3. Core architecture & failure handling&#10;4. Trade-offs..."
-                    className="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-                  />
-                </div>
+                  {active.testingSignal && mode === 'study' ? (
+                    <div className="rounded-[var(--radius-sm)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs text-[var(--text-primary)]">
+                      <strong className="text-[var(--accent)]">What interviewer is testing:</strong>{' '}
+                      {active.testingSignal}
+                    </div>
+                  ) : null}
 
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setRevealedHints((h) => Math.min(active.hints.length, h + 1))}
-                    disabled={revealedHints >= active.hints.length}
-                  >
-                    <Lightbulb className="h-3.5 w-3.5 text-[var(--status-warn)]" />
-                    <span>
-                      {revealedHints < active.hints.length
-                        ? `Show hint (${revealedHints}/${active.hints.length})`
-                        : 'All hints shown'}
-                    </span>
-                  </Button>
-                  <Button variant="secondary" size="sm" onClick={() => setShowFollowUps((v) => !v)}>
-                    <span>{showFollowUps ? 'Hide follow-ups' : 'Ask follow-ups'}</span>
-                  </Button>
-                  <Button variant="secondary" size="sm" onClick={() => setShowAnswer((v) => !v)}>
-                    <Eye className="h-3.5 w-3.5" />
-                    <span>{showAnswer ? 'Hide key points' : 'Reveal key points'}</span>
-                  </Button>
-                  <Button variant="primary" size="sm" onClick={() => markInterviewPracticed(active.id)}>
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Mark practiced</span>
-                  </Button>
-                  <Button variant="ghost" size="icon" aria-label="Reset mock state" onClick={() => selectQuestion(active.id)}>
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-
-                {revealedHints > 0 ? (
-                  <div className="rounded-[var(--radius-md)] border border-[var(--status-warn-border)] bg-[var(--status-warn-soft)] p-3.5">
-                    <div className="text-xs font-semibold text-[var(--status-warn)]">Hints</div>
-                    <ul className="mt-1.5 list-disc pl-5 text-xs leading-relaxed text-[var(--text-primary)] flex flex-col gap-1">
-                      {active.hints.slice(0, revealedHints).map((h, i) => (
-                        <li key={i}>{h}</li>
-                      ))}
-                    </ul>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="mock-draft" className="text-xs font-medium text-[var(--text-secondary)]">
+                      Your structured approach (scratchpad)
+                    </label>
+                    <textarea
+                      id="mock-draft"
+                      rows={4}
+                      value={responseDraft}
+                      onChange={(e) => setResponseDraft(e.target.value)}
+                      placeholder="1. Requirements & constraints&#10;2. Rough traffic/storage math&#10;3. Core architecture & failure handling&#10;4. Trade-offs..."
+                      className="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                    />
                   </div>
-                ) : null}
 
-                {showFollowUps ? (
-                  <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
-                    <div className="text-xs font-semibold text-[var(--text-primary)]">Interviewer follow-ups</div>
-                    <ul className="mt-1.5 list-disc pl-5 text-xs leading-relaxed text-[var(--text-secondary)] flex flex-col gap-1">
-                      {active.followUps.map((f, i) => (
-                        <li key={i}>{f}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-
-                {showAnswer ? (
-                  <div className="rounded-[var(--radius-md)] border border-[var(--status-ok-border)] bg-[var(--status-ok-soft)] p-3.5">
-                    <div className="text-xs font-semibold text-[var(--status-ok)]">Key engineering signals</div>
-                    <ul className="mt-1.5 list-disc pl-5 text-xs leading-relaxed text-[var(--text-primary)] flex flex-col gap-1">
-                      {active.keyPoints.map((kp, i) => (
-                        <li key={i}>{kp}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-
-                {active.relatedLessonId ? (
-                  <div className="pt-3 border-t border-[var(--border-subtle)]">
-                    <Button variant="ghost" size="sm" onClick={() => onOpenLesson(active.relatedLessonId!)}>
-                      <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      <span>Study related lesson</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setRevealedHints((h) => Math.min(active.hints.length, h + 1))}
+                      disabled={revealedHints >= active.hints.length}
+                    >
+                      <Lightbulb className="h-3.5 w-3.5 text-[var(--status-warn)]" />
+                      <span>
+                        {revealedHints < active.hints.length
+                          ? `Show hint (${revealedHints}/${active.hints.length})`
+                          : 'All hints shown'}
+                      </span>
+                    </Button>
+                    <Button variant="secondary" size="sm" onClick={() => setShowFollowUps((v) => !v)}>
+                      <span>{showFollowUps ? 'Hide follow-ups' : 'Ask follow-ups'}</span>
+                    </Button>
+                    <Button variant="secondary" size="sm" onClick={() => setShowAnswer((v) => !v)}>
+                      <Eye className="h-3.5 w-3.5" />
+                      <span>{showAnswer ? 'Hide key points' : 'Reveal key points'}</span>
+                    </Button>
+                    <Button variant="ghost" size="icon" aria-label="Reset mock state" onClick={() => selectQuestion(active.id)}>
+                      <RotateCcw className="h-3.5 w-3.5" />
                     </Button>
                   </div>
-                ) : null}
-              </section>
-            </div>
+
+                  {revealedHints > 0 ? (
+                    <div className="rounded-[var(--radius-md)] border border-[var(--status-warn-border)] bg-[var(--status-warn-soft)] p-3.5">
+                      <div className="text-xs font-semibold text-[var(--status-warn)]">Hints</div>
+                      <ul className="mt-1.5 list-disc pl-5 text-xs leading-relaxed text-[var(--text-primary)] flex flex-col gap-1">
+                        {active.hints.slice(0, revealedHints).map((h, i) => (
+                          <li key={i}>{h}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {showFollowUps ? (
+                    <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
+                      <div className="text-xs font-semibold text-[var(--text-primary)]">Interviewer follow-ups</div>
+                      <ul className="mt-1.5 list-disc pl-5 text-xs leading-relaxed text-[var(--text-secondary)] flex flex-col gap-1">
+                        {active.followUps.map((f, i) => (
+                          <li key={i}>{f}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  {showAnswer ? (
+                    <div className="flex flex-col gap-2">
+                      <div className="rounded-[var(--radius-md)] border border-[var(--status-ok-border)] bg-[var(--status-ok-soft)] p-3.5">
+                        <div className="text-xs font-semibold text-[var(--status-ok)]">Key engineering signals</div>
+                        <ul className="mt-1.5 list-disc pl-5 text-xs leading-relaxed text-[var(--text-primary)] flex flex-col gap-1">
+                          {active.keyPoints.map((kp, i) => (
+                            <li key={i}>{kp}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      {active.commonWrongAnswer ? (
+                        <div className="rounded-[var(--radius-md)] border border-[var(--status-danger-border)] bg-[var(--status-danger-soft)] p-3 text-xs text-[var(--text-primary)]">
+                          <strong className="text-[var(--status-danger)]">Common pitfall:</strong>{' '}
+                          {active.commonWrongAnswer}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  {/* Explicit self-assessment rubric (never fake AI grading) */}
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 flex flex-col gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-semibold text-[var(--text-primary)]">
+                          Self-assessment rubric
+                        </div>
+                        <div className="text-[11px] text-[var(--text-muted)]">
+                          Score yourself honestly (0 = missed, 1 = partial, 2 = strong)
+                        </div>
+                      </div>
+                      <Badge tone={totalRubricScore >= 7 ? 'ok' : 'warn'} className="font-mono-tabular">
+                        {totalRubricScore} / 10
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                      {RUBRIC_DIMS.map((d) => (
+                        <div key={d.id} className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[11px]">
+                          <div className="font-medium text-[var(--text-secondary)] truncate">{d.label}</div>
+                          <div className="mt-1.5 flex gap-1">
+                            {[0, 1, 2].map((val) => (
+                              <button
+                                key={val}
+                                type="button"
+                                onClick={() => setRubric((prev) => ({ ...prev, [d.id]: val }))}
+                                className={clsx(
+                                  'flex-1 rounded py-0.5 font-mono-tabular cursor-pointer border',
+                                  rubric[d.id] === val
+                                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                                    : 'border-[var(--border-subtle)] text-[var(--text-muted)]',
+                                )}
+                              >
+                                {val}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="primary" size="sm" onClick={() => submitSelfAssessment(false)}>
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>Log pass ({totalRubricScore}/10)</span>
+                      </Button>
+                      <Button variant="secondary" size="sm" onClick={() => submitSelfAssessment(true)}>
+                        <span>Needs review (add to Revision)</span>
+                      </Button>
+                    </div>
+                  </div>
+
+                  {active.relatedLessonId ? (
+                    <div className="pt-2 border-t border-[var(--border-subtle)]">
+                      <Button variant="ghost" size="sm" onClick={() => onOpenLesson(active.relatedLessonId!)}>
+                        <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>Study related lesson</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  ) : null}
+                </section>
+              </div>
+            )}
           </div>
         ) : null}
 

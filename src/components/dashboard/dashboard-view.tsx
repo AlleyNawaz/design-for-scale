@@ -8,12 +8,15 @@ import {
   NotebookPen,
   Play,
 } from 'lucide-react';
+import { useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { ALL_LESSONS, getLessonById } from '@/data/curriculum/lessons';
 import { LAB_CATALOG, LEARNING_PATHS } from '@/data/curriculum/paths';
+import { DEEP_CASE_STUDIES } from '@/data/case-studies-deep';
 import type { LabId } from '@/data/curriculum/types';
+import { runContentAudit } from '@/domain/content-audit';
 import { useLearning } from '@/state/learning-store';
 
 export function DashboardView({
@@ -23,7 +26,7 @@ export function DashboardView({
 }: {
   onOpenLesson: (lessonId: string) => void;
   onOpenLab: (labId: LabId) => void;
-  onNavigate: (route: 'curriculum' | 'labs' | 'playground' | 'interviews' | 'resources') => void;
+  onNavigate: (route: 'curriculum' | 'labs' | 'playground' | 'interviews' | 'resources' | 'notes') => void;
 }) {
   const {
     progress,
@@ -34,6 +37,10 @@ export function DashboardView({
     streakDays,
     bookmarks,
     notes,
+    topicNotes,
+    completedLabs,
+    completedCaseStudies,
+    missedInterviewIds,
     practicedInterviews,
     completedCount,
     weakLessonIds,
@@ -41,12 +48,15 @@ export function DashboardView({
     recentLessonIds,
   } = useLearning();
 
+  const audit = useMemo(() => runContentAudit(), []);
   const activePath = LEARNING_PATHS.find((p) => p.id === activePathId) ?? LEARNING_PATHS[0];
   const pathDone = activePath.lessonIds.filter((id) => progress[id]?.completed).length;
   const pathPct = activePath.lessonIds.length > 0 ? (pathDone / activePath.lessonIds.length) * 100 : 0;
   const dailyPct = Math.min(100, (studyMinutesToday / Math.max(1, dailyGoalMinutes)) * 100);
   const recommendedLesson = getLessonById(recommendedLessonId) ?? ALL_LESSONS[0];
-  const noteCount = Object.values(notes).filter((text) => text.trim().length > 0).length;
+  const noteCount =
+    Object.values(notes).filter((text) => text.trim().length > 0).length +
+    Object.values(topicNotes).filter((text) => text.trim().length > 0).length;
 
   return (
     <div className="scroll-pane flex-1">
@@ -113,8 +123,9 @@ export function DashboardView({
                 {studyMinutesToday} / {dailyGoalMinutes}m
               </div>
               <div className="mt-2 flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
-                <span>{practicedInterviews.length} mock {practicedInterviews.length === 1 ? 'prompt' : 'prompts'} practiced</span>
-                <span>{noteCount} lesson {noteCount === 1 ? 'note' : 'notes'} saved</span>
+                <span>{completedLabs.length}/{LAB_CATALOG.length} labs · {completedCaseStudies.length} cases done</span>
+                <span>{practicedInterviews.length} mock {practicedInterviews.length === 1 ? 'prompt' : 'prompts'} · {missedInterviewIds.length} to revise</span>
+                <span>{noteCount} saved {noteCount === 1 ? 'note' : 'notes'}</span>
               </div>
             </div>
             <ProgressRing value={dailyPct} size={64} stroke={5} label="Daily goal progress" />
@@ -289,19 +300,49 @@ export function DashboardView({
                     </button>
                   ))}
             </div>
-            <div className="mt-3 flex gap-3 text-xs">
+            <div className="mt-3 flex flex-wrap gap-3 text-xs">
               <button type="button" onClick={() => onNavigate('curriculum')} className="text-[var(--accent)] cursor-pointer hover:underline">
                 Curriculum
               </button>
               <button type="button" onClick={() => onNavigate('labs')} className="text-[var(--accent)] cursor-pointer hover:underline">
                 Labs
               </button>
-              <button type="button" onClick={() => onNavigate('playground')} className="text-[var(--accent)] cursor-pointer hover:underline">
-                Playground
+              <button type="button" onClick={() => onNavigate('notes')} className="text-[var(--accent)] cursor-pointer hover:underline">
+                Notes
+              </button>
+              <button type="button" onClick={() => onNavigate('interviews')} className="text-[var(--accent)] cursor-pointer hover:underline">
+                Interviews
               </button>
             </div>
           </section>
         </div>
+
+        {/* Live honest content coverage audit (no fake stats) */}
+        <section className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
+            <h2 className="text-xs font-semibold text-[var(--text-primary)]">
+              Verified platform content inventory
+            </h2>
+            <Badge tone={audit.issues.length === 0 ? 'ok' : 'warn'} className="font-mono-tabular">
+              {audit.issues.length === 0 ? 'All published lessons audited' : `${audit.issues.length} lessons pending items`}
+            </Badge>
+          </div>
+          <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs font-mono-tabular">
+            {[
+              ['Deep lessons', `${audit.lessonsByStatus.published}`],
+              ['Quiz items', `${audit.totalQuizQuestions}`],
+              ['Exercises', `${audit.totalExercises}`],
+              ['Interactive labs', `${audit.labsTotal}`],
+              ['Deep case guides', `${DEEP_CASE_STUDIES.length} / ${audit.catalogCaseStudies}`],
+              ['Roadmap topics', `${audit.roadmapTopics.toLocaleString()}`],
+            ].map(([label, val]) => (
+              <div key={label} className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2">
+                <div className="font-sans text-[10.5px] text-[var(--text-muted)]">{label}</div>
+                <div className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">{val}</div>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );
