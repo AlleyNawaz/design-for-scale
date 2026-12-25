@@ -141,3 +141,13 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Render structured v2 diagrams (`flowchart`, `sequence`, `architecture`, `memory`, `state`, `comparison`) via React JSX inside `overflow-x-auto` containers (`StructuredDiagram`) with mandatory caption and textual explanation, and add `min-w-[560px]` to legacy inline SVGs in `src/components/edu/technical-diagram.tsx`.
 - **Alternatives considered:** Injecting raw HTML strings (rejected: XSS surface).
 - **Consequences:** Crisp mobile readability and zero HTML injection surface.
+
+---
+
+## ADR-015: Consolidate Overlapping Foundation Subjects into Canonical Step 03 IDs
+
+- **Status:** Accepted (Step 05)
+- **Context:** Step 05 names 12 foundation courses including *Number Systems*, *Linux & CLI*, and *CS Problem Solving*, which already map directly onto canonical Step 03 courses (`CRS-01`, `CRS-09`, and `CRS-03..CRS-07`).
+- **Decision:** Keep canonical Step 03 IDs as the sole course identifiers (zero duplicate courses), dedicating explicit foundation reports (`02` through `12`) to document each requested subject cleanly.
+- **Alternatives considered:** Adding duplicate `CRS-40..42` entries overlapping `LES-002/003/005/006/041..043`. Rejected because duplicate courses break prerequisite clarity and inflate progress metrics.
+- **Consequences:** Clean 13-course CS Foundation slice (`60 / 160` published lessons) with zero duplicate IDs.
