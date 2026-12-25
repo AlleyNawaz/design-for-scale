@@ -28,7 +28,11 @@ function editDistanceAtMostOne(a: string, b: string): boolean {
     } else {
       edits += 1;
       if (edits > 1) return false;
-      if (a.length > b.length) i += 1;
+      // Support adjacent transposition (e.g. "qurom" -> "quorum" / "redsi" -> "redis")
+      if (i + 1 < a.length && j + 1 < b.length && a[i] === b[j + 1] && a[i + 1] === b[j]) {
+        i += 2;
+        j += 2;
+      } else if (a.length > b.length) i += 1;
       else if (b.length > a.length) j += 1;
       else {
         i += 1;

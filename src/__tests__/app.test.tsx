@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '@/App';
@@ -31,82 +31,87 @@ beforeEach(() => {
   });
 });
 
-describe('Design for Scale workbench integration', () => {
-  it('displays the official Design for Scale brand identity in the header', () => {
+function getNavButton(label: string) {
+  const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
+  return within(nav).getByRole('button', { name: label });
+}
+
+describe('Design for Scale platform integration', () => {
+  it('renders homepage with official brand name and interactive request lifecycle map', async () => {
+    const user = userEvent.setup();
     render(<App />);
+
     expect(screen.getByText('Design for Scale')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /Understand the systems behind the software you use every day/i,
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Cache\s*1–2 ms/i }));
+    expect(screen.getByText(/Cache stampede when a popular key expires/i)).toBeInTheDocument();
   });
 
-  it('loads default URL Shortener topology and switches across all four views', async () => {
+  it('opens curriculum, reads a 13-part lesson, and shows knowledge check', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByText('Global URL Shortener')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Architecture topology canvas' })).toBeInTheDocument();
+    await user.click(getNavButton('Curriculum'));
+    expect(await screen.findByRole('heading', { name: 'Curriculum explorer' })).toBeInTheDocument();
 
-    // Switch to Capacity
-    await user.click(screen.getAllByRole('tab', { name: 'Capacity' })[0]);
+    const readButtons = screen.getAllByRole('button', { name: 'Read' });
+    await user.click(readButtons[0]);
+
+    expect(await screen.findByRole('heading', { name: '11. Knowledge check' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '1. Introduction' })).toBeInTheDocument();
+  });
+
+  it('switches into interactive labs and triggers a load balancing burst', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(getNavButton('Labs'));
+    expect(await screen.findByRole('heading', { name: 'Interactive visual learning labs' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Load Balancing Simulator' }));
+    await user.click(screen.getByRole('button', { name: '+20 burst' }));
+    expect(screen.getAllByText(/Served:/i).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('opens Playground and exposes Topology Canvas and Capacity Estimator', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(getNavButton('Playground'));
+    expect(await screen.findByRole('region', { name: 'Architecture topology canvas' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Capacity' }));
     expect(await screen.findByRole('heading', { name: 'Capacity estimator' })).toBeInTheDocument();
-    expect(screen.getByText('Back-of-the-envelope derivation')).toBeInTheDocument();
-
-    // Switch to Trade-offs
-    await user.click(screen.getAllByRole('tab', { name: 'Trade-offs' })[0]);
-    expect(await screen.findByRole('heading', { name: 'Trade-offs & ADRs' })).toBeInTheDocument();
-    expect(screen.getByText('Weighted decision matrix')).toBeInTheDocument();
-
-    // Switch to Spec and toggle Markdown view
-    await user.click(screen.getAllByRole('tab', { name: 'Spec' })[0]);
-    expect(await screen.findByRole('heading', { name: 'Architecture specification' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Markdown' }));
-    expect(await screen.findByText(/# Global URL Shortener/)).toBeInTheDocument();
   });
 
-  it('recalculates peak RPS live when DAU changes', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    await user.click(screen.getAllByRole('tab', { name: 'Capacity' })[0]);
-    const dauInput = await screen.findByLabelText(/Daily active users/i);
-
-    await user.clear(dauInput);
-    await user.type(dauInput, '0');
-
-    await waitFor(() => {
-      expect(screen.getAllByText('0 req/s').length).toBeGreaterThanOrEqual(1);
-    });
-  });
-
-  it('opens command palette with keyboard shortcut and closes on Escape', async () => {
+  it('supports global search palette with Ctrl+K and closes on Escape', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.keyboard('{Control>}k{/Control}');
-    expect(screen.getByRole('dialog', { name: 'Command palette' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Global search' })).toBeInTheDocument();
+
+    const input = screen.getByPlaceholderText(/Search Redis/i);
+    await user.type(input, 'Redis');
+    expect(screen.getByText(/Caching Strategies, Eviction & Stampedes/i)).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog', { name: 'Command palette' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Global search' })).not.toBeInTheDocument();
   });
 
-  it('allows creating a new ADR and updates the list', async () => {
+  it('opens interviews and reveals progressive hints', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getAllByRole('tab', { name: 'Trade-offs' })[0]);
-    const newBtn = await screen.findByRole('button', { name: 'New ADR' });
-    await user.click(newBtn);
+    await user.click(getNavButton('Interviews'));
+    expect(await screen.findByRole('heading', { name: 'Interview preparation' })).toBeInTheDocument();
 
-    const titleInput = screen.getByLabelText('Decision title');
-    expect(titleInput).toHaveValue('Untitled decision');
-  });
-
-  it('selects a node on the topology canvas and edits replicas in the inspector', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    const node = screen.getByRole('button', { name: /Redirect Service/i });
-    await user.click(node);
-
-    const replicasInput = screen.getByLabelText('Replicas');
-    expect(replicasInput).toHaveValue(8);
+    await user.click(screen.getByRole('button', { name: /Show hint/i }));
+    expect(screen.getByText('Hints')).toBeInTheDocument();
   });
 });
