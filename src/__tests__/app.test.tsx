@@ -52,13 +52,21 @@ describe('Design for Scale platform integration', () => {
     expect(screen.getByText(/Cache stampede when a popular key expires/i)).toBeInTheDocument();
   });
 
-  it('opens curriculum, reads a 13-part lesson, and shows knowledge check', async () => {
+  it('opens roadmap, switches to Deep Lessons, and reads a 13-part lesson', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.click(getNavButton('Curriculum'));
-    expect(await screen.findByRole('heading', { name: 'Curriculum explorer' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'System Design & Engineering Roadmap' }),
+    ).toBeInTheDocument();
 
+    // Switch to Master Tracker tab and verify exact 47-item count
+    await user.click(screen.getByRole('tab', { name: /Master Tracker/i }));
+    expect(screen.getByText(/0 of 47 master roadmap topics completed/i)).toBeInTheDocument();
+
+    // Switch to Deep Lessons and open the first 13-part lesson
+    await user.click(screen.getByRole('tab', { name: /Deep Lessons/i }));
     const readButtons = screen.getAllByRole('button', { name: 'Read' });
     await user.click(readButtons[0]);
 

@@ -14,8 +14,16 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'ui-vendor': ['@base-ui/react', 'cmdk', 'sonner', 'lucide-react'],
+        manualChunks(id) {
+          if (id.includes('/src/data/roadmap/')) return 'roadmap-data';
+          if (
+            id.includes('node_modules/@base-ui/react') ||
+            id.includes('node_modules/cmdk') ||
+            id.includes('node_modules/sonner') ||
+            id.includes('node_modules/lucide-react')
+          ) {
+            return 'ui-vendor';
+          }
         },
       },
     },
