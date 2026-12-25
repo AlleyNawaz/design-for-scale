@@ -1,0 +1,513 @@
+import type { QBankQuestion } from '@/domain/qbank-schema';
+
+export const DSA_QUESTIONS: QBankQuestion[] = [
+  {
+    id: 'dsa-0001',
+    slug: 'how-hashmap-works-internally',
+    title: 'How a Hash Map Works Internally',
+    prompt: 'How does a Hash Map provide average O(1) lookup, insertion, and deletion, and what happens when collisions occur?',
+    subject: 'dsa',
+    topic: 'Hash Tables',
+    subtopic: 'Collision Resolution',
+    difficulty: 'beginner',
+    questionType: 'algorithm',
+    language: 'typescript',
+    requiredKnowledge: ['Arrays', 'Hashing basics'],
+    companies: ['google', 'amazon', 'meta', 'microsoft', 'uber', 'yahoo'],
+    provenance: 'commonly_reported',
+    sources: [],
+    status: 'published',
+    qualityScore: 96,
+    answer: {
+      directAnswer: 'A hash map computes a numeric hash of each key, maps that integer to a bucket index using modulo or bitmasking on an internal array, and stores the entry there. When two keys land in the same bucket (a collision), the map resolves it using separate chaining (linked lists or trees) or open addressing (probing nearby slots).',
+      simpleExplanation: 'Think of a library where a quick formula turns any book title into a shelf number. Usually you walk straight to that shelf and find your book instantly. If two books map to the same shelf number, you keep a neat mini-stack on that shelf and check just those few books.',
+      technicalExplanation: 'Operations run in O(1) average time when the hash function spreads keys uniformly and the load factor (entries divided by capacity) stays below a threshold such as 0.75. When exceeded, the table allocates a larger backing array (typically 2x) and rehashes every entry. Worst-case lookup degrades to O(n) if all keys collide into one bucket, though Java 8+ converts long bucket chains (length >= 8) into balanced red-black trees for O(log n) worst-case bounds.',
+      realWorldExample: 'API gateways cache user sessions, rate-limit counters, and idempotency keys in hash maps (Redis hashes or in-memory maps) to avoid scanning millions of records per request.',
+      codeExample: {
+        language: 'typescript',
+        title: 'Minimal separate-chaining hash map',
+        code: `class SimpleHashMap<V> {
+  private buckets: Array<Array<[string, V]>>;
+
+  constructor(private capacity = 8) {
+    this.buckets = Array.from({ length: capacity }, () => []);
+  }
+
+  private index(key: string): number {
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) {
+      h ^= key.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) % this.capacity;
+  }
+
+  set(key: string, value: V): void {
+    const bucket = this.buckets[this.index(key)];
+    const hit = bucket.find(([k]) => k === key);
+    if (hit) hit[1] = value;
+    else bucket.push([key, value]);
+  }
+
+  get(key: string): V | undefined {
+    const bucket = this.buckets[this.index(key)];
+    return bucket.find(([k]) => k === key)?.[1];
+  }
+}
+
+const map = new SimpleHashMap<number>();
+map.set('api', 200);
+map.set('db', 5432);
+console.log(map.get('api'), map.get('missing'));`,
+        expectedOutput: '200 undefined',
+        explanation: 'FNV-1a hashes the string key into a 32-bit unsigned integer, maps it into a bucket slot, and scans only the short array at that slot.',
+        complexity: 'Average O(1) get/set. Worst-case O(n) if all keys collide into one bucket.',
+        edgeCases: ['Production implementations add dynamic resizing when load factor crosses ~0.75 to avoid long chains.'],
+      },
+      commonMistakes: [
+        'Forgetting to handle key updates by pushing duplicate keys into the same bucket.',
+        'Using mutable objects as hash map keys: mutating the field after insertion makes the key unfindable.',
+      ],
+      edgeCases: [
+        'Hash-flooding denial-of-service attacks deliberately craft keys that collide into one bucket; modern runtimes randomize hash seeds per process (SipHash) to defeat them.',
+      ],
+      interviewReadyAnswer: 'A hash map hashes each key to an index in an underlying array for average O(1) access. Collisions are resolved via separate chaining or open addressing. Keeping the load factor low with periodic resizing (usually 2x) preserves constant-time performance, while randomized hash seeds protect against collision-flooding attacks.',
+      followUps: [
+        {
+          question: 'When does open addressing beat separate chaining?',
+          answer: 'Open addressing (linear or quadratic probing) packs entries inside one contiguous array without pointer nodes, giving much better CPU cache locality at moderate load factors. However, deletions require tombstone markers and performance drops faster near 100 percent full.',
+        },
+        {
+          question: 'Why does a hash map resize occasionally cost O(n) yet still stay O(1) amortized?',
+          answer: 'Doubling capacity means you only pay the O(n) rehash after inserting n/2 new items. Spreading that O(n) cost across those n/2 insertions yields O(1) amortized work per insert.',
+        },
+      ],
+      relatedLessonIds: [],
+      relatedQuestionIds: ['dsa-0002'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0002',
+    slug: 'design-lru-cache-o1',
+    title: 'Design an O(1) LRU Cache',
+    prompt: 'Implement an LRU (Least Recently Used) cache supporting O(1) `get` and `put` operations.',
+    subject: 'dsa',
+    topic: 'Hash Tables',
+    subtopic: 'Linked List + Map',
+    difficulty: 'intermediate',
+    questionType: 'coding',
+    language: 'typescript',
+    requiredKnowledge: ['Hash maps', 'Doubly linked lists'],
+    companies: ['google', 'amazon', 'meta', 'microsoft', 'uber', 'stripe', 'bloomberg'],
+    provenance: 'commonly_reported',
+    sources: [],
+    status: 'published',
+    qualityScore: 98,
+    answer: {
+      directAnswer: 'Combine a hash map (for O(1) key lookup) with a doubly linked list (for O(1) move-to-front and eviction from the tail). Every `get` or `put` moves the accessed node to the head; when full, remove the node right before the tail.',
+      simpleExplanation: 'Imagine a stack of books you read often. When you pick up a book, you place it back on top so you remember it is fresh. If your shelf runs out of space, you remove the dusty book at the bottom. A directory index (hash map) tells you instantly where any book sits in the pile.',
+      technicalExplanation: 'Using dummy head and tail sentinel nodes avoids null-pointer edge cases when inserting into an empty list or removing the sole item. Removing any node takes O(1) only because the list is doubly linked (`prev` and `next` pointers). JavaScript `Map` also preserves insertion order, allowing an even shorter solution, but interviewers normally expect the explicit doubly linked list to prove pointer mastery.',
+      realWorldExample: 'Operating system page caches, CDN edge nodes, and Redis eviction policies rely on LRU (or approximated LRU/LFU) to keep hot records in fast RAM while evicting cold entries automatically.',
+      codeExample: {
+        language: 'typescript',
+        title: 'O(1) LRU Cache with doubly linked list and sentinel nodes',
+        code: `class LRUNode {
+  prev: LRUNode | null = null;
+  next: LRUNode | null = null;
+  constructor(public key: number, public val: number) {}
+}
+
+class LRUCache {
+  private map = new Map<number, LRUNode>();
+  private head = new LRUNode(0, 0);
+  private tail = new LRUNode(0, 0);
+
+  constructor(private capacity: number) {
+    this.head.next = this.tail;
+    this.tail.prev = this.head;
+  }
+
+  private remove(node: LRUNode): void {
+    node.prev!.next = node.next;
+    node.next!.prev = node.prev;
+  }
+
+  private pushFront(node: LRUNode): void {
+    node.next = this.head.next;
+    node.prev = this.head;
+    this.head.next!.prev = node;
+    this.head.next = node;
+  }
+
+  get(key: number): number {
+    const node = this.map.get(key);
+    if (!node) return -1;
+    this.remove(node);
+    this.pushFront(node);
+    return node.val;
+  }
+
+  put(key: number, value: number): void {
+    if (this.capacity <= 0) return;
+    const existing = this.map.get(key);
+    if (existing) {
+      existing.val = value;
+      this.remove(existing);
+      this.pushFront(existing);
+      return;
+    }
+    if (this.map.size >= this.capacity) {
+      const lru = this.tail.prev!;
+      this.remove(lru);
+      this.map.delete(lru.key);
+    }
+    const created = new LRUNode(key, value);
+    this.map.set(key, created);
+    this.pushFront(created);
+  }
+}
+
+const cache = new LRUCache(2);
+cache.put(1, 10);
+cache.put(2, 20);
+console.log(cache.get(1));
+cache.put(3, 30);
+console.log(cache.get(2), cache.get(3));`,
+        expectedOutput: `10
+-1 30`,
+        explanation: 'Accessing key 1 moves it ahead of key 2, so inserting key 3 evicts key 2 (the least recently used entry).',
+        complexity: 'Time: O(1) for both get and put. Space: O(capacity).',
+        edgeCases: ['Capacity 0 must return immediately without mutating sentinel pointers. Updating an existing key must NOT evict another key.'],
+      },
+      commonMistakes: [
+        'Forgetting to delete the evicted node key from the hash map, leaving stale entries and leaking memory.',
+        'Forgetting that `put` on an already existing key counts as recent use and must move that node to the front.',
+      ],
+      edgeCases: [
+        'Under a one-off sequential scan larger than cache size, pure LRU evicts genuinely hot working-set items (scan pollution). Production systems often favor LFU or TinyLFU.',
+      ],
+      interviewReadyAnswer: 'I pair a hash map storing key-to-node pointers with a doubly linked list ordered from most recently used at the head to least recently used at the tail, using dummy sentinel nodes for clean updates. Both `get` and `put` unlink and re-insert nodes in O(1) time and evict the tail node when over capacity.',
+      followUps: [
+        {
+          question: 'How does Redis implement LRU without maintaining one global doubly linked list?',
+          answer: 'Redis uses approximated LRU: it stores a small timestamp on each key, randomly samples a handful of keys (default 5) when eviction is needed, and evicts the oldest one in that sample. That saves pointer memory and achieves accuracy close to exact LRU.',
+        },
+        {
+          question: 'How do you make an LRU cache thread-safe under high read concurrency?',
+          answer: 'A single global mutex causes contention because even `get()` mutates list order. Sharding the cache into 16 or 32 independent segments (each with its own lock) or batching recency updates cuts contention dramatically.',
+        },
+      ],
+      relatedLessonIds: ['caching-eviction-stampedes'],
+      relatedQuestionIds: ['dsa-0001'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0003',
+    slug: 'two-sum-hashmap-solution',
+    title: 'Two Sum in Linear Time',
+    prompt: 'Given an integer array and a target sum, return the indices of two distinct elements that add up to the target in O(n) time.',
+    subject: 'dsa',
+    topic: 'Arrays and Strings',
+    subtopic: 'Complement Lookup',
+    difficulty: 'beginner',
+    questionType: 'coding',
+    language: 'typescript',
+    requiredKnowledge: ['Arrays', 'Hash maps'],
+    companies: ['google', 'amazon', 'meta', 'microsoft', 'adobe', 'apple'],
+    provenance: 'commonly_reported',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Iterate through the array once while storing each seen value and its index in a hash map. For each element `x`, check whether `target - x` is already in the map; if so, return both indices immediately.',
+      simpleExplanation: 'Instead of comparing every pair of numbers (slow when the list grows), keep a quick notebook of numbers you have already passed. For each new number, just ask: have I already seen the partner number needed to reach the target?',
+      technicalExplanation: 'Checking the complement before inserting the current element ensures you never accidentally match an element with itself when `x * 2 === target`. It also naturally handles duplicate valid pairs like `[3, 3]` with target `6` because the first `3` is already recorded when the second `3` arrives.',
+      realWorldExample: 'Financial reconciliation scripts match offsetting debit and credit ledger items across large daily batches using hash lookups instead of nested O(n^2) loops.',
+      codeExample: {
+        language: 'typescript',
+        title: 'Single-pass O(n) Two Sum',
+        code: `function twoSum(nums: number[], target: number): [number, number] | null {
+  const seen = new Map<number, number>();
+  for (let i = 0; i < nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) {
+      return [seen.get(need)!, i];
+    }
+    seen.set(nums[i], i);
+  }
+  return null;
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));
+console.log(twoSum([3, 3], 6));`,
+        expectedOutput: `[ 0, 1 ]
+[ 0, 1 ]`,
+        explanation: 'Each lookup and insert runs in average O(1), returning the earliest valid index pair in one linear scan.',
+        complexity: 'Time: O(n) average. Space: O(n) for the map.',
+        edgeCases: ['Handles negative integers, duplicate numbers, and returns null when no pair exists.'],
+      },
+      commonMistakes: [
+        'Populating the entire map first and returning the same index twice for `nums[i] * 2 === target`.',
+        'Sorting the array without tracking original indices when indices (not values) are required.',
+      ],
+      edgeCases: [
+        'If the input is already sorted and memory is constrained, two pointers from both ends solve the problem in O(n) time and O(1) extra space.',
+      ],
+      interviewReadyAnswer: 'I scan the array once, checking whether `target - num` already exists in a hash map of value to index before inserting the current value. That runs in O(n) time and O(n) space and cleanly avoids pairing an element with itself.',
+      followUps: [
+        {
+          question: 'How does the solution change if the input array is already sorted?',
+          answer: 'Use two pointers starting at index 0 and n - 1. Move left forward if the sum is too small and right backward if the sum is too large, achieving O(n) time with O(1) extra space.',
+        },
+        {
+          question: 'How do you extend this pattern to Three Sum?',
+          answer: 'Sort the array, fix one element `i`, skip duplicates, and run the O(n) two-pointer scan on the remaining suffix for total O(n^2) time.',
+        },
+      ],
+      relatedLessonIds: [],
+      relatedQuestionIds: ['dsa-0001'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0004',
+    slug: 'dijkstra-shortest-path-vs-bellman-ford',
+    title: 'Dijkstra Shortest Path and Negative Weight Failure',
+    prompt: 'How does Dijkstra algorithm find shortest paths in weighted graphs, and why does it fail when edge weights can be negative?',
+    subject: 'dsa',
+    topic: 'Graphs',
+    subtopic: 'Shortest Path',
+    difficulty: 'intermediate',
+    questionType: 'algorithm',
+    language: 'typescript',
+    requiredKnowledge: ['Graphs', 'Priority queues (heaps)'],
+    companies: ['google', 'uber', 'meta', 'amazon', 'linkedin'],
+    provenance: 'commonly_reported',
+    sources: [],
+    status: 'published',
+    qualityScore: 96,
+    answer: {
+      directAnswer: 'Dijkstra repeatedly pops the unvisited node with the smallest known distance from a min-heap and relaxes its outgoing edges. It assumes edge weights are non-negative so that once a node is popped, no future path through remaining nodes can ever be shorter.',
+      simpleExplanation: 'Imagine exploring cities starting from home, always walking to the closest unvisited city next. Because every road adds positive distance, taking a detour through a farther city can never produce a shortcut. If a magical road had negative distance, that detour might suddenly beat the path you already locked in.',
+      technicalExplanation: 'With a binary min-heap and adjacency list, Dijkstra runs in O((V + E) log V) time. When popping `(dist, u)`, stale heap entries (`dist > best[u]`) are skipped. That greedy invariant holds strictly because all edges `w >= 0` guarantee `dist[u] + w >= dist[u]`. A single negative edge breaks this invariant, allowing an already-settled node to be reached more cheaply later.',
+      realWorldExample: 'Navigation apps use Dijkstra (extended with A* heuristics or contraction hierarchies) to compute fastest driving routes across road graphs where travel times are always positive.',
+      codeExample: {
+        language: 'typescript',
+        title: 'Dijkstra shortest paths on non-negative graph (simple sorted queue for clarity)',
+        code: `type Edge = [to: number, weight: number];
+
+function dijkstra(n: number, adj: Edge[][], start: number): number[] {
+  const dist = Array<number>(n).fill(Infinity);
+  dist[start] = 0;
+  const pq: Array<[d: number, u: number]> = [[0, start]];
+
+  while (pq.length > 0) {
+    pq.sort((a, b) => a[0] - b[0]); // Use a binary min-heap in production for O(log V)
+    const [d, u] = pq.shift()!;
+    if (d > dist[u]) continue;
+    for (const [v, w] of adj[u]) {
+      if (d + w < dist[v]) {
+        dist[v] = d + w;
+        pq.push([dist[v], v]);
+      }
+    }
+  }
+  return dist;
+}
+
+const graph: Edge[][] = [
+  [[1, 4], [2, 1]],
+  [[3, 1]],
+  [[1, 2], [3, 5]],
+  [],
+];
+console.log(dijkstra(4, graph, 0));`,
+        expectedOutput: '[ 0, 3, 1, 4 ]',
+        explanation: 'Path 0 -> 2 -> 1 -> 3 costs 1 + 2 + 1 = 4, beating direct 0 -> 1 -> 3 (cost 5).',
+        complexity: 'O((V + E) log V) with a binary heap. Space: O(V + E).',
+        edgeCases: ['Unreachable vertices stay Infinity. Note: replace array sorting with a real min-heap in interviews or large graphs.'],
+      },
+      commonMistakes: [
+        'Forgetting to skip stale heap entries (`if (d > dist[u]) continue`), causing wasted re-relaxation.',
+        'Claiming Dijkstra always fails only on negative cycles (even a single negative edge with no cycle breaks it).',
+      ],
+      edgeCases: [
+        'For graphs with negative weights, use Bellman-Ford (O(VE)), which also detects negative cycles.',
+      ],
+      interviewReadyAnswer: 'Dijkstra uses a min-heap to greedily settle the closest unvisited node and relax its neighbors in O((V + E) log V). It fails with negative weights because its core invariant assumes extending a longer path can never reduce total distance. When negative edges exist, switch to Bellman-Ford.',
+      followUps: [
+        {
+          question: 'When is BFS faster than Dijkstra?',
+          answer: 'When every edge has identical weight (unweighted graph), a plain FIFO queue visits vertices in exact non-decreasing distance order in O(V + E), skipping the log V heap overhead.',
+        },
+        {
+          question: 'How does A* improve on Dijkstra for map routing?',
+          answer: 'A* adds an admissible heuristic (such as straight-line distance to the goal) to prioritize nodes pointing toward the destination, exploring far fewer vertices while preserving optimality.',
+        },
+      ],
+      relatedLessonIds: [],
+      relatedQuestionIds: ['dsa-0005'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0005',
+    slug: 'topological-sort-cycle-detection-kahn',
+    title: 'Topological Sort and Cycle Detection with Kahn Algorithm',
+    prompt: 'How do you compute a valid build or task execution order with dependencies, and how do you detect circular dependencies?',
+    subject: 'dsa',
+    topic: 'Graphs',
+    subtopic: 'Topological Sort',
+    difficulty: 'intermediate',
+    questionType: 'algorithm',
+    language: 'typescript',
+    requiredKnowledge: ['Directed graphs', 'Queues'],
+    companies: ['google', 'amazon', 'meta', 'airbnb', 'snowflake'],
+    provenance: 'commonly_reported',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Use Kahn algorithm (BFS topological sort): compute each node in-degree, enqueue all nodes with in-degree 0, repeatedly pop a node into the output, and decrement its neighbors in-degrees. If fewer than N nodes are emitted, the graph contains a cycle and no valid order exists.',
+      simpleExplanation: 'Think of university courses with prerequisites. First take every course with zero prerequisites. Each time you finish a course, cross it off the prerequisite list of other courses. If you still have unstarted courses left when nobody has zero prerequisites left, those courses block each other in a circle.',
+      technicalExplanation: 'Every vertex and directed edge is processed exactly once, giving linear O(V + E) time. A directed acyclic graph (DAG) always has at least one vertex with in-degree 0. Removing it leaves a smaller DAG, so induction guarantees all V vertices get appended. A cycle keeps every member in-degree >= 1 forever, making `order.length < numNodes` an exact cycle test.',
+      realWorldExample: 'Package managers (npm, cargo), CI/CD build graphs (Bazel, Make), and data-warehouse orchestrators (Airflow, dbt) run topological sorts to execute tasks strictly after their upstream dependencies finish.',
+      codeExample: {
+        language: 'typescript',
+        title: 'Kahn BFS topological sort with cycle check',
+        code: `function topoSort(n: number, edges: Array<[number, number]>): number[] {
+  const adj: number[][] = Array.from({ length: n }, () => []);
+  const indeg = Array<number>(n).fill(0);
+
+  for (const [u, v] of edges) {
+    adj[u].push(v);
+    indeg[v] += 1;
+  }
+
+  const queue: number[] = [];
+  for (let i = 0; i < n; i++) {
+    if (indeg[i] === 0) queue.push(i);
+  }
+
+  const order: number[] = [];
+  for (let head = 0; head < queue.length; head++) {
+    const u = queue[head];
+    order.push(u);
+    for (const v of adj[u]) {
+      indeg[v] -= 1;
+      if (indeg[v] === 0) queue.push(v);
+    }
+  }
+  return order.length === n ? order : [];
+}
+
+console.log('DAG:', topoSort(4, [[0, 1], [0, 2], [1, 3], [2, 3]]));
+console.log('Cycle:', topoSort(2, [[0, 1], [1, 0]]));`,
+        expectedOutput: `DAG: [ 0, 1, 2, 3 ]
+Cycle: []`,
+        explanation: 'Nodes 1 and 2 unlock only after node 0 finishes; node 3 unlocks after both 1 and 2 complete. The cyclic input emits zero nodes.',
+        complexity: 'Time: O(V + E). Space: O(V + E).',
+        edgeCases: ['Multiple valid topological orders often exist; use a min-heap instead of a plain queue if lexicographically smallest order is required.'],
+      },
+      commonMistakes: [
+        'Forgetting to check `order.length === n` and returning a partial list when a cycle exists.',
+        'Calling `queue.shift()` repeatedly in JavaScript arrays (O(n) per shift) instead of using a head index pointer.',
+      ],
+      edgeCases: [
+        'Disconnected components with isolated nodes still appear safely because every node with initial in-degree 0 gets enqueued.',
+      ],
+      interviewReadyAnswer: 'I track each node in-degree, seed a queue with all zero in-degree nodes, and peel them off layer by layer while decrementing neighbors. This runs in O(V + E). If the resulting order has fewer than N nodes, a circular dependency exists.',
+      followUps: [
+        {
+          question: 'How does DFS detect cycles differently from Kahn algorithm?',
+          answer: 'DFS colors nodes as unvisited (0), visiting/on-stack (1), and finished (2). Encountering an edge pointing to a visiting (1) node proves a back-edge cycle exists.',
+        },
+        {
+          question: 'How can you find parallel execution batches for a CI build?',
+          answer: 'Process Kahn BFS one level (current queue size) at a time. Every task popped in the same wave has zero remaining unmet dependencies and can run concurrently.',
+        },
+      ],
+      relatedLessonIds: [],
+      relatedQuestionIds: ['dsa-0004'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0006',
+    slug: 'dynamic-programming-memoization-vs-tabulation',
+    title: 'Dynamic Programming: Memoization vs Tabulation',
+    prompt: 'When should you use Dynamic Programming, and what are the real trade-offs between top-down memoization and bottom-up tabulation?',
+    subject: 'dsa',
+    topic: 'Dynamic Programming',
+    subtopic: 'Memoization vs Tabulation',
+    difficulty: 'advanced',
+    questionType: 'comparison',
+    language: 'typescript',
+    requiredKnowledge: ['Recursion', 'Complexity analysis'],
+    companies: ['google', 'meta', 'amazon', 'microsoft', 'bloomberg'],
+    provenance: 'commonly_reported',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Use Dynamic Programming when a problem has overlapping subproblems and optimal substructure. Top-down memoization writes natural recursion with a cache (computing only reachable states); bottom-up tabulation fills a table iteratively (avoiding recursion stack overflow and unlocking space optimization).',
+      simpleExplanation: 'Imagine solving a big jigsaw where the same small corner keeps appearing in several questions. Instead of rebuilding it every time, write down its answer once. Memoization solves from the big question down and caches answers as needed; tabulation builds from tiny answers up until reaching the target.',
+      technicalExplanation: 'Without caching, naive recursive solutions recompute identical subproblems exponentially (for example, Fibonacci takes O(2^n)). Caching reduces time to O(number of states x work per state). Memoization uses O(depth) call stack space in addition to the cache table, risking stack overflow when depth hits tens of thousands. Tabulation iterates in strict topological order of dependencies, often allowing rolling arrays that cut space from O(n) or O(n*m) down to O(1) or O(m).',
+      realWorldExample: 'Diff tools (`git diff`), spell checkers (edit distance), route cost optimization, and knapsack-style cloud bin-packing planners rely heavily on DP tables.',
+      codeExample: {
+        language: 'typescript',
+        title: 'Climbing stairs: O(1)-space bottom-up tabulation',
+        code: `function climbStairs(n: number): number {
+  if (n <= 2) return n;
+  let prev2 = 1; // ways(1)
+  let prev1 = 2; // ways(2)
+  for (let i = 3; i <= n; i++) {
+    const curr = prev1 + prev2;
+    prev2 = prev1;
+    prev1 = curr;
+  }
+  return prev1;
+}
+
+console.log('n=5:', climbStairs(5), 'n=10:', climbStairs(10));`,
+        expectedOutput: 'n=5: 8 n=10: 89',
+        explanation: 'Each step depends only on the previous two states, so bottom-up tabulation compresses storage from O(n) down to O(1).',
+        complexity: 'Time: O(n). Space: O(1).',
+        edgeCases: ['For very large n, Fibonacci-like counts overflow standard 53-bit JavaScript safe integers around n=78; use BigInt when needed.'],
+      },
+      comparison: {
+        labelA: 'Top-Down Memoization',
+        labelB: 'Bottom-Up Tabulation',
+        rows: [
+          { dimension: 'Ease of writing', optionA: 'Matches recurrence directly', optionB: 'Requires explicit dependency order' },
+          { dimension: 'States computed', optionA: 'Only reachable states', optionB: 'All table cells up to target' },
+          { dimension: 'Stack overflow risk', optionA: 'Yes, for deep recursion', optionB: 'No, purely iterative' },
+          { dimension: 'Space optimization', optionA: 'Harder (full cache kept)', optionB: 'Easy with rolling variables' },
+        ],
+      },
+      commonMistakes: [
+        'Forgetting to define the exact meaning of `dp[i]` before writing transitions.',
+        'Using greedy heuristics on problems like coin change with arbitrary denominations where greedy fails.',
+      ],
+      edgeCases: [
+        'When state keys are sparse (for example, large jumps across integers up to 10^9), top-down memoization with a hash map beats allocating an enormous dense array.',
+      ],
+      interviewReadyAnswer: 'DP applies when subproblems repeat and optimal solutions build from optimal sub-solutions. Memoization starts recursively from the goal and caches only needed states; tabulation builds iteratively from base cases, avoiding call-stack limits and making rolling-array space compression straightforward.',
+      followUps: [
+        {
+          question: 'When does a greedy algorithm fail where DP succeeds?',
+          answer: 'Consider coins `[1, 3, 4]` and target `6`. Greedy picks `4 + 1 + 1` (3 coins), whereas DP finds `3 + 3` (2 coins) because greedy never reconsiders earlier local choices.',
+        },
+        {
+          question: 'How do you identify the state dimensions of a DP problem?',
+          answer: 'List the exact minimal variables that change between recursive calls and uniquely determine the subproblem result (such as `(index, remainingBudget)`).',
+        },
+      ],
+      relatedLessonIds: [],
+      relatedQuestionIds: ['dsa-0001'],
+      references: [],
+    },
+  },
+];
