@@ -13,6 +13,7 @@ import { PlatformHeader, PlatformMobileNav } from '@/components/shell/platform-n
 import { ThemeProvider, useTheme } from '@/components/theme-provider';
 import { ALL_LESSONS } from '@/data/curriculum/lessons';
 import type { LabId } from '@/data/curriculum/types';
+import { ALL_ROADMAP_TOPICS } from '@/data/roadmap';
 import { LearningProvider } from '@/state/learning-store';
 import { WorkbenchProvider, useWorkbench } from '@/state/workbench-store';
 
@@ -21,6 +22,9 @@ const DashboardView = lazy(() =>
 );
 const CurriculumView = lazy(() =>
   import('@/components/curriculum/curriculum-view').then((m) => ({ default: m.CurriculumView })),
+);
+const TopicDetailView = lazy(() =>
+  import('@/components/roadmap/topic-detail-view').then((m) => ({ default: m.TopicDetailView })),
 );
 const LessonReader = lazy(() =>
   import('@/components/curriculum/lesson-reader').then((m) => ({ default: m.LessonReader })),
@@ -56,6 +60,7 @@ function PlatformShell() {
 
   const [route, setRoute] = useState<PlatformRoute>('home');
   const [activeLessonId, setActiveLessonId] = useState<string>(ALL_LESSONS[0].id);
+  const [activeTopicId, setActiveTopicId] = useState<string>(ALL_ROADMAP_TOPICS[0].id);
   const [activeLabId, setActiveLabId] = useState<LabId>('networking');
   const [searchOpen, setSearchOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
@@ -64,6 +69,11 @@ function PlatformShell() {
   const openLesson = useCallback((lessonId: string) => {
     setActiveLessonId(lessonId);
     setRoute('lesson');
+  }, []);
+
+  const openTopic = useCallback((topicId: string) => {
+    setActiveTopicId(topicId);
+    setRoute('topic');
   }, []);
 
   const openLab = useCallback((labId: LabId) => {
@@ -107,7 +117,16 @@ function PlatformShell() {
                 onNavigate={setRoute}
               />
             ) : route === 'curriculum' ? (
-              <CurriculumView onOpenLesson={openLesson} onOpenLab={openLab} />
+              <CurriculumView onOpenLesson={openLesson} onOpenLab={openLab} onOpenTopic={openTopic} />
+            ) : route === 'topic' ? (
+              <TopicDetailView
+                topicId={activeTopicId}
+                onBack={() => setRoute('curriculum')}
+                onSelectTopic={openTopic}
+                onOpenLesson={openLesson}
+                onOpenLab={openLab}
+                onOpenAssistant={() => setAssistantOpen(true)}
+              />
             ) : route === 'lesson' ? (
               <LessonReader
                 lessonId={activeLessonId}
@@ -141,6 +160,7 @@ function PlatformShell() {
         onOpenChange={setSearchOpen}
         onNavigate={setRoute}
         onOpenLesson={openLesson}
+        onOpenTopic={openTopic}
         onOpenLab={openLab}
         onOpenCaseStudy={openCaseStudy}
         onOpenAssistant={() => setAssistantOpen(true)}

@@ -6,6 +6,7 @@ import {
   Copy,
   FileText,
   GitBranch,
+  LayoutGrid,
   Plus,
   RotateCcw,
   Scale,
@@ -20,6 +21,7 @@ import { TopologyView } from '@/components/topology/topology-view';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
 import { evaluateCaseStudy } from '@/domain/evaluator';
 import { useWorkbench, type WorkbenchView } from '@/state/workbench-store';
+import { CaseStudyCatalog } from './case-study-catalog';
 
 const CapacityView = lazy(() =>
   import('@/components/capacity/capacity-view').then((m) => ({ default: m.CapacityView })),
@@ -56,6 +58,7 @@ export function PlaygroundView({
   } = useWorkbench();
 
   const [rubricOpen, setRubricOpen] = useState(false);
+  const [showCases, setShowCases] = useState(false);
 
   const matchedCaseStudy = useMemo(
     () =>
@@ -164,16 +167,34 @@ export function PlaygroundView({
         </div>
 
         <nav aria-label="Playground tools" className="flex items-center gap-0.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={showCases}
+            onClick={() => setShowCases(true)}
+            className={clsx(
+              'pressable flex h-7 items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-medium whitespace-nowrap cursor-pointer',
+              showCases
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]'
+                : 'text-[var(--text-secondary)] hover-text',
+            )}
+          >
+            <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden sm:inline">40 Cases</span>
+          </button>
           {PLAYGROUND_TABS.map((tab) => {
             const Icon = tab.icon;
-            const active = activeView === tab.id;
+            const active = !showCases && activeView === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setView(tab.id)}
+                onClick={() => {
+                  setShowCases(false);
+                  setView(tab.id);
+                }}
                 className={clsx(
                   'pressable flex h-7 items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-medium whitespace-nowrap cursor-pointer',
                   active
@@ -230,7 +251,15 @@ export function PlaygroundView({
 
       {/* Workbench body */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        {activeView === 'topology' ? (
+        {showCases ? (
+          <CaseStudyCatalog
+            onLoadPreset={(presetId) => {
+              selectBlueprint(presetId);
+              setView('topology');
+              setShowCases(false);
+            }}
+          />
+        ) : activeView === 'topology' ? (
           <TopologyView />
         ) : activeView === 'capacity' ? (
           <Suspense fallback={<div className="p-6 text-xs text-[var(--text-muted)]">Loading Capacity Estimator…</div>}>

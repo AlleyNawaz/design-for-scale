@@ -57,7 +57,9 @@ export function PlatformHeader({
         className="hidden lg:flex items-center gap-0.5"
       >
         {DESKTOP_NAV.map((item) => {
-          const active = route === item.id || (item.id === 'curriculum' && route === 'lesson');
+          const active =
+            route === item.id ||
+            (item.id === 'curriculum' && (route === 'lesson' || route === 'topic'));
           return (
             <button
               key={item.id}
@@ -137,7 +139,9 @@ export function PlatformMobileNav({
       <div className="grid grid-cols-6 gap-0.5">
         {MOBILE_NAV.map((item) => {
           const Icon = item.icon;
-          const active = route === item.id || (item.id === 'curriculum' && route === 'lesson');
+          const active =
+            route === item.id ||
+            (item.id === 'curriculum' && (route === 'lesson' || route === 'topic'));
           return (
             <button
               key={item.id}

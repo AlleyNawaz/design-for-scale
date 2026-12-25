@@ -19,6 +19,7 @@ export type PlatformRoute =
   | 'home'
   | 'dashboard'
   | 'curriculum'
+  | 'topic'
   | 'lesson'
   | 'labs'
   | 'playground'
@@ -33,6 +34,7 @@ export function GlobalSearchPalette({
   onOpenChange,
   onNavigate,
   onOpenLesson,
+  onOpenTopic,
   onOpenLab,
   onOpenCaseStudy,
   onOpenAssistant,
@@ -41,6 +43,7 @@ export function GlobalSearchPalette({
   onOpenChange: (open: boolean) => void;
   onNavigate: (route: PlatformRoute) => void;
   onOpenLesson: (lessonId: string) => void;
+  onOpenTopic: (topicId: string) => void;
   onOpenLab: (labId: LabId) => void;
   onOpenCaseStudy: (presetId: string) => void;
   onOpenAssistant: () => void;
@@ -119,9 +122,12 @@ export function GlobalSearchPalette({
                     onSelect={() =>
                       run(() => {
                         if (item.kind === 'lesson') onOpenLesson(item.targetId);
+                        else if (item.kind === 'topic') onOpenTopic(item.targetId);
                         else if (item.kind === 'lab') onOpenLab(item.targetId as LabId);
-                        else if (item.kind === 'case-study') onOpenCaseStudy(item.targetId);
-                        else if (item.kind === 'interview') onNavigate('interviews');
+                        else if (item.kind === 'case-study') {
+                          if (item.targetId.startsWith('p-')) onNavigate('playground');
+                          else onOpenCaseStudy(item.targetId);
+                        } else if (item.kind === 'interview') onNavigate('interviews');
                         else onNavigate('resources');
                       })
                     }
