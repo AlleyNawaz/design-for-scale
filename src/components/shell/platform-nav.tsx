@@ -22,6 +22,7 @@ const DESKTOP_NAV: Array<{ id: PlatformRoute; label: string }> = [
   { id: 'labs', label: 'Labs' },
   { id: 'playground', label: 'Playground' },
   { id: 'interviews', label: 'Interviews' },
+  { id: 'notes', label: 'Notes' },
   { id: 'resources', label: 'Resources' },
 ];
 

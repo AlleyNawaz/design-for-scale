@@ -1,5 +1,21 @@
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 export type ContentStatus = 'published' | 'planned';
+export type LessonStatus = 'draft' | 'in_review' | 'verified' | 'published';
+
+export type DiagramId =
+  | 'memory-hierarchy'
+  | 'littles-law'
+  | 'virtual-memory-paging'
+  | 'web-request-lifecycle'
+  | 'rate-limiter-bucket'
+  | 'load-balancer-tiers'
+  | 'btree-vs-lsm'
+  | 'mvcc-versions'
+  | 'cache-aside-stampede'
+  | 'quorum-replication'
+  | 'raft-election'
+  | 'llm-kv-cache'
+  | 'adr-lifecycle';
 
 export type LabId =
   | 'networking'
@@ -8,6 +24,21 @@ export type LabId =
   | 'btree-acid'
   | 'quorum-cap'
   | 'message-queue';
+
+export interface MisconceptionItem {
+  myth: string;
+  reality: string;
+}
+
+export interface LessonExercise {
+  id: string;
+  title: string;
+  prompt: string;
+  placeholder?: string;
+  hints: string[];
+  solution: string;
+  verificationNote?: string;
+}
 
 export interface Domain {
   id: string;
@@ -81,6 +112,8 @@ export interface Lesson {
   prerequisites: string[];
   relatedLessonIds: string[];
   labId?: LabId;
+  status?: LessonStatus;
+  diagramId?: DiagramId;
   learningObjectives: string[];
   tags: string[];
   // 13 sections:
@@ -93,12 +126,22 @@ export interface Lesson {
     caption: string;
     steps: string[];
   };
+  workedExample?: {
+    title: string;
+    scenario: string;
+    steps: string[];
+    conclusion: string;
+  };
   practicalExample: {
     title: string;
     description: string;
     language: string;
     code: string;
+    expectedOutput?: string;
   };
+  misconceptions?: MisconceptionItem[];
+  commonMistakes?: string[];
+  exercises?: LessonExercise[];
   failureScenarios: Array<{
     title: string;
     cause: string;

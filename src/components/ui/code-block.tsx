@@ -6,10 +6,12 @@ export function CodeBlock({
   code,
   language,
   title,
+  expectedOutput,
 }: {
   code: string;
   language: string;
   title?: string;
+  expectedOutput?: string;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -51,6 +53,16 @@ export function CodeBlock({
       <pre className="overflow-x-auto p-3.5 text-[12.5px] leading-[1.6] font-mono-tabular text-[var(--text-primary)]">
         <code>{code}</code>
       </pre>
+      {expectedOutput ? (
+        <div className="border-t border-[var(--code-border)] bg-[var(--bg-elevated)] px-3.5 py-2.5">
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+            Expected output
+          </div>
+          <pre className="mt-1 overflow-x-auto whitespace-pre-wrap font-mono-tabular text-[12px] leading-relaxed text-[var(--status-ok)]">
+            <code>{expectedOutput}</code>
+          </pre>
+        </div>
+      ) : null}
     </div>
   );
 }

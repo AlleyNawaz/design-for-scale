@@ -24,7 +24,7 @@ export function HomeView({
   onOpenCaseStudy,
   onOpenAssistant,
 }: {
-  onNavigate: (route: 'dashboard' | 'curriculum' | 'labs' | 'playground' | 'interviews' | 'resources') => void;
+  onNavigate: (route: 'dashboard' | 'curriculum' | 'labs' | 'playground' | 'interviews' | 'resources' | 'notes') => void;
   onOpenLesson: (lessonId: string) => void;
   onOpenLab: (labId: LabId) => void;
   onOpenCaseStudy: (presetId: string) => void;
@@ -256,6 +256,9 @@ export function HomeView({
           <div className="flex flex-wrap items-center gap-4">
             <button type="button" onClick={() => onNavigate('dashboard')} className="hover-text cursor-pointer">
               Dashboard
+            </button>
+            <button type="button" onClick={() => onNavigate('notes')} className="hover-text cursor-pointer">
+              Notes
             </button>
             <button type="button" onClick={() => onNavigate('resources')} className="hover-text cursor-pointer">
               Resources

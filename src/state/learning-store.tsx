@@ -27,6 +27,15 @@ const LessonProgressSchema = z.object({
 
 const TopicStatusSchema = z.enum(['not_started', 'in_progress', 'completed']);
 
+const InterviewSessionSchema = z.object({
+  id: z.string(),
+  questionId: z.string(),
+  mode: z.enum(['study', 'practice', 'mock', 'timed', 'revision']),
+  selfScore: z.number().min(0).max(10),
+  missed: z.boolean(),
+  completedAt: z.string(),
+});
+
 const LearningStateSchema = z.object({
   progress: z.record(z.string(), LessonProgressSchema),
   topicStatuses: z.record(z.string(), TopicStatusSchema).default({}),
@@ -35,6 +44,10 @@ const LearningStateSchema = z.object({
   topicNotes: z.record(z.string(), z.string()).default({}),
   masterChecklist: z.array(z.string()).default([]),
   completedCaseStudies: z.array(z.string()).default([]),
+  completedLabs: z.array(z.string()).default([]),
+  completedExercises: z.array(z.string()).default([]),
+  missedInterviewIds: z.array(z.string()).default([]),
+  interviewHistory: z.array(InterviewSessionSchema).default([]),
   activePathId: z.string(),
   dailyGoalMinutes: z.number().int().min(5).max(240),
   studyMinutesToday: z.number().int().min(0),
@@ -47,6 +60,7 @@ const LearningStateSchema = z.object({
 });
 
 export type LessonProgress = z.infer<typeof LessonProgressSchema>;
+export type InterviewSessionEntry = z.infer<typeof InterviewSessionSchema>;
 type PersistedLearning = z.infer<typeof LearningStateSchema>;
 
 function todayIsoDate(): string {
@@ -61,6 +75,10 @@ const DEFAULT_STATE: PersistedLearning = {
   topicNotes: {},
   masterChecklist: [],
   completedCaseStudies: [],
+  completedLabs: [],
+  completedExercises: [],
+  missedInterviewIds: [],
+  interviewHistory: [],
   activePathId: LEARNING_PATHS[0].id,
   dailyGoalMinutes: 25,
   studyMinutesToday: 0,
@@ -98,15 +116,20 @@ type Action =
   | { type: 'TOGGLE_TOPIC_BOOKMARK'; topicId: string }
   | { type: 'TOGGLE_DIFFICULT_TOPIC'; topicId: string }
   | { type: 'SAVE_TOPIC_NOTE'; topicId: string; content: string }
+  | { type: 'DELETE_TOPIC_NOTE'; topicId: string }
   | { type: 'TOGGLE_MASTER_ITEM'; itemId: string }
   | { type: 'RESET_MASTER_TRACKER' }
   | { type: 'TOGGLE_CASE_STUDY_DONE'; caseId: string }
+  | { type: 'TOGGLE_LAB_DONE'; labId: string }
+  | { type: 'TOGGLE_EXERCISE_DONE'; exerciseId: string }
   | { type: 'SET_ACTIVE_PATH'; pathId: string }
   | { type: 'SET_DAILY_GOAL'; minutes: number }
   | { type: 'TOGGLE_BOOKMARK'; lessonId: string }
   | { type: 'TOGGLE_RESOURCE'; resourceId: string }
   | { type: 'SAVE_NOTE'; lessonId: string; content: string }
+  | { type: 'DELETE_NOTE'; lessonId: string }
   | { type: 'MARK_INTERVIEW_PRACTICED'; interviewId: string }
+  | { type: 'LOG_INTERVIEW_SESSION'; entry: InterviewSessionEntry }
   | { type: 'RESET_LEARNING' };
 
 function touchToday(days: string[]): string[] {
@@ -216,6 +239,11 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
           [action.topicId]: action.content,
         },
       };
+    case 'DELETE_TOPIC_NOTE': {
+      const next = { ...state.topicNotes };
+      delete next[action.topicId];
+      return { ...state, topicNotes: next };
+    }
     case 'TOGGLE_MASTER_ITEM': {
       const exists = state.masterChecklist.includes(action.itemId);
       return {
@@ -236,6 +264,27 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
         completedCaseStudies: exists
           ? state.completedCaseStudies.filter((id) => id !== action.caseId)
           : [...state.completedCaseStudies, action.caseId],
+      };
+    }
+    case 'TOGGLE_LAB_DONE': {
+      const exists = state.completedLabs.includes(action.labId);
+      return {
+        ...state,
+        studyDays: exists ? state.studyDays : touchToday(state.studyDays),
+        studyMinutesToday: exists ? state.studyMinutesToday : state.studyMinutesToday + 10,
+        completedLabs: exists
+          ? state.completedLabs.filter((id) => id !== action.labId)
+          : [...state.completedLabs, action.labId],
+      };
+    }
+    case 'TOGGLE_EXERCISE_DONE': {
+      const exists = state.completedExercises.includes(action.exerciseId);
+      return {
+        ...state,
+        studyDays: exists ? state.studyDays : touchToday(state.studyDays),
+        completedExercises: exists
+          ? state.completedExercises.filter((id) => id !== action.exerciseId)
+          : [...state.completedExercises, action.exerciseId],
       };
     }
     case 'SET_ACTIVE_PATH':
@@ -268,6 +317,11 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
           [action.lessonId]: action.content,
         },
       };
+    case 'DELETE_NOTE': {
+      const next = { ...state.notes };
+      delete next[action.lessonId];
+      return { ...state, notes: next };
+    }
     case 'MARK_INTERVIEW_PRACTICED':
       if (state.practicedInterviews.includes(action.interviewId)) return state;
       return {
@@ -275,6 +329,22 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
         studyDays: touchToday(state.studyDays),
         practicedInterviews: [...state.practicedInterviews, action.interviewId],
       };
+    case 'LOG_INTERVIEW_SESSION': {
+      const practiced = state.practicedInterviews.includes(action.entry.questionId)
+        ? state.practicedInterviews
+        : [...state.practicedInterviews, action.entry.questionId];
+      const missed = action.entry.missed
+        ? Array.from(new Set([...state.missedInterviewIds, action.entry.questionId]))
+        : state.missedInterviewIds.filter((id) => id !== action.entry.questionId);
+      return {
+        ...state,
+        studyDays: touchToday(state.studyDays),
+        studyMinutesToday: state.studyMinutesToday + 10,
+        practicedInterviews: practiced,
+        missedInterviewIds: missed,
+        interviewHistory: [action.entry, ...state.interviewHistory].slice(0, 50),
+      };
+    }
     case 'RESET_LEARNING':
       return DEFAULT_STATE;
     default:
@@ -307,6 +377,10 @@ interface LearningContextValue {
   topicNotes: Record<string, string>;
   masterChecklist: string[];
   completedCaseStudies: string[];
+  completedLabs: string[];
+  completedExercises: string[];
+  missedInterviewIds: string[];
+  interviewHistory: InterviewSessionEntry[];
   recentTopics: string[];
   activePathId: string;
   dailyGoalMinutes: number;
@@ -327,15 +401,20 @@ interface LearningContextValue {
   toggleTopicBookmark: (topicId: string) => void;
   toggleDifficultTopic: (topicId: string) => void;
   saveTopicNote: (topicId: string, content: string) => void;
+  deleteTopicNote: (topicId: string) => void;
   toggleMasterItem: (itemId: string) => void;
   resetMasterTracker: () => void;
   toggleCaseStudyDone: (caseId: string) => void;
+  toggleLabCompleted: (labId: string) => void;
+  toggleExerciseCompleted: (exerciseId: string) => void;
   setActivePath: (pathId: string) => void;
   setDailyGoalMinutes: (minutes: number) => void;
   toggleBookmark: (lessonId: string) => void;
   toggleSavedResource: (resourceId: string) => void;
   saveNote: (lessonId: string, content: string) => void;
+  deleteNote: (lessonId: string) => void;
   markInterviewPracticed: (interviewId: string) => void;
+  logInterviewSession: (entry: InterviewSessionEntry) => void;
   resetLearning: () => void;
 }
 
@@ -417,6 +496,10 @@ export function LearningProvider({ children }: { children: ReactNode }) {
   const saveTopicNote = useCallback((topicId: string, content: string) => {
     dispatch({ type: 'SAVE_TOPIC_NOTE', topicId, content });
   }, []);
+  const deleteTopicNote = useCallback((topicId: string) => {
+    dispatch({ type: 'DELETE_TOPIC_NOTE', topicId });
+    toast('Topic note deleted');
+  }, []);
   const toggleMasterItem = useCallback((itemId: string) => {
     dispatch({ type: 'TOGGLE_MASTER_ITEM', itemId });
   }, []);
@@ -427,6 +510,16 @@ export function LearningProvider({ children }: { children: ReactNode }) {
   const toggleCaseStudyDone = useCallback((caseId: string) => {
     dispatch({ type: 'TOGGLE_CASE_STUDY_DONE', caseId });
   }, []);
+  const toggleLabCompleted = useCallback((labId: string) => {
+    const exists = state.completedLabs.includes(labId);
+    dispatch({ type: 'TOGGLE_LAB_DONE', labId });
+    toast(exists ? 'Lab marked unexplored' : 'Lab marked completed');
+  }, [state.completedLabs]);
+  const toggleExerciseCompleted = useCallback((exerciseId: string) => {
+    const exists = state.completedExercises.includes(exerciseId);
+    dispatch({ type: 'TOGGLE_EXERCISE_DONE', exerciseId });
+    toast(exists ? 'Exercise unchecked' : 'Exercise marked solved');
+  }, [state.completedExercises]);
 
   const setActivePath = useCallback((pathId: string) => {
     dispatch({ type: 'SET_ACTIVE_PATH', pathId });
@@ -454,9 +547,21 @@ export function LearningProvider({ children }: { children: ReactNode }) {
   const saveNote = useCallback((lessonId: string, content: string) => {
     dispatch({ type: 'SAVE_NOTE', lessonId, content });
   }, []);
+  const deleteNote = useCallback((lessonId: string) => {
+    dispatch({ type: 'DELETE_NOTE', lessonId });
+    toast('Lesson note deleted');
+  }, []);
   const markInterviewPracticed = useCallback((interviewId: string) => {
     dispatch({ type: 'MARK_INTERVIEW_PRACTICED', interviewId });
     toast.success('Interview question logged');
+  }, []);
+  const logInterviewSession = useCallback((entry: InterviewSessionEntry) => {
+    dispatch({ type: 'LOG_INTERVIEW_SESSION', entry });
+    toast.success(
+      entry.missed
+        ? `Logged (${entry.selfScore}/10) — added to Revision queue`
+        : `Logged (${entry.selfScore}/10) — strong pass`,
+    );
   }, []);
   const resetLearning = useCallback(() => {
     dispatch({ type: 'RESET_LEARNING' });
@@ -472,6 +577,10 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       topicNotes: state.topicNotes,
       masterChecklist: state.masterChecklist,
       completedCaseStudies: state.completedCaseStudies,
+      completedLabs: state.completedLabs,
+      completedExercises: state.completedExercises,
+      missedInterviewIds: state.missedInterviewIds,
+      interviewHistory: state.interviewHistory,
       recentTopics: state.recentTopics,
       activePathId: state.activePathId,
       dailyGoalMinutes: state.dailyGoalMinutes,
@@ -492,15 +601,20 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       toggleTopicBookmark,
       toggleDifficultTopic,
       saveTopicNote,
+      deleteTopicNote,
       toggleMasterItem,
       resetMasterTracker,
       toggleCaseStudyDone,
+      toggleLabCompleted,
+      toggleExerciseCompleted,
       setActivePath,
       setDailyGoalMinutes,
       toggleBookmark,
       toggleSavedResource,
       saveNote,
+      deleteNote,
       markInterviewPracticed,
+      logInterviewSession,
       resetLearning,
     }),
     [
@@ -517,15 +631,20 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       toggleTopicBookmark,
       toggleDifficultTopic,
       saveTopicNote,
+      deleteTopicNote,
       toggleMasterItem,
       resetMasterTracker,
       toggleCaseStudyDone,
+      toggleLabCompleted,
+      toggleExerciseCompleted,
       setActivePath,
       setDailyGoalMinutes,
       toggleBookmark,
       toggleSavedResource,
       saveNote,
+      deleteNote,
       markInterviewPracticed,
+      logInterviewSession,
       resetLearning,
     ],
   );

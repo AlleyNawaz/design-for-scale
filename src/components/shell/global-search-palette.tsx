@@ -6,6 +6,7 @@ import {
   Home,
   LayoutDashboard,
   Moon,
+  NotebookPen,
   Search,
   Sparkles,
   Sun,
@@ -24,7 +25,8 @@ export type PlatformRoute =
   | 'labs'
   | 'playground'
   | 'interviews'
-  | 'resources';
+  | 'resources'
+  | 'notes';
 
 /**
  * Zero-animation keyboard global search & command launcher (⌘K / Ctrl+K).
@@ -168,6 +170,10 @@ export function GlobalSearchPalette({
               <Command.Item onSelect={() => run(() => onNavigate('playground'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
                 <GitBranch className="h-4 w-4 text-[var(--text-muted)]" />
                 <span>System design playground</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('notes'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <NotebookPen className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Notes &amp; bookmarks</span>
               </Command.Item>
               <Command.Item onSelect={() => run(onOpenAssistant)} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
                 <Sparkles className="h-4 w-4 text-[var(--accent)]" />

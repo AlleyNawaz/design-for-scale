@@ -41,6 +41,9 @@ const InterviewsView = lazy(() =>
 const ResourcesView = lazy(() =>
   import('@/components/resources/resources-view').then((m) => ({ default: m.ResourcesView })),
 );
+const NotesView = lazy(() =>
+  import('@/components/notes/notes-view').then((m) => ({ default: m.NotesView })),
+);
 
 function ViewFallback() {
   return (
@@ -145,6 +148,8 @@ function PlatformShell() {
               <PlaygroundView onOpenNewBlueprint={() => setNewBpOpen(true)} />
             ) : route === 'interviews' ? (
               <InterviewsView onOpenLesson={openLesson} />
+            ) : route === 'notes' ? (
+              <NotesView onOpenLesson={openLesson} onOpenTopic={openTopic} />
             ) : (
               <ResourcesView />
             )}

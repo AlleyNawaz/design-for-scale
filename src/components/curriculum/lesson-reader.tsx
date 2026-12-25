@@ -10,6 +10,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Callout } from '@/components/edu/callout';
+import { ExerciseCard } from '@/components/edu/exercise-card';
+import { TechnicalDiagram } from '@/components/edu/technical-diagram';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/ui/code-block';
@@ -36,10 +39,12 @@ export function LessonReader({
     progress,
     bookmarks,
     notes,
+    completedExercises,
     visitLesson,
     markLessonCompleted,
     recordQuizAttempt,
     toggleBookmark,
+    toggleExerciseCompleted,
     saveNote,
   } = useLearning();
 
@@ -157,6 +162,9 @@ export function LessonReader({
           <header className="border-b border-[var(--border-subtle)] pb-6">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="neutral" className="capitalize">{lesson.difficulty}</Badge>
+              <Badge tone={lesson.status === 'published' || lesson.status === 'verified' ? 'accent' : 'warn'} className="capitalize">
+                {(lesson.status ?? 'draft').replace('_', ' ')}
+              </Badge>
               <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
                 {lesson.estimatedMinutes} min read
               </span>
@@ -239,10 +247,19 @@ export function LessonReader({
           {/* 6. Visual walkthrough */}
           <section id="sec-visual" className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)]">6. Visual walkthrough</h2>
+            {lesson.diagramId ? (
+              <TechnicalDiagram id={lesson.diagramId} caption={lesson.visualHint.caption} />
+            ) : null}
             <div className="canvas-grid rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-4">
-              <div className="text-xs font-medium text-[var(--text-primary)] mb-3">
-                {lesson.visualHint.caption}
-              </div>
+              {!lesson.diagramId ? (
+                <div className="text-xs font-medium text-[var(--text-primary)] mb-3">
+                  {lesson.visualHint.caption}
+                </div>
+              ) : (
+                <div className="text-xs font-medium text-[var(--text-secondary)] mb-2.5">
+                  Step-by-step trace
+                </div>
+              )}
               <div className="flex flex-col gap-2">
                 {lesson.visualHint.steps.map((s, i) => (
                   <div
@@ -256,9 +273,27 @@ export function LessonReader({
             </div>
           </section>
 
-          {/* 7. Practical example */}
-          <section id="sec-example" className="flex flex-col gap-3">
+          {/* 7. Practical example & worked walkthrough */}
+          <section id="sec-example" className="flex flex-col gap-4">
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)]">7. Practical example</h2>
+            {lesson.workedExample ? (
+              <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col gap-2.5">
+                <div className="text-sm font-semibold text-[var(--text-primary)]">
+                  Worked example: {lesson.workedExample.title}
+                </div>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {lesson.workedExample.scenario}
+                </p>
+                <ol className="list-decimal pl-5 flex flex-col gap-1 font-mono-tabular text-xs leading-relaxed text-[var(--text-primary)]">
+                  {lesson.workedExample.steps.map((step, idx) => (
+                    <li key={idx}>{step}</li>
+                  ))}
+                </ol>
+                <p className="border-t border-[var(--border-subtle)] pt-2 text-xs text-[var(--status-ok)] font-medium">
+                  Takeaway: {lesson.workedExample.conclusion}
+                </p>
+              </div>
+            ) : null}
             <p className="text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
               {lesson.practicalExample.description}
             </p>
@@ -266,12 +301,28 @@ export function LessonReader({
               title={lesson.practicalExample.title}
               language={lesson.practicalExample.language}
               code={lesson.practicalExample.code}
+              expectedOutput={lesson.practicalExample.expectedOutput}
             />
+            {lesson.exercises && lesson.exercises.length > 0 ? (
+              <div className="flex flex-col gap-3 pt-1">
+                <div className="text-sm font-semibold text-[var(--text-primary)]">
+                  Hands-on exercise{lesson.exercises.length > 1 ? 's' : ''}
+                </div>
+                {lesson.exercises.map((ex) => (
+                  <ExerciseCard
+                    key={ex.id}
+                    exercise={ex}
+                    completed={completedExercises.includes(ex.id)}
+                    onToggleComplete={toggleExerciseCompleted}
+                  />
+                ))}
+              </div>
+            ) : null}
           </section>
 
-          {/* 8. Failure scenarios */}
+          {/* 8. Failure scenarios, misconceptions & common mistakes */}
           <section id="sec-failures" className="flex flex-col gap-3">
-            <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)]">8. Failure scenarios</h2>
+            <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)]">8. Failure scenarios &amp; misconceptions</h2>
             <div className="flex flex-col gap-2.5">
               {lesson.failureScenarios.map((f, i) => (
                 <div
@@ -288,6 +339,24 @@ export function LessonReader({
                 </div>
               ))}
             </div>
+            {lesson.misconceptions && lesson.misconceptions.length > 0 ? (
+              <div className="flex flex-col gap-2 pt-1">
+                {lesson.misconceptions.map((m, i) => (
+                  <Callout key={i} tone="misconception" title={`Myth: ${m.myth}`}>
+                    <p className="text-xs leading-relaxed"><strong>Reality:</strong> {m.reality}</p>
+                  </Callout>
+                ))}
+              </div>
+            ) : null}
+            {lesson.commonMistakes && lesson.commonMistakes.length > 0 ? (
+              <Callout tone="warning" title="Common engineering mistakes">
+                <ul className="list-disc pl-4 flex flex-col gap-1 text-xs leading-relaxed">
+                  {lesson.commonMistakes.map((mistake, i) => (
+                    <li key={i}>{mistake}</li>
+                  ))}
+                </ul>
+              </Callout>
+            ) : null}
           </section>
 
           {/* 9. Alternatives & trade-offs */}
