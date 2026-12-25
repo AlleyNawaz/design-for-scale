@@ -1,13 +1,419 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
-  background-color: #f8f9fa;
-  color: #111315;
+/* Metric-matched fallbacks to prevent layout shift when web fonts swap */
+@font-face {
+  font-family: "IBM Plex Sans Fallback";
+  src: local("Helvetica Neue"), local("Arial"), local("Segoe UI");
+  size-adjust: 100.8%;
+  ascent-override: 101%;
+  descent-override: 27%;
+  line-gap-override: 0%;
 }
 
-body {
-  margin: 0;
-  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
+@font-face {
+  font-family: "IBM Plex Mono Fallback";
+  src: local("Menlo"), local("SFMono-Regular"), local("Consolas"), local("Courier New");
+  size-adjust: 99.5%;
+  ascent-override: 102%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Palette — Light (default) */
+  --bg-canvas: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-surface-translucent: rgba(255, 255, 255, 0.86);
+  --bg-subtle: #eef0f3;
+  --bg-hover: #e6e9ee;
+  --border-subtle: #e3e6ea;
+  --border-strong: #c8cdd5;
+  --grid-dot: #d6dbe2;
+
+  --text-primary: #111318;
+  --text-secondary: #4b5260;
+  --text-muted: #646c7a;
+
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff4ff;
+  --accent-ink: #ffffff;
+  --accent-border: rgba(29, 78, 216, 0.28);
+
+  --status-ok: #0f766e;
+  --status-ok-soft: #ecfdf5;
+  --status-ok-border: rgba(15, 118, 110, 0.24);
+
+  --status-warn: #b45309;
+  --status-warn-soft: #fffbeb;
+  --status-warn-border: rgba(180, 83, 9, 0.28);
+
+  --status-danger: #b91c1c;
+  --status-danger-soft: #fef2f2;
+  --status-danger-border: rgba(185, 28, 28, 0.28);
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(17, 19, 24, 0.05);
+  --shadow-popover: 0 8px 24px -4px rgba(17, 19, 24, 0.12), 0 0 0 1px var(--border-subtle);
+  --shadow-dialog: 0 20px 48px -12px rgba(17, 19, 24, 0.22), 0 0 0 1px var(--border-subtle);
+  --scrim: rgba(17, 19, 24, 0.36);
+
+  /* Typography */
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 140ms;
+  --duration-fast: 150ms;
+  --duration-popover: 160ms;
+  --duration-dialog: 200ms;
+  --duration-drawer: 320ms;
+
+  /* Layout */
+  --header-height: 52px;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg-canvas: #0d0f12;
+  --bg-surface: #14171c;
+  --bg-surface-translucent: rgba(20, 23, 28, 0.86);
+  --bg-subtle: #1c2027;
+  --bg-hover: #242933;
+  --border-subtle: #262b34;
+  --border-strong: #373f4d;
+  --grid-dot: #232832;
+
+  --text-primary: #f0f2f5;
+  --text-secondary: #a1a9b7;
+  --text-muted: #7f8897;
+
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --accent-ink: #0b1220;
+  --accent-border: rgba(96, 165, 250, 0.34);
+
+  --status-ok: #2dd4bf;
+  --status-ok-soft: rgba(45, 212, 191, 0.12);
+  --status-ok-border: rgba(45, 212, 191, 0.28);
+
+  --status-warn: #fbbf24;
+  --status-warn-soft: rgba(251, 191, 36, 0.12);
+  --status-warn-border: rgba(251, 191, 36, 0.28);
+
+  --status-danger: #f87171;
+  --status-danger-soft: rgba(248, 113, 113, 0.12);
+  --status-danger-border: rgba(248, 113, 113, 0.3);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-popover: 0 12px 32px -4px rgba(0, 0, 0, 0.52), 0 0 0 1px var(--border-subtle);
+  --shadow-dialog: 0 24px 56px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-subtle);
+  --scrim: rgba(0, 0, 0, 0.62);
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  /* Focus ring — crisp, high-contrast keyboard affordance */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"],
+  .drag-handle {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Prevent iOS Safari zoom on input focus without disabling pinch zoom */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+}
+
+/* Utility classes */
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.app-header {
+  height: var(--header-height);
+  padding-top: env(safe-area-inset-top, 0px);
+  background-color: var(--bg-surface-translucent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-header {
+    background-color: var(--bg-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.scroll-pane {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Subtle dot-grid surface for the architecture topology canvas */
+.canvas-grid {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Pressable feedback — instant response on pointer down */
+.pressable {
+  transition: transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Base UI Popover / Menu / Select / Tooltip transitions */
+.ui-popover {
+  transform-origin: var(--transform-origin);
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  transition: transform var(--duration-popover) var(--ease-out),
+    opacity var(--duration-popover) var(--ease-out);
+}
+
+.ui-popover[data-starting-style],
+.ui-popover[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.ui-popover[data-ending-style] {
+  transition-duration: 120ms;
+  pointer-events: none;
+}
+
+.ui-tooltip {
+  transform-origin: var(--transform-origin);
+  background-color: var(--text-primary);
+  color: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  box-shadow: var(--shadow-xs);
+  transition: transform 125ms var(--ease-out), opacity 125ms var(--ease-out);
+}
+
+.ui-tooltip[data-starting-style],
+.ui-tooltip[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.ui-tooltip[data-instant] {
+  transition-duration: 0ms;
+}
+
+/* Centered Dialog — exempt from trigger-origin scaling */
+.ui-backdrop {
+  background-color: var(--scrim);
+  transition: opacity var(--duration-dialog) var(--ease-out);
+}
+
+.ui-backdrop[data-starting-style],
+.ui-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.ui-backdrop[data-ending-style] {
+  pointer-events: none;
+}
+
+.ui-dialog {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-dialog);
+  transform-origin: center;
+  transition: transform var(--duration-dialog) var(--ease-out),
+    opacity var(--duration-dialog) var(--ease-out);
+}
+
+.ui-dialog[data-starting-style],
+.ui-dialog[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.ui-dialog[data-ending-style] {
+  transition-duration: 140ms;
+  pointer-events: none;
+}
+
+/* Mobile bottom drawer */
+.ui-drawer-popup {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 14px 14px 0 0;
+  box-shadow: var(--shadow-dialog);
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transition: transform var(--duration-drawer) var(--ease-drawer);
+}
+
+.ui-drawer-popup[data-starting-style],
+.ui-drawer-popup[data-ending-style] {
+  transform: translateY(100%);
+}
+
+.ui-drawer-popup[data-swiping] {
+  transition: none;
+}
+
+/* Range slider — crisp architectural track */
+input[type="range"].dfs-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].dfs-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+input[type="range"].dfs-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+input[type="range"].dfs-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+input[type="range"].dfs-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+input[type="range"].dfs-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Hover styles gated to fine hover-capable pointers */
+@media (hover: hover) and (pointer: fine) {
+  .hover-surface:hover:not(:disabled) {
+    background-color: var(--bg-subtle);
+  }
+  .hover-border:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+  .hover-accent:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+  }
+  .hover-text:hover:not(:disabled) {
+    color: var(--text-primary);
+  }
+}
+
+/* Reduced motion: gentler transitions, drop spatial travel */
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+
+  .ui-popover,
+  .ui-tooltip,
+  .ui-dialog,
+  .ui-drawer-popup {
+    transition: opacity 150ms ease;
+  }
+
+  .ui-popover[data-starting-style],
+  .ui-popover[data-ending-style],
+  .ui-tooltip[data-starting-style],
+  .ui-tooltip[data-ending-style],
+  .ui-dialog[data-starting-style],
+  .ui-dialog[data-ending-style],
+  .ui-drawer-popup[data-starting-style],
+  .ui-drawer-popup[data-ending-style] {
+    transform: none;
+  }
 }
