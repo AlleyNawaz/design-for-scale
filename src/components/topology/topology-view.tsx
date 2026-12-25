@@ -94,7 +94,7 @@ export function TopologyView() {
     }
     selectNode(null);
     selectEdge(null);
-    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     panStateRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -133,7 +133,7 @@ export function TopologyView() {
       return;
     }
 
-    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     dragNodeRef.current = {
       nodeId,
       pointerId: e.pointerId,
