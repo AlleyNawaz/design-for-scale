@@ -151,3 +151,13 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Keep canonical Step 03 IDs as the sole course identifiers (zero duplicate courses), dedicating explicit foundation reports (`02` through `12`) to document each requested subject cleanly.
 - **Alternatives considered:** Adding duplicate `CRS-40..42` entries overlapping `LES-002/003/005/006/041..043`. Rejected because duplicate courses break prerequisite clarity and inflate progress metrics.
 - **Consequences:** Clean 13-course CS Foundation slice (`60 / 160` published lessons) with zero duplicate IDs.
+
+---
+
+## ADR-016: Canonical Step 06 SE Programme and Standalone Node-Tested Reference Projects
+
+- **Status:** Accepted (Step 06)
+- **Context:** Step 06 spans programming paradigms, OOP, FP, SOLID, GoF/app patterns, Clean Code, LLD, Clean/Hexagonal Architecture, DDD, SDLC, Git, testing, debugging, and technical docs, plus 6 complete application projects and interactive tools.
+- **Decision:** Extend canonical Step 03 IDs with **5 newly completed courses** (`CRS-10`, `CRS-11`, `CRS-24`, `CRS-36`, `CRS-39` -> `15` new 16-section lessons) while referencing already-complete Step 05 courses (`CRS-01`, `CRS-03`, `CRS-12`) with zero duplicate IDs. Keep the 6 zero-dependency reference projects under `examples/se-projects/` tested via native `node --test` (`npm run test:examples`, excluded from Vitest and Vite client bundles). Expand interactive browser labs from `12 -> 14` (`solid-patterns`, `git-refactoring`).
+- **Alternatives considered:** Bundling full project source suites into the browser SPA (rejected: bloats bundle size) or inventing duplicate `CRS-40+` course IDs (rejected: violates `ADR-015`).
+- **Consequences:** Clean `18 / 39` completed courses (`75 / 160` published lessons), zero client bundle bloat, and independently runnable reference projects.
