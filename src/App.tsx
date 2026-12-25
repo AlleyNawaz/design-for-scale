@@ -1,10 +1,72 @@
+import { useState } from 'react';
+import { Toaster } from 'sonner';
+import { ThemeProvider, useTheme } from '@/components/theme-provider';
+import { CommandPalette } from '@/components/shell/command-palette';
+import { DataModeToggle } from '@/components/shell/data-mode-toggle';
+import { MobileTabBar } from '@/components/shell/mobile-tab-bar';
+import { NewBlueprintDialog } from '@/components/shell/new-blueprint-dialog';
+import { WorkbenchHeader } from '@/components/shell/workbench-header';
+import { WorkbenchProvider, useWorkbench } from '@/state/workbench-store';
+
+function WorkbenchShell() {
+  const { theme } = useTheme();
+  const { activeView, activeBlueprint } = useWorkbench();
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [newBpOpen, setNewBpOpen] = useState(false);
+
+  return (
+    <div className="flex h-dvh flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <WorkbenchHeader
+        onOpenCommand={() => setCommandOpen(true)}
+        onOpenNewBlueprint={() => setNewBpOpen(true)}
+      />
+
+      <main className="relative flex min-h-0 flex-1 overflow-hidden">
+        <div className="scroll-pane flex-1 p-4 md:p-6">
+          <div className="mx-auto max-w-5xl">
+            <h1 className="text-lg font-semibold tracking-[-0.02em]">
+              {activeBlueprint.name}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              Active section: {activeView}
+            </p>
+          </div>
+        </div>
+      </main>
+
+      <MobileTabBar />
+      <DataModeToggle />
+
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        onOpenNewBlueprint={() => setNewBpOpen(true)}
+      />
+      <NewBlueprintDialog open={newBpOpen} onOpenChange={setNewBpOpen} />
+
+      <Toaster
+        theme={theme}
+        position="bottom-right"
+        offset={16}
+        mobileOffset={72}
+        toastOptions={{
+          style: {
+            fontFamily: 'var(--font-sans)',
+            fontSize: '13px',
+            borderRadius: '8px',
+          },
+        }}
+      />
+    </div>
+  );
+}
+
 export function App() {
   return (
-    <main className="min-h-dvh p-8">
-      <h1 className="text-xl font-semibold tracking-tight">design-for-scale</h1>
-      <p className="mt-2 text-sm text-neutral-600">
-        Interactive system design and architecture workbench.
-      </p>
-    </main>
+    <ThemeProvider>
+      <WorkbenchProvider>
+        <WorkbenchShell />
+      </WorkbenchProvider>
+    </ThemeProvider>
   );
 }
