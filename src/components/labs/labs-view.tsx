@@ -11,12 +11,14 @@ import { CidrTcpLab } from './cidr-tcp-lab';
 import { ConsistentHashingLab } from './consistent-hashing-lab';
 import { CpuArchitectureLab } from './cpu-architecture-lab';
 import { DsaHashingLab } from './dsa-hashing-lab';
+import { GitRefactoringLab } from './git-refactoring-lab';
 import { LoadBalancingLab } from './load-balancing-lab';
 import { MessageQueueLab } from './message-queue-lab';
 import { NetworkingLab } from './networking-lab';
 import { OsSchedulingLab } from './os-scheduling-lab';
 import { QuorumCapLab } from './quorum-cap-lab';
 import { RateLimiterLab } from './rate-limiter-lab';
+import { SolidPatternsLab } from './solid-patterns-lab';
 
 export function LabsView({
   activeLabId,
@@ -117,6 +119,8 @@ export function LabsView({
           {meta.id === 'consistent-hashing' ? <ConsistentHashingLab /> : null}
           {meta.id === 'quorum-cap' ? <QuorumCapLab /> : null}
           {meta.id === 'message-queue' ? <MessageQueueLab /> : null}
+          {meta.id === 'solid-patterns' ? <SolidPatternsLab /> : null}
+          {meta.id === 'git-refactoring' ? <GitRefactoringLab /> : null}
         </section>
       </div>
     </div>

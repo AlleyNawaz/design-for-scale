@@ -29,7 +29,9 @@ export type LabId =
   | 'btree-acid'
   | 'consistent-hashing'
   | 'quorum-cap'
-  | 'message-queue';
+  | 'message-queue'
+  | 'solid-patterns'
+  | 'git-refactoring';
 
 export interface MisconceptionItem {
   myth: string;

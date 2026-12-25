@@ -11,8 +11,8 @@ import {
 import { LessonV2Schema } from '@/domain/lesson-v2-schema';
 import { LearningProvider } from '@/state/learning-store';
 
-describe('Step 04 Structured Lessons (v2)', () => {
-  it('validates all 60 published CS Foundation lessons strictly against LessonV2Schema', async () => {
+describe('Structured Lessons (v2)', () => {
+  it('validates all 75 published Foundation & SE lessons strictly against LessonV2Schema', async () => {
     const shardKeys = [
       'foundations',
       'architecture',
@@ -23,18 +23,23 @@ describe('Step 04 Structured Lessons (v2)', () => {
       'dsa-advanced',
       'os-concurrency',
       'os-linux',
+      'paradigms-oop',
+      'design-patterns',
       'software-eng',
       'sql-foundations',
       'networking-core',
       'networking-app',
+      'lld-design',
+      'architecture-ddd',
+      'eng-leadership',
     ];
     const allLessons = (
       await Promise.all(shardKeys.map((key) => loadStructuredShard(key)))
     ).flat();
 
-    expect(allLessons).toHaveLength(60);
-    expect(STRUCTURED_LESSON_IDS).toHaveLength(60);
-    expect(STRUCTURED_COURSES).toHaveLength(13);
+    expect(allLessons).toHaveLength(75);
+    expect(STRUCTURED_LESSON_IDS).toHaveLength(75);
+    expect(STRUCTURED_COURSES).toHaveLength(18);
 
     const seen = new Set<string>();
     for (const lesson of allLessons) {
@@ -50,8 +55,8 @@ describe('Step 04 Structured Lessons (v2)', () => {
     }
 
     const metas = await loadAllStructuredMeta();
-    expect(metas).toHaveLength(60);
-    expect(metas.reduce((s, m) => s + m.codeVerifiedCount, 0)).toBe(56);
+    expect(metas).toHaveLength(75);
+    expect(metas.reduce((s, m) => s + m.codeVerifiedCount, 0)).toBe(71);
   });
 
   it('renders StructuredLessonReader with diagrams, code, exercise solution, and quiz feedback', async () => {

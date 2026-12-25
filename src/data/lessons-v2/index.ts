@@ -93,6 +93,24 @@ export const STRUCTURED_COURSES: StructuredCourseSummary[] = [
     shardKey: 'os-linux',
   },
   {
+    courseId: 'CRS-10',
+    domainId: 'DOM-07',
+    title: 'Programming Paradigms, OOP, SOLID and Clean Code',
+    summary: 'Complete course covering language runtimes, OOP/FP paradigms, invariants, SOLID/DI, design principles, code smells, and refactoring.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-044', 'LES-045', 'LES-046', 'LES-047'],
+    shardKey: 'paradigms-oop',
+  },
+  {
+    courseId: 'CRS-11',
+    domainId: 'DOM-07',
+    title: 'Software Design Patterns and Anti-Patterns',
+    summary: 'Complete course covering all GoF Creational, Structural, and Behavioral patterns, modern app patterns, FSMs, and anti-patterns.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-048', 'LES-049', 'LES-050'],
+    shardKey: 'design-patterns',
+  },
+  {
     courseId: 'CRS-12',
     domainId: 'DOM-08',
     title: 'Software Engineering, Git, Testing and Delivery Practices',
@@ -128,6 +146,33 @@ export const STRUCTURED_COURSES: StructuredCourseSummary[] = [
     lessonIds: ['LES-072', 'LES-073', 'LES-074', 'LES-075'],
     shardKey: 'networking-app',
   },
+  {
+    courseId: 'CRS-24',
+    domainId: 'DOM-14',
+    title: 'Low-Level Object and Component Design (LLD)',
+    summary: 'Complete course covering UML class/sequence diagrams, Library, Parking Lot, Elevator, LRU+TTL Cache, Token Bucket, Splitwise, and Booking.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-099', 'LES-100', 'LES-101'],
+    shardKey: 'lld-design',
+  },
+  {
+    courseId: 'CRS-36',
+    domainId: 'DOM-22',
+    title: 'Architectural Styles, DDD and Enterprise System Evolution',
+    summary: 'Complete course covering Clean/Hexagonal/Onion/Vertical Slice, Modular Monoliths, Microservices, Strategic/Tactical DDD, and Strangler Fig.',
+    difficulty: 'Expert',
+    lessonIds: ['LES-131', 'LES-132'],
+    shardKey: 'architecture-ddd',
+  },
+  {
+    courseId: 'CRS-39',
+    domainId: 'DOM-24',
+    title: 'Technical Communication, Design Docs and Staff/Principal Leadership',
+    summary: 'Complete course covering RFCs, ADRs, postmortems, code review leadership, tech debt hotspots, build-vs-buy TCO, and STAR storytelling.',
+    difficulty: 'Advanced',
+    lessonIds: ['LES-158', 'LES-159', 'LES-160'],
+    shardKey: 'eng-leadership',
+  },
 ];
 
 const SHARD_LOADERS: Record<string, () => Promise<LessonV2[]>> = {
@@ -140,10 +185,15 @@ const SHARD_LOADERS: Record<string, () => Promise<LessonV2[]>> = {
   'dsa-advanced': () => import('./shards/dsa-advanced').then((m) => m.DSA_ADVANCED_V2_LESSONS),
   'os-concurrency': () => import('./shards/os-concurrency').then((m) => m.OS_CONCURRENCY_V2_LESSONS),
   'os-linux': () => import('./shards/os-linux').then((m) => m.OS_LINUX_V2_LESSONS),
+  'paradigms-oop': () => import('./shards/paradigms-oop').then((m) => m.PARADIGMS_OOP_V2_LESSONS),
+  'design-patterns': () => import('./shards/design-patterns').then((m) => m.DESIGN_PATTERNS_V2_LESSONS),
   'software-eng': () => import('./shards/software-eng').then((m) => m.SOFTWARE_ENG_V2_LESSONS),
   'sql-foundations': () => import('./shards/sql-foundations').then((m) => m.SQL_FOUNDATIONS_V2_LESSONS),
   'networking-core': () => import('./shards/networking-core').then((m) => m.NETWORKING_CORE_V2_LESSONS),
   'networking-app': () => import('./shards/networking-app').then((m) => m.NETWORKING_APP_V2_LESSONS),
+  'lld-design': () => import('./shards/lld-design').then((m) => m.LLD_DESIGN_V2_LESSONS),
+  'architecture-ddd': () => import('./shards/architecture-ddd').then((m) => m.ARCHITECTURE_DDD_V2_LESSONS),
+  'eng-leadership': () => import('./shards/eng-leadership').then((m) => m.ENG_LEADERSHIP_V2_LESSONS),
 };
 
 export const STRUCTURED_LESSON_IDS: string[] = STRUCTURED_COURSES.flatMap((c) => c.lessonIds);

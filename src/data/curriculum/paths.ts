@@ -104,6 +104,22 @@ export const LAB_CATALOG: Array<{
     difficulty: 'intermediate',
     lessonId: 'consensus-raft-split-brain',
   },
+  {
+    id: 'solid-patterns',
+    title: 'SOLID, Patterns & Dependency Lab',
+    domain: 'Software Engineering',
+    summary: 'Diagnose SOLID violations, explore GoF vs application patterns with trade-offs, and test Clean/Hexagonal import rules.',
+    difficulty: 'intermediate',
+    lessonId: 'LES-046',
+  },
+  {
+    id: 'git-refactoring',
+    title: 'Git DAG & Refactoring Workbench',
+    domain: 'Software Engineering',
+    summary: 'Compare branch merge vs linear rebase commits interactively and practice identifying real code smells with safe refactors.',
+    difficulty: 'intermediate',
+    lessonId: 'LES-052',
+  },
 ];
 
 export const LEARNING_PATHS: LearningPath[] = [

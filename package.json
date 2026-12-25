@@ -13,6 +13,7 @@
     "validate:qbank": "node scripts/validate-qbank.mjs",
     "validate:lessons": "node scripts/validate-lessons.mjs",
     "test": "vitest run",
+    "test:examples": "node --test examples/se-projects/*/*.test.mjs",
     "test:watch": "vitest"
   },
   "dependencies": {
