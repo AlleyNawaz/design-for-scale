@@ -1,60 +1,115 @@
 import clsx from 'clsx';
 import {
+  AlertCircle,
   ArrowRight,
+  Bookmark,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   FlaskConical,
+  RotateCcw,
   Search,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
-import { CURRICULUM_DOMAINS } from '@/data/curriculum/domains';
 import { ALL_LESSONS } from '@/data/curriculum/lessons';
 import { LEARNING_PATHS } from '@/data/curriculum/paths';
-import type { ContentStatus, Difficulty, LabId } from '@/data/curriculum/types';
+import type { LabId } from '@/data/curriculum/types';
+import {
+  ALL_ROADMAP_SECTIONS,
+  ALL_ROADMAP_TOPICS,
+  getTopicsForSection,
+} from '@/data/roadmap';
+import {
+  INTERVIEW_LEVEL_TRACKS,
+  MASTER_TRACKER_GROUPS,
+  MASTERY_LEVELS,
+  TECH_ECOSYSTEM,
+} from '@/data/roadmap/sections-part3';
+import type { RoadmapLevel, TopicProgressStatus } from '@/data/roadmap/types';
 import { useLearning } from '@/state/learning-store';
+
+type SubTab = 'roadmap' | 'tracker' | 'lessons' | 'guides';
 
 export function CurriculumView({
   onOpenLesson,
   onOpenLab,
+  onOpenTopic,
 }: {
   onOpenLesson: (lessonId: string) => void;
   onOpenLab: (labId: LabId) => void;
+  onOpenTopic?: (topicId: string) => void;
 }) {
-  const { progress, activePathId, setActivePath, completedCount } = useLearning();
-  const [query, setQuery] = useState('');
-  const [difficulty, setDifficulty] = useState<'all' | Difficulty>('all');
-  const [status, setStatus] = useState<'all' | ContentStatus>('all');
-  const [domainFilter, setDomainFilter] = useState<string>('all');
+  const {
+    progress,
+    topicStatuses,
+    topicBookmarks,
+    difficultTopics,
+    masterChecklist,
+    activePathId,
+    setActivePath,
+    setTopicStatus,
+    toggleMasterItem,
+    resetMasterTracker,
+  } = useLearning();
 
-  const filteredDomains = useMemo(() => {
+  const [tab, setTab] = useState<SubTab>('roadmap');
+  const [query, setQuery] = useState('');
+  const [difficulty, setDifficulty] = useState<'all' | RoadmapLevel>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | TopicProgressStatus | 'bookmarked' | 'difficult'>('all');
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set([1, 2, 7, 9, 14, 15]));
+
+  const totalTopics = ALL_ROADMAP_TOPICS.length;
+  const completedTopics = useMemo(
+    () => ALL_ROADMAP_TOPICS.filter((t) => topicStatuses[t.id] === 'completed').length,
+    [topicStatuses],
+  );
+  const overallPct = totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
+
+  const totalMasterItems = MASTER_TRACKER_GROUPS.reduce((s, g) => s + g.items.length, 0);
+  const masterPct = totalMasterItems > 0 ? Math.round((masterChecklist.length / totalMasterItems) * 100) : 0;
+
+  const filteredSections = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return CURRICULUM_DOMAINS.filter((d) => domainFilter === 'all' || d.id === domainFilter)
-      .map((domain) => {
-        const modules = domain.modules
-          .map((mod) => ({
-            ...mod,
-            topics: mod.topics.filter((topic) => {
-              if (difficulty !== 'all' && topic.difficulty !== difficulty) return false;
-              if (status !== 'all' && topic.status !== status) return false;
-              if (
-                q &&
-                !`${topic.title} ${topic.summary} ${topic.tags.join(' ')}`
-                  .toLowerCase()
-                  .includes(q)
-              ) {
-                return false;
-              }
-              return true;
-            }),
-          }))
-          .filter((mod) => mod.topics.length > 0);
-        return { ...domain, modules };
-      })
-      .filter((d) => d.modules.length > 0);
-  }, [difficulty, domainFilter, query, status]);
+    return ALL_ROADMAP_SECTIONS.map((section) => {
+      const topics = getTopicsForSection(section.number).filter((topic) => {
+        if (difficulty !== 'all' && topic.difficulty !== difficulty) return false;
+        const st = topicStatuses[topic.id] ?? 'not_started';
+        if (statusFilter === 'bookmarked' && !topicBookmarks.includes(topic.id)) return false;
+        if (statusFilter === 'difficult' && !difficultTopics.includes(topic.id)) return false;
+        if (
+          statusFilter !== 'all' &&
+          statusFilter !== 'bookmarked' &&
+          statusFilter !== 'difficult' &&
+          st !== statusFilter
+        ) {
+          return false;
+        }
+        if (
+          q &&
+          !`${section.title} ${topic.subsectionTitle} ${topic.title}`
+            .toLowerCase()
+            .includes(q)
+        ) {
+          return false;
+        }
+        return true;
+      });
+      return { section, topics };
+    }).filter((entry) => entry.topics.length > 0);
+  }, [difficulty, difficultTopics, query, statusFilter, topicBookmarks, topicStatuses]);
+
+  const toggleExpand = (num: number) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(num)) next.delete(num);
+      else next.add(num);
+      return next;
+    });
+  };
 
   return (
     <div className="scroll-pane flex-1">
@@ -62,205 +117,479 @@ export function CurriculumView({
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div>
             <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
-              Curriculum explorer
+              System Design & Engineering Roadmap
             </h1>
-            <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[66ch]">
-              Hierarchical Domain → Module → Topic map. Live lessons include full 13-part instruction, code, failure modes, quizzes, and references; future modules are transparently marked as Syllabus.
+            <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[70ch]">
+              All 27 roadmap sections ({totalTopics} individual topics preserved verbatim), 47-item master progress tracker, 11 deep 13-part lessons, and role priority guides.
             </p>
           </div>
-          <Badge tone="accent" className="font-mono-tabular self-start sm:self-auto">
-            {completedCount} / {ALL_LESSONS.length} completed
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Badge tone="accent" className="font-mono-tabular">
+              Roadmap {completedTopics}/{totalTopics} ({overallPct}%)
+            </Badge>
+            <Badge tone="ok" className="font-mono-tabular">
+              Checklist {masterChecklist.length}/{totalMasterItems} ({masterPct}%)
+            </Badge>
+          </div>
         </header>
 
-        {/* Learning Paths horizontal strip */}
-        <section className="flex flex-col gap-2.5">
-          <div className="text-xs font-semibold text-[var(--text-secondary)]">
-            Learning paths
-          </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {LEARNING_PATHS.map((path) => {
-              const active = path.id === activePathId;
-              const done = path.lessonIds.filter((id) => progress[id]?.completed).length;
-              return (
-                <button
-                  key={path.id}
-                  type="button"
-                  onClick={() => setActivePath(path.id)}
-                  className={clsx(
-                    'pressable flex w-[230px] shrink-0 flex-col gap-1.5 rounded-[var(--radius-md)] border p-3 text-left cursor-pointer',
-                    active
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover-border',
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
-                      {path.title}
-                    </span>
-                  </div>
-                  <p className="line-clamp-2 text-[11px] leading-snug text-[var(--text-secondary)]">
-                    {path.summary}
-                  </p>
-                  <div className="mt-auto pt-1 flex items-center justify-between text-[10px] font-mono-tabular text-[var(--text-muted)]">
-                    <span className="capitalize">{path.level}</span>
-                    <span>
-                      {done}/{path.lessonIds.length} done
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Search & Filters */}
-        <div className="flex flex-col md:flex-row gap-2.5">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
-            <Input
-              aria-label="Search curriculum topics"
-              placeholder="Search topics, tags, concepts (e.g. B-Tree, Raft, HTTP/3)…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="pl-8"
-            />
-          </div>
-
-          <select
-            aria-label="Filter by domain"
-            value={domainFilter}
-            onChange={(e) => setDomainFilter(e.target.value)}
-            className="h-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-          >
-            <option value="all">All domains</option>
-            {CURRICULUM_DOMAINS.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.title}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter by difficulty"
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value as 'all' | Difficulty)}
-            className="h-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-          >
-            <option value="all">All levels</option>
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-
-          <select
-            aria-label="Filter by status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value as 'all' | ContentStatus)}
-            className="h-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-          >
-            <option value="all">All topics</option>
-            <option value="published">Live lessons only</option>
-            <option value="planned">Syllabus planned</option>
-          </select>
+        {/* Sub-tab navigation */}
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Curriculum sections">
+          {([
+            ['roadmap', `Full Roadmap (27 Sections · ${totalTopics} Topics)`],
+            ['tracker', `Master Tracker (${masterChecklist.length}/${totalMasterItems})`],
+            ['lessons', `Deep Lessons (${ALL_LESSONS.length} Live)`],
+            ['guides', 'Tech Ecosystem & Level Guides'],
+          ] as Array<[SubTab, string]>).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={clsx(
+                'pressable h-8 rounded-[var(--radius-sm)] border px-3 text-xs font-medium cursor-pointer',
+                tab === id
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover-border',
+              )}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
-        {/* Domain List */}
-        {filteredDomains.length === 0 ? (
-          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-muted)]">
-            No topics match those filters.
-          </div>
-        ) : (
-          <div className="flex flex-col gap-8">
-            {filteredDomains.map((domain) => (
-              <section key={domain.id} className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
-                  <div>
-                    <h2 className="text-base font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
-                      {domain.title}
-                    </h2>
-                    <p className="text-xs text-[var(--text-muted)]">{domain.summary}</p>
-                  </div>
-                  <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
-                    {domain.levelRange}
-                  </span>
-                </div>
+        {/* TAB 1: Full 27-Section Interactive Roadmap */}
+        {tab === 'roadmap' ? (
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col md:flex-row gap-2.5">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
+                <Input
+                  aria-label="Search roadmap topics"
+                  placeholder="Search all 27 sections & topics (e.g. MVCC, Raft, H3, OAuth, Kafka)…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="pl-8"
+                />
+              </div>
 
-                {domain.modules.map((mod) => (
-                  <div key={mod.id} className="flex flex-col divide-y divide-[var(--border-subtle)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
-                    {mod.topics.map((topic) => {
-                      const done = topic.lessonId ? progress[topic.lessonId]?.completed : false;
-                      const isLive = topic.status === 'published' && Boolean(topic.lessonId);
-                      return (
-                        <div
-                          key={topic.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4"
-                        >
-                          <div className="flex items-start gap-3 min-w-0">
-                            <div className="mt-0.5 shrink-0">
-                              {done ? (
-                                <CheckCircle2 className="h-4 w-4 text-[var(--status-ok)]" />
-                              ) : isLive ? (
-                                <BookOpen className="h-4 w-4 text-[var(--accent)]" />
-                              ) : (
-                                <BookOpen className="h-4 w-4 text-[var(--text-muted)] opacity-50" />
-                              )}
+              <select
+                aria-label="Filter by difficulty"
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value as 'all' | RoadmapLevel)}
+                className="h-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)]"
+              >
+                <option value="all">All levels</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+                <option value="expert">Expert</option>
+              </select>
+
+              <select
+                aria-label="Filter by progress status"
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(
+                    e.target.value as 'all' | TopicProgressStatus | 'bookmarked' | 'difficult',
+                  )
+                }
+                className="h-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)]"
+              >
+                <option value="all">All statuses</option>
+                <option value="not_started">Not started</option>
+                <option value="in_progress">In progress</option>
+                <option value="completed">Completed</option>
+                <option value="bookmarked">Bookmarked</option>
+                <option value="difficult">Marked difficult</option>
+              </select>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setExpanded(
+                    expanded.size === ALL_ROADMAP_SECTIONS.length
+                      ? new Set()
+                      : new Set(ALL_ROADMAP_SECTIONS.map((s) => s.number)),
+                  )
+                }
+              >
+                {expanded.size === ALL_ROADMAP_SECTIONS.length ? 'Collapse all' : 'Expand all'}
+              </Button>
+            </div>
+
+            {filteredSections.length === 0 ? (
+              <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-muted)]">
+                No topics match those filters.
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {filteredSections.map(({ section, topics }) => {
+                  const allInSec = getTopicsForSection(section.number);
+                  const doneInSec = allInSec.filter((t) => topicStatuses[t.id] === 'completed').length;
+                  const pct = allInSec.length > 0 ? Math.round((doneInSec / allInSec.length) * 100) : 0;
+                  const isOpen = query.trim().length > 0 || expanded.has(section.number);
+
+                  return (
+                    <section
+                      key={section.id}
+                      className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(section.number)}
+                        className="pressable flex w-full items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer hover-surface"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {isOpen ? (
+                            <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                          ) : (
+                            <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                          )}
+                          <span className="font-mono-tabular text-xs font-medium text-[var(--accent)] shrink-0">
+                            {String(section.number).padStart(2, '0')}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                              {section.title}
                             </div>
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-sm font-medium text-[var(--text-primary)]">
-                                  {topic.title}
-                                </span>
-                                <Badge tone="neutral" className="capitalize">
-                                  {topic.difficulty}
-                                </Badge>
-                                <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
-                                  {topic.estimatedMinutes}m
-                                </span>
-                                {!isLive ? <Badge tone="warn">Syllabus</Badge> : null}
-                              </div>
-                              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] max-w-[68ch]">
-                                {topic.summary}
-                              </p>
-                              {topic.prerequisites.length > 0 ? (
-                                <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-                                  Prerequisites: {topic.prerequisites.join(', ')}
-                                </div>
+                            <div className="text-[11px] text-[var(--text-muted)] truncate">
+                              {section.part} · ~{section.estimatedHours}h
+                              {section.prerequisites.length > 0
+                                ? ` · Prereq: ${section.prerequisites.join(', ')}`
+                                : ''}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <Badge tone="neutral" className="hidden sm:inline-flex capitalize">
+                            {section.difficulty}
+                          </Badge>
+                          <span className="font-mono-tabular text-xs text-[var(--text-secondary)]">
+                            {doneInSec}/{allInSec.length} ({pct}%)
+                          </span>
+                        </div>
+                      </button>
+
+                      {isOpen ? (
+                        <div className="border-t border-[var(--border-subtle)] px-4 py-3 flex flex-col gap-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs text-[var(--text-secondary)] max-w-[70ch]">
+                              {section.summary}
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {section.relatedLessonIds?.[0] ? (
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  className="h-7 text-[11px]"
+                                  onClick={() => onOpenLesson(section.relatedLessonIds![0])}
+                                >
+                                  <BookOpen className="h-3 w-3 text-[var(--accent)]" />
+                                  <span>Deep lesson</span>
+                                </Button>
+                              ) : null}
+                              {section.relatedLabIds?.[0] ? (
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  className="h-7 text-[11px]"
+                                  onClick={() => onOpenLab(section.relatedLabIds![0])}
+                                >
+                                  <FlaskConical className="h-3 w-3 text-[var(--accent-secondary)]" />
+                                  <span>Lab</span>
+                                </Button>
                               ) : null}
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0 pl-7 sm:pl-0">
-                            {topic.labId ? (
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                onClick={() => onOpenLab(topic.labId!)}
-                              >
-                                <FlaskConical className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                                <span>Lab</span>
-                              </Button>
-                            ) : null}
-                            {isLive ? (
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                onClick={() => onOpenLesson(topic.lessonId!)}
-                              >
-                                <span>{done ? 'Review' : 'Read'}</span>
-                                <ArrowRight className="h-3.5 w-3.5" />
-                              </Button>
-                            ) : null}
+                          <div className="flex flex-wrap gap-1.5">
+                            {topics.map((topic) => {
+                              const st = topicStatuses[topic.id] ?? 'not_started';
+                              const bookmarked = topicBookmarks.includes(topic.id);
+                              const difficult = difficultTopics.includes(topic.id);
+                              return (
+                                <div
+                                  key={topic.id}
+                                  className={clsx(
+                                    'inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-1 text-xs',
+                                    st === 'completed'
+                                      ? 'border-[var(--status-ok-border)] bg-[var(--status-ok-soft)] text-[var(--text-primary)]'
+                                      : st === 'in_progress'
+                                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]',
+                                  )}
+                                >
+                                  <button
+                                    type="button"
+                                    aria-label={`Toggle completion for ${topic.title}`}
+                                    onClick={() =>
+                                      setTopicStatus(
+                                        topic.id,
+                                        st === 'completed' ? 'not_started' : 'completed',
+                                      )
+                                    }
+                                    className="cursor-pointer shrink-0"
+                                  >
+                                    <CheckCircle2
+                                      className={clsx(
+                                        'h-3.5 w-3.5',
+                                        st === 'completed'
+                                          ? 'text-[var(--status-ok)]'
+                                          : 'text-[var(--text-muted)] opacity-45',
+                                      )}
+                                    />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onOpenTopic
+                                        ? onOpenTopic(topic.id)
+                                        : topic.lessonId && onOpenLesson(topic.lessonId)
+                                    }
+                                    className="cursor-pointer hover-text text-left"
+                                  >
+                                    {topic.title}
+                                  </button>
+                                  {bookmarked ? (
+                                    <Bookmark className="h-3 w-3 fill-current text-[var(--accent)] shrink-0" />
+                                  ) : null}
+                                  {difficult ? (
+                                    <AlertCircle className="h-3 w-3 text-[var(--status-warn)] shrink-0" />
+                                  ) : null}
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
-                      );
-                    })}
+                      ) : null}
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : null}
+
+        {/* TAB 2: Exact 8-Group / 47-Item Master Progress Tracker */}
+        {tab === 'tracker' ? (
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              <div>
+                <div className="font-mono-tabular text-2xl font-semibold text-[var(--text-primary)]">
+                  {masterPct}%
+                </div>
+                <div className="text-xs text-[var(--text-secondary)]">
+                  {masterChecklist.length} of {totalMasterItems} master roadmap topics completed
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="h-2 w-40 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent-secondary)] transition-[width] duration-200"
+                    style={{ width: `${masterPct}%` }}
+                  />
+                </div>
+                <Button variant="secondary" size="sm" onClick={resetMasterTracker}>
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset progress</span>
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {MASTER_TRACKER_GROUPS.map((group) => {
+                const doneCount = group.items.filter((i) => masterChecklist.includes(i.id)).length;
+                return (
+                  <section
+                    key={group.id}
+                    className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
+                      <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                        {group.number}. {group.title}
+                      </h2>
+                      <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
+                        {doneCount}/{group.items.length} completed
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex flex-col gap-1.5">
+                      {group.items.map((item) => {
+                        const checked = masterChecklist.includes(item.id);
+                        return (
+                          <label
+                            key={item.id}
+                            className="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-xs cursor-pointer hover-surface"
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleMasterItem(item.id)}
+                                className="h-4 w-4 accent-[var(--accent-secondary)] cursor-pointer"
+                              />
+                              <span
+                                className={clsx(
+                                  checked
+                                    ? 'text-[var(--text-muted)] line-through'
+                                    : 'text-[var(--text-primary)]',
+                                )}
+                              >
+                                {item.label}
+                              </span>
+                            </span>
+                            <span className="font-mono-tabular text-[10px] text-[var(--text-muted)]">
+                              §{item.sectionNumbers.join(',')}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {/* TAB 3: Full 13-Part Authored Lessons */}
+        {tab === 'lessons' ? (
+          <div className="flex flex-col gap-5">
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {LEARNING_PATHS.map((path) => {
+                const active = path.id === activePathId;
+                return (
+                  <button
+                    key={path.id}
+                    type="button"
+                    onClick={() => setActivePath(path.id)}
+                    className={clsx(
+                      'pressable flex w-[220px] shrink-0 flex-col gap-1 rounded-[var(--radius-md)] border p-3 text-left cursor-pointer',
+                      active
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover-border',
+                    )}
+                  >
+                    <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                      {path.title}
+                    </span>
+                    <span className="text-[11px] text-[var(--text-muted)] line-clamp-2">
+                      {path.summary}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col divide-y divide-[var(--border-subtle)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+              {ALL_LESSONS.map((lesson) => {
+                const done = progress[lesson.id]?.completed;
+                return (
+                  <div key={lesson.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {done ? (
+                          <CheckCircle2 className="h-4 w-4 text-[var(--status-ok)] shrink-0" />
+                        ) : (
+                          <BookOpen className="h-4 w-4 text-[var(--accent)] shrink-0" />
+                        )}
+                        <span className="text-sm font-medium text-[var(--text-primary)]">
+                          {lesson.title}
+                        </span>
+                        <Badge tone="neutral" className="capitalize">{lesson.difficulty}</Badge>
+                        <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
+                          {lesson.estimatedMinutes}m
+                        </span>
+                      </div>
+                      <p className="mt-1 pl-6 text-xs text-[var(--text-secondary)]">
+                        {lesson.summary}
+                      </p>
+                    </div>
+                    <Button variant="primary" size="sm" onClick={() => onOpenLesson(lesson.id)} className="shrink-0 self-start sm:self-center">
+                      <span>{done ? 'Review' : 'Read'}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {/* TAB 4: Technology Ecosystem, 3-Level Mastery & Role Tracks */}
+        {tab === 'guides' ? (
+          <div className="flex flex-col gap-8">
+            <section className="flex flex-col gap-3">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                How deeply to learn each topic (3-level mastery)
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {MASTERY_LEVELS.map((m) => (
+                  <div key={m.level} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+                    <div className="text-sm font-semibold text-[var(--text-primary)]">{m.label}</div>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{m.description}</p>
+                    <p className="mt-2 font-mono-tabular text-[11px] text-[var(--accent)]">
+                      e.g. {m.example}
+                    </p>
                   </div>
                 ))}
-              </section>
-            ))}
+              </div>
+            </section>
+
+            <section className="flex flex-col gap-3">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                Priorities by interview level
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {INTERVIEW_LEVEL_TRACKS.map((track) => (
+                  <div key={track.id} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+                    <Badge tone="accent">{track.tier}</Badge>
+                    <h3 className="mt-2 text-sm font-semibold text-[var(--text-primary)]">{track.roleTitle}</h3>
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {track.focus.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="flex flex-col gap-3">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                Modern technology ecosystem reference
+              </h2>
+              <div className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]">
+                      <th className="py-2.5 px-4 font-medium w-[180px]">Area</th>
+                      <th className="py-2.5 px-4 font-medium">Technologies</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                    {TECH_ECOSYSTEM.map((row) => (
+                      <tr key={row.area}>
+                        <td className="py-2.5 px-4 font-medium text-[var(--text-primary)]">{row.area}</td>
+                        <td className="py-2.5 px-4 font-mono-tabular text-[var(--text-secondary)]">
+                          {row.technologies.join(' · ')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );
