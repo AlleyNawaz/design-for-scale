@@ -161,3 +161,13 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Extend canonical Step 03 IDs with **5 newly completed courses** (`CRS-10`, `CRS-11`, `CRS-24`, `CRS-36`, `CRS-39` -> `15` new 16-section lessons) while referencing already-complete Step 05 courses (`CRS-01`, `CRS-03`, `CRS-12`) with zero duplicate IDs. Keep the 6 zero-dependency reference projects under `examples/se-projects/` tested via native `node --test` (`npm run test:examples`, excluded from Vitest and Vite client bundles). Expand interactive browser labs from `12 -> 14` (`solid-patterns`, `git-refactoring`).
 - **Alternatives considered:** Bundling full project source suites into the browser SPA (rejected: bloats bundle size) or inventing duplicate `CRS-40+` course IDs (rejected: violates `ADR-015`).
 - **Consequences:** Clean `18 / 39` completed courses (`75 / 160` published lessons), zero client bundle bloat, and independently runnable reference projects.
+
+---
+
+## ADR-017: Canonical Step 07 Database Programme, SQLite Verification & Educational Simulators
+
+- **Status:** Accepted (Step 07)
+- **Context:** Step 07 requests 13 database tracks spanning SQL, PostgreSQL/MySQL internals, storage engines, query optimization, MVCC/ACID, NoSQL, distributed replication, sharding, reliability/PITR, and security, plus interactive labs and projects. Local sandbox provides `sqlite3 3.54.0` and `node v26.15.1` (no `psql`/`mysql`/`redis-cli`/`mongosh`).
+- **Decision:** Extend canonical Step 03 IDs with **4 newly completed courses** (`CRS-14`, `CRS-15`, `CRS-21`, `CRS-22` -> `17` new 16-section lessons) alongside Step 05 `CRS-13` (zero duplicate IDs). Execute all SQLite SQL examples and 6 projects under `examples/db-projects/` live via `sqlite3 3.54.0` + `node --test` (`npm run test:examples`). Explicitly label PostgreSQL/MySQL/NoSQL browser simulators (`sql-mvcc-lab`, `storage-sharding-lab`) as educational models rather than server engines.
+- **Alternatives considered:** Fabricating `psql`/`mysql` execution results or claiming browser JS is a full SQL server (rejected: violates honesty rule `ADR-004`).
+- **Consequences:** Clean `22 / 39` completed courses (`92 / 160` published lessons), `16` interactive browser labs, and `12 / 12` verified SE + DB standalone projects.

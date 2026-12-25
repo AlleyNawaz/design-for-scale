@@ -5,7 +5,7 @@ Current branch: `main`
 Latest audit commit: `cc6f6f9`
 Latest architecture blueprint: Step 02 (`docs/architecture/01` through `22`, commit `b861d1f`)
 Latest curriculum blueprint: Step 03 (`docs/curriculum/01` through `24` + `curriculum-data.json` + `validate.mjs`, commit `36b67e7`)
-Latest content engine & lessons: Step 04 (`docs/content/01..11`) + Step 05 CS Foundation (`docs/content/foundation/01..17`) + Step 06 Software Engineering (`docs/content/software-engineering/01..21`)
+Latest content engine & lessons: Step 04 (`docs/content/01..11`) + Step 05 (`docs/content/foundation/01..17`) + Step 06 (`docs/content/software-engineering/01..21`) + Step 07 (`docs/content/databases/01..22`)
 
 This file is the **permanent single source of truth** across sessions. Future sessions should read this file, `docs/ARCHITECTURE_DECISIONS.md`, and `docs/CONTENT_PRODUCTION_LEDGER.md` directly from the repository before starting the next milestone.
 
@@ -13,7 +13,7 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 ## 1. Current Phase
 
-- **Active phase:** `STEP 06: Professional Software Engineering, Programming Paradigms, Design Patterns and Clean Architecture` -> **COMPLETE (waiting for user approval to start Step 07)**.
+- **Active phase:** `STEP 07: Complete Database Engineering, SQL, Database Internals, NoSQL and Distributed Databases` -> **COMPLETE (waiting for user approval to start Step 08)**.
 - **Completed phases / milestones:**
   - Original Workbench foundation (topology canvas, capacity estimator, trade-offs/ADRs, spec generator, JSON import/export)
   - Official `Design for Scale` branding and refined dark/light theme system
@@ -32,6 +32,7 @@ This file is the **permanent single source of truth** across sessions. Future se
   - Complete Step 04 Content Engine (`docs/content/01` through `11`, Zod schema, `npm run validate:lessons`, `StructuredLessonReader`, `StructuredDiagram`, mobile SVG scroll fix)
   - Complete Step 05 CS Foundation Programme (`docs/content/foundation/01` through `17`): **13 complete approved courses (`CRS-01..09`, `12`, `13`, `16`, `17`), 60 / 160 published 16-section lessons (`100` honestly `not_started`), 56/60 runtime-verified code examples (Node 26, Python 3.9, SQLite 3.54, POSIX sh), 61 diagrams, 60 exercises, 122 quiz items, 0 errors/dashes**
   - Complete Step 06 Professional Software Engineering Programme (`docs/content/software-engineering/01` through `21`): **+5 approved courses (`CRS-10`, `CRS-11`, `CRS-24`, `CRS-36`, `CRS-39` -> `18 / 39` total), 75 / 160 published lessons (`85` `not_started`), 71/75 runtime-verified code (15/15 new in Node 26), 81 diagrams, 75 exercises, 152 quiz items, 6 tested reference projects (`examples/se-projects/`), 2 new interactive labs (`solid-patterns`, `git-refactoring` -> 14 total)**
+  - Complete Step 07 Database Engineering Programme (`docs/content/databases/01` through `22`): **+4 approved courses (`CRS-14`, `CRS-15`, `CRS-21`, `CRS-22` -> `22 / 39` total), 92 / 160 published lessons (`68` `not_started`), 88/92 runtime-verified code (17/17 new on `sqlite3 3.54.0` + Node 26), 101 diagrams, 92 exercises, 186 quiz items, 6 tested DB projects (`examples/db-projects/`), 2 new interactive DB labs (`sql-mvcc-lab`, `storage-sharding-lab` -> 16 total)**
 - **Pending phases / milestones (see `docs/08_PRODUCT_REBUILD_ROADMAP.md`):**
   - `M1`: Real URL routing, `vercel.json` SPA rewrites, updated SEO metadata, `robots.txt`/`sitemap.xml`, JSON backup/restore, safer `ErrorBoundary`
   - `M2`: Mobile "More" sheet (`Notes`/`Resources`), QBank mobile filter drawer, inline SVG `min-w` scroll wrappers, Lesson ToC/Notes mobile drawer, mobile list editor for `TopologyView`, real sandboxed Mermaid SVG renderer
@@ -48,15 +49,15 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 | Asset | Current Verified Count | Target / Notes |
 | --- | ---: | --- |
-| **Structured v2 Lessons (Step 04 + 05 + 06)** | **75 / 160 published (`85` not started)** | **18 complete courses; 71/75 code verified** |
-| **Standalone SE Reference Projects** | **6** | Zero-dependency ESM projects passing `npm run test:examples` |
+| **Structured v2 Lessons (Step 04..07)** | **92 / 160 published (`68` not started)** | **22 complete courses; 88/92 code verified** |
+| **Standalone Reference Projects** | **12** | 6 SE + 6 DB projects passing `npm run test:examples` |
 | **Unique Glossary Terms (Step 03)** | **483** | Mapped in `docs/curriculum/22_CURRICULUM_GLOSSARY_MAPPING.md` |
 | Legacy Level 4 lessons | 13 | Retained intact in `src/data/curriculum/` (separate pool) |
 | Lesson quiz questions | 65 | 5 per authored lesson |
 | Lesson exercises | 13 | 1 per authored lesson |
 | Roadmap sections / raw topic items | 27 / 1,595 | Most unpaired topics are Level 0 syllabus titles |
 | Deep Case Study guides | 8 / 40 | 32 remaining catalog prompts |
-| Interactive labs | 14 | 12 CS/systems + 2 Step 06 SE labs (`solid-patterns`, `git-refactoring`) |
+| Interactive labs | 16 | 12 CS/systems + 2 SE + 2 Step 07 DB labs (`sql-mvcc-lab`, `storage-sharding-lab`) |
 | **QBank 15-section published answers** | **69** | **Minimum target: 10,000 (9,931 remaining; matrix sum 10,200)** |
 | QBank with code examples | 29 | TypeScript and SQL with expected output |
 | QBank with Mermaid source diagrams | 2 | Render as SVG once Mermaid renderer ships (M2) |
@@ -101,19 +102,19 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 - **ADR-013 (Accepted, Step 04):** Store new 16-section lessons in lazy per-course TypeScript shards (`src/data/lessons-v2/shards/`) validated by Zod (`src/domain/lesson-v2-schema.ts`) and `scripts/validate-lessons.mjs`, tracking them separately from the 13 legacy Level 4 lessons.
 - **ADR-015 (Accepted, Step 05):** Consolidate requested overlapping foundation subjects (*Number Systems*, *Linux CLI*, *CS Problem Solving*) into canonical Step 03 courses (`CRS-01`, `CRS-09`, `CRS-03..07`) rather than duplicating parallel course IDs.
 - **ADR-016 (Accepted, Step 06):** Extend canonical Step 03 IDs (`CRS-10`, `CRS-11`, `CRS-24`, `CRS-36`, `CRS-39`), keep 6 reference projects in `examples/se-projects/` tested via `node --test`, and add `solid-patterns` and `git-refactoring` interactive browser labs.
+- **ADR-017 (Accepted, Step 07):** Extend canonical Step 03 IDs (`CRS-14`, `CRS-15`, `CRS-21`, `CRS-22`), verify SQLite SQL projects in `examples/db-projects/`, and add `sql-mvcc-lab` and `storage-sharding-lab` educational simulators.
 
 ---
 
 ## 5. Testing Status
 
-- `npm run validate:lessons`: 75 published / 160 approved, 71/75 code verified, 81 diagrams, 75 exercises, 152 quiz items, 0 errors (verified)
-- `node docs/curriculum/validate.mjs`: 24 domains, 39 courses, 59 modules, 160 lessons, 11 paths, 0 errors, 0 warnings, 0 cycles (verified)
+- `npm run validate:lessons`: 92 published / 160 approved, 88/92 code verified, 101 diagrams, 92 exercises, 186 quiz items, 0 errors (verified)
 - `npm run validate:qbank`: 69 total, 0 errors (verified)
 - `npm run typecheck`: 0 errors (verified)
 - `npm run lint`: 0 errors, 0 warnings (verified)
-- `npm test`: 41 / 41 passed across 9 Vitest suites (verified after excluding `examples/**`)
-- `npm run test:examples`: 6 / 6 passed across `examples/se-projects/` via `node --test` (verified)
-- `npm run build`: clean, 0 chunk warnings (18 lazy Step 04/05/06 lesson chunks, 19 lazy QBank chunks)
+- `npm test`: 43 / 43 passed across 10 Vitest suites (verified after fixing `LES-091/093/095` `commonMistakes`)
+- `npm run test:examples`: 12 / 12 passed across `examples/se-projects/` + `examples/db-projects/` via `node --test` (verified)
+- `npm run build`: clean, 0 chunk warnings (22 lazy Step 04..07 lesson chunks, 19 lazy QBank chunks)
 
 ---
 
@@ -144,7 +145,7 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 
 ## 7. Next Recommended Action
 
-Wait for user approval before starting **Step 07** (`CRS-14..15` DB Internals/NoSQL, `CRS-18..20` Web/Backend/APIs, `CRS-21..22` Distributed Systems, or Question Bank scaling) or parallel **Milestone M1** (real URL routing + `vercel.json` + SEO metadata + JSON backup/restore + safer `ErrorBoundary`).
+Wait for user approval before starting **Step 08** (`CRS-18..20` Web/Backend/APIs, `CRS-23` HLD Methodology, `CRS-25..28` Cloud/K8s/SRE, `CRS-29..30` Security, or Data/AI/Case Studies) or parallel **Milestone M1** (real URL routing + `vercel.json` + SEO metadata + JSON backup/restore + safer `ErrorBoundary`).
 
 Unresolved architecture choices to confirm before M1/M2/M8 (see `docs/architecture/22_ARCHITECTURE_REVIEW_REPORT.md`):
 - SPA SEO strategy (`vercel.json` + dynamic meta vs static prerender vs future SSR)
