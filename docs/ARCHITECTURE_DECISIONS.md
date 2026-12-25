@@ -101,3 +101,23 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Cap mobile bottom navigation at 5 primary tabs (`Home`, `Learn`, `QBank`, `Labs`, `More`) where `More` opens an accessible bottom sheet listing `Roadmap`, `Cases`, `Playground`, `Mock Studio`, `Notes`, `Resources`, `Glossary`, and `Search`, enforcing `>= 44px` coarse-pointer targets.
 - **Alternatives considered:** Squeezing 8 icons into a 320px bar. Rejected due to cramped targets and unreadable labels.
 - **Consequences:** Full mobile parity with comfortable thumb ergonomics.
+
+---
+
+## ADR-011: Canonical Machine-Readable Curriculum DAG and Generated Syllabi
+
+- **Status:** Accepted (Step 03)
+- **Context:** Hand-editing 24 interconnected curriculum Markdown documents risks drifted IDs, mismatched study hours, missing prerequisites, and circular course dependencies.
+- **Decision:** Keep `docs/curriculum/curriculum-data.json` as the single canonical source of truth validated by `docs/curriculum/validate.mjs` (Kahn topological sort, unique IDs, zero orphan courses, non-empty modules, zero em/en dashes), and derive human-readable tables directly from it.
+- **Alternatives considered:** Maintaining 24 independent Markdown files manually. Rejected due to high maintenance cost and silent consistency drift.
+- **Consequences:** Every ID, prerequisite edge (76 course, 238 lesson), hour total (694h), and existing repo mapping stays 100% synchronized.
+
+---
+
+## ADR-012: Language-Agnostic Core Courses and 25 Core + 15 Extension Case Studies
+
+- **Status:** Accepted (Step 03)
+- **Context:** Duplicating full courses separately for C, C++, Java, Python, and JavaScript inflates syllabus bloat without teaching new computer science principles; meanwhile, the original roadmap lists 40 system design problems while Step 03 requires 25 core case studies.
+- **Decision:** Teach programming fundamentals, algorithms, and patterns conceptually once with targeted multi-language comparisons where runtime semantics diverge. Author full syllabus lessons for the 25 core systems (`LES-133`..`LES-157`) and preserve the remaining 15 original catalog problems (`p-1`..`p-40`) explicitly as mapped extension case studies in `docs/curriculum/21_ORIGINAL_27_SECTION_ROADMAP_COVERAGE.md`.
+- **Alternatives considered:** Dropping 15 original problems or creating 5 duplicate language tracks. Rejected as either lossy or repetitive.
+- **Consequences:** Academically coherent curriculum with 100% original roadmap preservation.

@@ -4,7 +4,8 @@ Last updated: 2026-12-25
 Current branch: `main` (synced with `origin/main`)
 Latest implementation commit: `5513f6a`
 Latest audit commit: `cc6f6f9`
-Latest architecture blueprint: Step 02 (`docs/architecture/01` through `22`)
+Latest architecture blueprint: Step 02 (`docs/architecture/01` through `22`, commit `b861d1f`)
+Latest curriculum blueprint: Step 03 (`docs/curriculum/01` through `24` + `curriculum-data.json` + `validate.mjs`)
 
 This file is the **permanent single source of truth** across sessions. Future sessions should read this file, `docs/ARCHITECTURE_DECISIONS.md`, and `docs/CONTENT_PRODUCTION_LEDGER.md` directly from the repository before starting the next milestone.
 
@@ -12,7 +13,7 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 ## 1. Current Phase
 
-- **Active phase:** `STEP 02: Complete Product Architecture, Information Architecture, Data Model and Technical Blueprint` -> **COMPLETE (waiting for user prompt to start Step 03: Complete Curriculum Architecture and University-Level Syllabus Design, or Milestone M1)**.
+- **Active phase:** `STEP 03: Complete University-Level Curriculum Architecture and Master Syllabus` -> **COMPLETE (waiting for user approval to start Step 04 lesson authoring or Milestone M1 engineering track)**.
 - **Completed phases / milestones:**
   - Original Workbench foundation (topology canvas, capacity estimator, trade-offs/ADRs, spec generator, JSON import/export)
   - Official `Design for Scale` branding and refined dark/light theme system
@@ -27,6 +28,7 @@ This file is the **permanent single source of truth** across sessions. Future se
   - Batch B-001: **69 validated, answer-complete 15-section benchmark questions** (19 lazy Vite chunks)
   - Complete 10-document Step 01 Audit Blueprint (`docs/01` through `docs/10`)
   - Complete 22-document Step 02 Product Architecture Blueprint (`docs/architecture/01` through `22`)
+  - Complete 24-document Step 03 University-Level Curriculum Blueprint (`docs/curriculum/01` through `24`, `curriculum-data.json`, `validate.mjs`: **24 domains, 39 courses, 59 modules, 160 lessons, 752 concepts, 483 glossary terms, 11 learning paths, 694 hours, 0 errors/warnings/cycles**)
 - **Pending phases / milestones (see `docs/08_PRODUCT_REBUILD_ROADMAP.md`):**
   - `M1`: Real URL routing, `vercel.json` SPA rewrites, updated SEO metadata, `robots.txt`/`sitemap.xml`, JSON backup/restore, safer `ErrorBoundary`
   - `M2`: Mobile "More" sheet (`Notes`/`Resources`), QBank mobile filter drawer, inline SVG `min-w` scroll wrappers, Lesson ToC/Notes mobile drawer, mobile list editor for `TopologyView`, real sandboxed Mermaid SVG renderer
@@ -43,7 +45,9 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 | Asset | Current Verified Count | Target / Notes |
 | --- | ---: | --- |
-| Authored Level 4 lessons | 13 | Expand across all 27 mandatory areas |
+| **Syllabus Architecture (Step 03)** | **24 domains / 39 courses / 59 modules / 160 lessons / 11 paths** | **694h total; 131 blueprint-only lessons ready for Step 04** |
+| **Unique Glossary Terms (Step 03)** | **483** | Mapped in `docs/curriculum/22_CURRICULUM_GLOSSARY_MAPPING.md` |
+| Authored Level 4 lessons | 13 | Expand across all 24 domains / 39 courses |
 | Lesson quiz questions | 65 | 5 per authored lesson |
 | Lesson exercises | 13 | 1 per authored lesson |
 | Roadmap sections / raw topic items | 27 / 1,595 | Most unpaired topics are Level 0 syllabus titles |
@@ -88,11 +92,14 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 - **ADR-008 (Proposed, M2):** Render Mermaid diagrams lazily with `securityLevel: 'strict'` and wrap inline SVGs in scrollable `min-w-[540px]` containers.
 - **ADR-009 (Proposed, M3/M8):** Add `src/services/` repository adapter interfaces aligned with `docs/architecture/17_API_AND_SERVICE_CONTRACTS.md`.
 - **ADR-010 (Proposed, M2):** Cap mobile bottom bar at 5 slots with a `More` sheet covering `Notes`, `Resources`, `Roadmap`, `Cases`, `Playground`, `Mock Studio`, `Glossary`, and `Search`.
+- **ADR-011 (Accepted, Step 03):** Maintain `docs/curriculum/curriculum-data.json` + `validate.mjs` as the canonical curriculum DAG source (76 course edges, 238 lesson edges, 0 cycles), generating Markdown tables without manual drift.
+- **ADR-012 (Accepted, Step 03):** Teach core programming concepts once across languages instead of duplicating 5 parallel courses, and treat 25 core case studies as syllabus lessons plus 15 mapped catalog extensions (preserving all 40/40 original problems).
 
 ---
 
 ## 5. Testing Status
 
+- `node docs/curriculum/validate.mjs`: 24 domains, 39 courses, 59 modules, 160 lessons, 11 paths, 0 errors, 0 warnings, 0 cycles (verified)
 - `npm run validate:qbank`: 69 total, 0 errors (verified)
 - `npm run typecheck`: 0 errors (verified)
 - `npm run lint`: 0 errors, 0 warnings (verified)
@@ -103,6 +110,7 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 
 ## 6. Recent Git History (Key Milestones)
 
+- `b861d1f`: `docs: define complete Design for Scale product architecture`
 - `d61c38c`: `docs: add permanent PROJECT_STATUS, ARCHITECTURE_DECISIONS, and button touch audit`
 - `cc6f6f9`: `docs: complete step 01 product audit and 10-document rebuild blueprint`
 - `5513f6a`: `feat: add Question Bank browser, 15-section answer reader, 27-company hub, and CLI validator`
@@ -119,7 +127,7 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 
 ## 7. Next Recommended Action
 
-Wait for user confirmation to begin **Step 03: Complete Curriculum Architecture and University-Level Syllabus Design** (or start engineering track **Milestone M1**: real URL routing + `vercel.json` + SEO metadata + `robots.txt`/`sitemap.xml` + JSON export/import backup + safer `ErrorBoundary`).
+Wait for user approval before starting **Step 04** (full Level 4 lesson authoring using `docs/curriculum/15_LESSON_BLUEPRINTS.md` starting from prioritized gaps such as `CRS-03`, `CRS-06`, `CRS-13`, `CRS-16`, `CRS-29`) or running parallel engineering track **Milestone M1** (real URL routing + `vercel.json` + SEO metadata + `robots.txt`/`sitemap.xml` + JSON export/import backup + safer `ErrorBoundary`).
 
 Unresolved architecture choices to confirm before M1/M2/M8 (see `docs/architecture/22_ARCHITECTURE_REVIEW_REPORT.md`):
 - SPA SEO strategy (`vercel.json` + dynamic meta vs static prerender vs future SSR)
