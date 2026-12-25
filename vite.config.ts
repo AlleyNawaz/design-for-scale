@@ -16,6 +16,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('/src/data/roadmap/')) return 'roadmap-data';
+          if (id.includes('/src/data/curriculum/')) return 'curriculum-data';
           if (
             id.includes('node_modules/@base-ui/react') ||
             id.includes('node_modules/cmdk') ||

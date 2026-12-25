@@ -121,5 +121,55 @@ describe('Design for Scale platform integration', () => {
 
     await user.click(screen.getByRole('button', { name: /Show hint/i }));
     expect(screen.getByText('Hints')).toBeInTheDocument();
+
+    // Verify Timed mode and Self-Assessment Revision workflow
+    await user.click(screen.getByRole('button', { name: 'Timed' }));
+    expect(screen.getByText('20:00')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Needs review \(add to Revision\)/i }));
+    expect(screen.getByRole('button', { name: /Revision \(1\)/i })).toBeInTheDocument();
+  });
+
+  it('opens Notes & Bookmarks manager cleanly', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(getNavButton('Notes'));
+    expect(await screen.findByRole('heading', { name: /Notes & bookmarks/i })).toBeInTheDocument();
+    expect(screen.getByText(/No personal notes saved yet/i)).toBeInTheDocument();
+  });
+
+  it('runs the new Number Systems & CPU Cycle lab and converts negative two’s complement', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(getNavButton('Labs'));
+    await user.click(await screen.findByRole('tab', { name: /Number Systems & CPU Cycle Lab/i }));
+    const input = await screen.findByLabelText('Decimal:');
+    await user.clear(input);
+    await user.type(input, '-1');
+    expect(screen.getByText('0xFF')).toBeInTheDocument();
+  });
+
+  it('injects and restores a failure scenario inside the Playground canvas', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(getNavButton('Playground'));
+    await user.click(await screen.findByRole('button', { name: 'Degrade Primary DB' }));
+    expect(screen.getByText('Primary DB degraded')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Restore' }));
+    expect(screen.queryByText('Primary DB degraded')).not.toBeInTheDocument();
+  });
+
+  it('opens a deep case study guide from the 40-case catalog', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(getNavButton('Playground'));
+    await user.click(await screen.findByRole('tab', { name: /40 Cases/i }));
+    const guides = await screen.findAllByRole('button', { name: /Deep guide/i });
+    expect(guides.length).toBe(8);
+    await user.click(guides[0]);
+    expect(await screen.findByRole('heading', { name: /Capacity estimation math/i })).toBeInTheDocument();
   });
 });
