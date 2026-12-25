@@ -5,6 +5,7 @@ import {
   Circle,
   Copy,
   FileText,
+  Flame,
   GitBranch,
   LayoutGrid,
   Plus,
@@ -13,13 +14,15 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { Menu } from '@base-ui/react/menu';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TopologyView } from '@/components/topology/topology-view';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
 import { evaluateCaseStudy } from '@/domain/evaluator';
+import type { Blueprint } from '@/domain/schema';
 import { useWorkbench, type WorkbenchView } from '@/state/workbench-store';
 import { CaseStudyCatalog } from './case-study-catalog';
 
@@ -53,12 +56,61 @@ export function PlaygroundView({
     selectBlueprint,
     duplicateActiveBlueprint,
     deleteBlueprint,
+    replaceActiveBlueprint,
     resetAll,
     analysis,
   } = useWorkbench();
 
   const [rubricOpen, setRubricOpen] = useState(false);
   const [showCases, setShowCases] = useState(false);
+  const [activeFault, setActiveFault] = useState<string | null>(null);
+  const baselineRef = useRef<Blueprint | null>(null);
+
+  const injectFault = (fault: 'spike' | 'db' | 'cache' | 'az') => {
+    const source = baselineRef.current && baselineRef.current.id === activeBlueprint.id
+      ? baselineRef.current
+      : activeBlueprint;
+    if (!baselineRef.current || baselineRef.current.id !== activeBlueprint.id) {
+      baselineRef.current = structuredClone(activeBlueprint);
+    }
+    const next = structuredClone(source);
+    if (fault === 'spike') {
+      next.capacity.peakMultiplier = Math.min(100, Math.round(source.capacity.peakMultiplier * 4));
+      setActiveFault('4× traffic spike');
+      toast('Injected 4× peak traffic spike — inspect bottlenecks & capacity');
+    } else if (fault === 'db') {
+      next.nodes = next.nodes.map((n) =>
+        n.kind === 'database' ? { ...n, replicas: 1, multiAz: false, availability: 0.96 } : n,
+      );
+      setActiveFault('Primary DB degraded');
+      toast('Injected primary DB degradation (1 replica, single-AZ, 96% avail)');
+    } else if (fault === 'cache') {
+      next.capacity.cacheHitPercent = 0;
+      next.nodes = next.nodes.map((n) =>
+        n.kind === 'cache' ? { ...n, availability: 0.9, latencyMs: n.latencyMs + 120 } : n,
+      );
+      setActiveFault('Cache outage (0% hit)');
+      toast('Injected cache outage — 0% hit rate hits origin DB directly');
+    } else {
+      next.nodes = next.nodes.map((n) => ({
+        ...n,
+        replicas: Math.max(1, Math.ceil(n.replicas * 0.5)),
+        multiAz: false,
+      }));
+      setActiveFault('Single-AZ outage');
+      toast('Injected AZ loss — surviving replicas halved, Multi-AZ disabled');
+    }
+    replaceActiveBlueprint(next);
+  };
+
+  const restoreBaseline = () => {
+    if (baselineRef.current) {
+      replaceActiveBlueprint(baselineRef.current);
+      baselineRef.current = null;
+    }
+    setActiveFault(null);
+    toast.success('Restored baseline architecture');
+  };
 
   const matchedCaseStudy = useMemo(
     () =>
@@ -246,6 +298,55 @@ export function PlaygroundView({
               ))}
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {/* Failure scenario injectors bar (Break It → Fix It) */}
+      {!showCases && activeView === 'topology' ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 md:px-4 text-xs shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 font-medium text-[var(--text-muted)] mr-1">
+              <Flame className="h-3.5 w-3.5 text-[var(--status-warn)]" />
+              <span>Break it:</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => injectFault('spike')}
+              className="pressable h-6 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] font-medium text-[var(--text-secondary)] cursor-pointer hover-border"
+            >
+              4× Traffic Spike
+            </button>
+            <button
+              type="button"
+              onClick={() => injectFault('db')}
+              className="pressable h-6 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] font-medium text-[var(--text-secondary)] cursor-pointer hover-border"
+            >
+              Degrade Primary DB
+            </button>
+            <button
+              type="button"
+              onClick={() => injectFault('cache')}
+              className="pressable h-6 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] font-medium text-[var(--text-secondary)] cursor-pointer hover-border"
+            >
+              Cache Outage
+            </button>
+            <button
+              type="button"
+              onClick={() => injectFault('az')}
+              className="pressable h-6 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] font-medium text-[var(--text-secondary)] cursor-pointer hover-border"
+            >
+              Single-AZ Loss
+            </button>
+          </div>
+          {activeFault ? (
+            <div className="flex items-center gap-2">
+              <Badge tone="danger" className="text-[10.5px]">{activeFault}</Badge>
+              <Button variant="secondary" size="sm" className="h-6 px-2 text-[11px]" onClick={restoreBaseline}>
+                <RotateCcw className="h-3 w-3" />
+                <span>Restore</span>
+              </Button>
+            </div>
+          ) : null}
         </div>
       ) : null}
 

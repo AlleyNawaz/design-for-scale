@@ -1,11 +1,13 @@
 import clsx from 'clsx';
-import { ArrowRight, CheckCircle2, LayoutGrid } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { getDeepCaseByCatalogNumber, type DeepCaseStudy } from '@/data/case-studies-deep';
 import { CASE_STUDY_CATALOG_40 } from '@/data/roadmap/sections-part3';
 import type { CaseStudyCatalogItem } from '@/data/roadmap/types';
 import { useLearning } from '@/state/learning-store';
+import { CaseStudyReader } from './case-study-reader';
 
 const LEVELS: Array<'all' | CaseStudyCatalogItem['level']> = [
   'all',
@@ -22,6 +24,17 @@ export function CaseStudyCatalog({
 }) {
   const { completedCaseStudies, toggleCaseStudyDone } = useLearning();
   const [level, setLevel] = useState<'all' | CaseStudyCatalogItem['level']>('all');
+  const [readingStudy, setReadingStudy] = useState<DeepCaseStudy | null>(null);
+
+  if (readingStudy) {
+    return (
+      <CaseStudyReader
+        study={readingStudy}
+        onBack={() => setReadingStudy(null)}
+        onLoadPreset={onLoadPreset}
+      />
+    );
+  }
 
   const items = CASE_STUDY_CATALOG_40.filter((c) => level === 'all' || c.level === level);
 
@@ -62,7 +75,10 @@ export function CaseStudyCatalog({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {items.map((item) => {
-            const done = completedCaseStudies.includes(item.id);
+            const deepStudy = getDeepCaseByCatalogNumber(item.number);
+            const done =
+              completedCaseStudies.includes(item.id) ||
+              (deepStudy ? completedCaseStudies.includes(deepStudy.id) : false);
             return (
               <div
                 key={item.id}
@@ -110,22 +126,33 @@ export function CaseStudyCatalog({
                   </div>
                 </div>
 
-                {item.presetId ? (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="self-start"
-                    onClick={() => onLoadPreset(item.presetId!)}
-                  >
-                    <LayoutGrid className="h-3.5 w-3.5" />
-                    <span>Open in canvas</span>
-                    <ArrowRight className="h-3 w-3" />
-                  </Button>
-                ) : (
-                  <span className="text-[11px] text-[var(--text-muted)]">
-                    Design on blank canvas or track completion above
-                  </span>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {deepStudy ? (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => setReadingStudy(deepStudy)}
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>Deep guide</span>
+                    </Button>
+                  ) : null}
+                  {item.presetId ? (
+                    <Button
+                      variant={deepStudy ? 'secondary' : 'primary'}
+                      size="sm"
+                      onClick={() => onLoadPreset(item.presetId!)}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" />
+                      <span>Open canvas</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </Button>
+                  ) : !deepStudy ? (
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      Catalog prompt — design on canvas or track completion
+                    </span>
+                  ) : null}
+                </div>
               </div>
             );
           })}

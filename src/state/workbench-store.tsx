@@ -63,6 +63,7 @@ type Action =
   | { type: 'UPDATE_DECISION'; id: string; patch: Partial<TradeoffDecision> }
   | { type: 'DELETE_DECISION'; id: string }
   | { type: 'RESTORE_DECISION'; decision: TradeoffDecision }
+  | { type: 'REPLACE_ACTIVE_BLUEPRINT'; blueprint: Blueprint }
   | { type: 'RESET_ALL' }
   | { type: 'SET_DATA_MODE'; mode: DataMode };
 
@@ -246,6 +247,8 @@ function reducer(state: WorkbenchState, action: Action): WorkbenchState {
         ...bp,
         decisions: [action.decision, ...bp.decisions],
       }));
+    case 'REPLACE_ACTIVE_BLUEPRINT':
+      return updateActive(state, () => action.blueprint);
     case 'RESET_ALL':
       return {
         ...state,
@@ -323,6 +326,7 @@ interface WorkbenchContextValue {
   addDecision: (decision: TradeoffDecision) => void;
   updateDecision: (id: string, patch: Partial<TradeoffDecision>) => void;
   deleteDecision: (id: string) => void;
+  replaceActiveBlueprint: (blueprint: Blueprint) => void;
   resetAll: () => void;
   setDataMode: (mode: DataMode) => void;
   focusNodeInTopology: (nodeId: string) => void;
@@ -541,6 +545,10 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
     [activeBlueprint.decisions],
   );
 
+  const replaceActiveBlueprint = useCallback((blueprint: Blueprint) => {
+    dispatch({ type: 'REPLACE_ACTIVE_BLUEPRINT', blueprint });
+  }, []);
+
   const resetAll = useCallback(() => {
     dispatch({ type: 'RESET_ALL' });
     toast.success('Workspace reset to default presets');
@@ -591,6 +599,7 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
       addDecision,
       updateDecision,
       deleteDecision,
+      replaceActiveBlueprint,
       resetAll,
       setDataMode,
       focusNodeInTopology,
@@ -624,6 +633,7 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
       addDecision,
       updateDecision,
       deleteDecision,
+      replaceActiveBlueprint,
       resetAll,
       setDataMode,
       focusNodeInTopology,
