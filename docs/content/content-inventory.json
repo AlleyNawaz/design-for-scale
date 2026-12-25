@@ -3,21 +3,21 @@
   "approvedCurriculumLessons": 160,
   "legacyLevel4Lessons": 13,
   "statusCounts": {
-    "not_started": 131,
+    "not_started": 126,
     "draft": 0,
     "in_review": 0,
     "approved": 0,
-    "published": 29,
+    "published": 34,
     "needs_revision": 0,
     "archived": 0
   },
   "totalsWritten": {
-    "lessons": 29,
-    "codeExamples": 29,
-    "verifiedCodeExamples": 29,
-    "diagrams": 30,
-    "exercises": 29,
-    "quizQuestions": 60
+    "lessons": 34,
+    "codeExamples": 34,
+    "verifiedCodeExamples": 34,
+    "diagrams": 35,
+    "exercises": 34,
+    "quizQuestions": 70
   },
   "lessons": [
     {
@@ -461,14 +461,14 @@
       "courseId": "CRS-07",
       "domainId": "DOM-05",
       "difficulty": "Intermediate",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-031",
@@ -476,14 +476,14 @@
       "courseId": "CRS-07",
       "domainId": "DOM-05",
       "difficulty": "Intermediate",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-032",
@@ -491,14 +491,14 @@
       "courseId": "CRS-07",
       "domainId": "DOM-05",
       "difficulty": "Intermediate",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-033",
@@ -506,14 +506,14 @@
       "courseId": "CRS-07",
       "domainId": "DOM-05",
       "difficulty": "Advanced",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-034",
@@ -521,14 +521,14 @@
       "courseId": "CRS-07",
       "domainId": "DOM-05",
       "difficulty": "Advanced",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-035",
