@@ -15,7 +15,7 @@ export const STRUCTURED_COURSES: StructuredCourseSummary[] = [
     courseId: 'CRS-01',
     domainId: 'DOM-01',
     title: 'Computing Fundamentals, Data Representation and Command Line',
-    summary: 'Complete foundational course covering hardware, binary/hex, UTF-8, compilers/VMs, POSIX pipes, and environment/process basics.',
+    summary: 'Complete course covering hardware, binary/hex, UTF-8, compilers/VMs, POSIX pipes, and environment/process basics.',
     difficulty: 'Beginner',
     lessonIds: ['LES-001', 'LES-002', 'LES-003', 'LES-004', 'LES-005', 'LES-006'],
     shardKey: 'foundations',
@@ -24,16 +24,16 @@ export const STRUCTURED_COURSES: StructuredCourseSummary[] = [
     courseId: 'CRS-02',
     domainId: 'DOM-02',
     title: 'CPU Architecture, Memory Hierarchy and Parallel Hardware',
-    summary: 'Core hardware execution cycle (LES-007 published; remaining modules in Step 04 backlog).',
+    summary: 'Complete course covering instruction cycles, stack frames, pipelining, L1-L3 cache lines, false sharing, DMA/NVMe, and GPUs.',
     difficulty: 'Intermediate',
-    lessonIds: ['LES-007'],
-    shardKey: 'foundations',
+    lessonIds: ['LES-007', 'LES-008', 'LES-009', 'LES-010', 'LES-011', 'LES-012'],
+    shardKey: 'architecture',
   },
   {
     courseId: 'CRS-03',
     domainId: 'DOM-03',
     title: 'Core Programming Concepts and Problem Solving',
-    summary: 'Complete language-independent course covering types, closures, immutability, stack/heap references, recursion, error handling, and testing.',
+    summary: 'Complete language-independent course covering types, closures, immutability, stack/heap references, recursion, errors, and tests.',
     difficulty: 'Beginner',
     lessonIds: ['LES-013', 'LES-014', 'LES-015', 'LES-016', 'LES-017', 'LES-018'],
     shardKey: 'programming',
@@ -48,6 +48,15 @@ export const STRUCTURED_COURSES: StructuredCourseSummary[] = [
     shardKey: 'cs-math',
   },
   {
+    courseId: 'CRS-05',
+    domainId: 'DOM-04',
+    title: 'Probability, Statistics and Performance Mathematics',
+    summary: 'Complete course covering Bayes rule, birthday-bound ID collisions, p95/p99 tail latency, fan-out math, and Little Law.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-023', 'LES-024'],
+    shardKey: 'probability-math',
+  },
+  {
     courseId: 'CRS-06',
     domainId: 'DOM-05',
     title: 'Complexity Analysis, Linear Structures and Hash Tables',
@@ -56,13 +65,85 @@ export const STRUCTURED_COURSES: StructuredCourseSummary[] = [
     lessonIds: ['LES-025', 'LES-026', 'LES-027', 'LES-028', 'LES-029'],
     shardKey: 'dsa-core',
   },
+  {
+    courseId: 'CRS-07',
+    domainId: 'DOM-05',
+    title: 'Trees, Heaps, Graphs, Dynamic Programming and Strings',
+    summary: 'Complete course covering BST/AVL/Red-Black trees, heaps, tries, Union-Find, BFS/DFS/Kahn/Dijkstra, greedy/DP, KMP, and Bloom filters.',
+    difficulty: 'Advanced',
+    lessonIds: ['LES-030', 'LES-031', 'LES-032', 'LES-033', 'LES-034'],
+    shardKey: 'dsa-advanced',
+  },
+  {
+    courseId: 'CRS-08',
+    domainId: 'DOM-06',
+    title: 'Processes, Threads, Scheduling and Concurrency',
+    summary: 'Complete course covering kernel/user space, syscalls, schedulers, races, mutexes/semaphores/CAS, deadlocks, signals, and IPC.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-035', 'LES-036', 'LES-037', 'LES-038', 'LES-039'],
+    shardKey: 'os-concurrency',
+  },
+  {
+    courseId: 'CRS-09',
+    domainId: 'DOM-06',
+    title: 'Virtual Memory, File Systems, Linux Internals and Containers',
+    summary: 'Complete course covering page tables/TLB, COW, inodes/FDs/fsync, Linux triage tools, namespaces, cgroups, and OverlayFS.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-040', 'LES-041', 'LES-042', 'LES-043'],
+    shardKey: 'os-linux',
+  },
+  {
+    courseId: 'CRS-12',
+    domainId: 'DOM-08',
+    title: 'Software Engineering, Git, Testing and Delivery Practices',
+    summary: 'Complete course covering FR/NFR specs, Scrum/Kanban, Git DAG workflows, testing pyramid, CI/CD gates, SemVer, and tech debt.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-051', 'LES-052', 'LES-053', 'LES-054'],
+    shardKey: 'software-eng',
+  },
+  {
+    courseId: 'CRS-13',
+    domainId: 'DOM-09',
+    title: 'Relational Modeling and SQL Mastery',
+    summary: 'Complete course covering relational constraints, 1NF-BCNF normalization, JOIN/NULL traps, CTEs, and window functions verified on SQLite.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-055', 'LES-056', 'LES-057', 'LES-058'],
+    shardKey: 'sql-foundations',
+  },
+  {
+    courseId: 'CRS-16',
+    domainId: 'DOM-10',
+    title: 'Network Protocols, Addressing and Transport Internals',
+    summary: 'Complete course covering OSI/TCP-IP, ARP/MTU, CIDR/NAT, DNS resolution, TCP reliability/BDP, UDP, QUIC, and epoll sockets.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-067', 'LES-068', 'LES-069', 'LES-070', 'LES-071'],
+    shardKey: 'networking-core',
+  },
+  {
+    courseId: 'CRS-17',
+    domainId: 'DOM-10',
+    title: 'Application Protocols, Load Balancing, CDNs and Troubleshooting',
+    summary: 'Complete course covering TLS 1.3, HTTP/1.1-3, SSE/WebSockets, L4/L7 load balancing, health probes, CDN caching, and mtr debugging.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-072', 'LES-073', 'LES-074', 'LES-075'],
+    shardKey: 'networking-app',
+  },
 ];
 
 const SHARD_LOADERS: Record<string, () => Promise<LessonV2[]>> = {
   foundations: () => import('./shards/foundations').then((m) => m.FOUNDATIONS_V2_LESSONS),
+  architecture: () => import('./shards/architecture').then((m) => m.ARCHITECTURE_V2_LESSONS),
   programming: () => import('./shards/programming').then((m) => m.PROGRAMMING_V2_LESSONS),
   'cs-math': () => import('./shards/cs-math').then((m) => m.CS_MATH_V2_LESSONS),
+  'probability-math': () => import('./shards/probability-math').then((m) => m.PROBABILITY_MATH_V2_LESSONS),
   'dsa-core': () => import('./shards/dsa-core').then((m) => m.DSA_CORE_V2_LESSONS),
+  'dsa-advanced': () => import('./shards/dsa-advanced').then((m) => m.DSA_ADVANCED_V2_LESSONS),
+  'os-concurrency': () => import('./shards/os-concurrency').then((m) => m.OS_CONCURRENCY_V2_LESSONS),
+  'os-linux': () => import('./shards/os-linux').then((m) => m.OS_LINUX_V2_LESSONS),
+  'software-eng': () => import('./shards/software-eng').then((m) => m.SOFTWARE_ENG_V2_LESSONS),
+  'sql-foundations': () => import('./shards/sql-foundations').then((m) => m.SQL_FOUNDATIONS_V2_LESSONS),
+  'networking-core': () => import('./shards/networking-core').then((m) => m.NETWORKING_CORE_V2_LESSONS),
+  'networking-app': () => import('./shards/networking-app').then((m) => m.NETWORKING_APP_V2_LESSONS),
 };
 
 export const STRUCTURED_LESSON_IDS: string[] = STRUCTURED_COURSES.flatMap((c) => c.lessonIds);
@@ -72,6 +153,7 @@ export function isStructuredLessonId(id: string | null | undefined): boolean {
 }
 
 function getShardKeyForLesson(id: string): string | undefined {
+  if (id === 'LES-007') return 'foundations';
   return STRUCTURED_COURSES.find((c) => c.lessonIds.includes(id))?.shardKey;
 }
 
@@ -119,5 +201,5 @@ export async function loadAllStructuredMeta(): Promise<LessonV2Meta[]> {
       });
     }
   }
-  return metas;
+  return metas.sort((a, b) => a.id.localeCompare(b.id));
 }

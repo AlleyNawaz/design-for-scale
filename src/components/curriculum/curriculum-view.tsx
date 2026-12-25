@@ -392,10 +392,27 @@ export function CurriculumView({
         {tab === 'courses' ? (
           <div className="flex flex-col gap-4">
             <p className="text-xs leading-relaxed text-[var(--text-secondary)] max-w-[72ch]">
-              Approved Step 03 curriculum courses with complete 16-section lessons, verified code outputs, safe diagrams, hands-on exercises, and knowledge checks. Blueprint-only lessons outside these 22 entries remain clearly labeled as planned in docs/curriculum.
+              {STRUCTURED_COURSES.length} completed Computer Science Foundation courses ({STRUCTURED_LESSON_IDS.length} full 16-section lessons with verified code outputs, safe diagrams, exercises, and knowledge checks). The remaining 100 approved Step 03 lessons remain honestly tracked as planned inside docs/curriculum and content-inventory.json.
             </p>
+            <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+              <span className="font-semibold text-[var(--text-primary)]">
+                Foundation Progress:
+              </span>
+              <span className="font-mono-tabular text-[var(--accent)]">
+                {STRUCTURED_LESSON_IDS.filter((id) => progress[id]?.completed).length}/{STRUCTURED_LESSON_IDS.length} lessons completed
+              </span>
+              <div className="h-2 w-40 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                <div
+                  className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200"
+                  style={{
+                    width: `${Math.round((STRUCTURED_LESSON_IDS.filter((id) => progress[id]?.completed).length / Math.max(1, STRUCTURED_LESSON_IDS.length)) * 100)}%`,
+                  }}
+                />
+              </div>
+            </div>
             {STRUCTURED_COURSES.map((course) => {
               const items = structuredMeta.filter((m) => m.courseId === course.courseId);
+              const doneInCourse = course.lessonIds.filter((id) => progress[id]?.completed).length;
               return (
                 <section
                   key={course.courseId}
@@ -409,7 +426,9 @@ export function CurriculumView({
                       </div>
                       <p className="mt-1 text-xs text-[var(--text-secondary)]">{course.summary}</p>
                     </div>
-                    <Badge tone="neutral">{course.difficulty} · {course.lessonIds.length} live</Badge>
+                    <Badge tone={doneInCourse === course.lessonIds.length ? 'ok' : 'neutral'} className="font-mono-tabular">
+                      {course.difficulty} · {doneInCourse}/{course.lessonIds.length} done
+                    </Badge>
                   </div>
                   <div className="divide-y divide-[var(--border-subtle)]">
                     {(items.length > 0 ? items : course.lessonIds.map((id) => ({ id, title: 'Loading…', summary: '', difficulty: course.difficulty, estimatedMinutes: 0, prerequisites: [] as string[], codeVerifiedCount: 0, diagramCount: 0, quizCount: 0 }))).map((l) => {
