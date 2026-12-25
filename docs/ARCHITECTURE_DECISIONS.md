@@ -121,3 +121,23 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Teach programming fundamentals, algorithms, and patterns conceptually once with targeted multi-language comparisons where runtime semantics diverge. Author full syllabus lessons for the 25 core systems (`LES-133`..`LES-157`) and preserve the remaining 15 original catalog problems (`p-1`..`p-40`) explicitly as mapped extension case studies in `docs/curriculum/21_ORIGINAL_27_SECTION_ROADMAP_COVERAGE.md`.
 - **Alternatives considered:** Dropping 15 original problems or creating 5 duplicate language tracks. Rejected as either lossy or repetitive.
 - **Consequences:** Academically coherent curriculum with 100% original roadmap preservation.
+
+---
+
+## ADR-013: Sharded Structured v2 Lessons with Runtime Verification Gate
+
+- **Status:** Accepted (Step 04)
+- **Context:** Scaling to 160 full 16-section university-grade lessons requires strict Zod validation, honest lifecycle tracking (`draft`, `in_review`, `approved`, `published`, `needs_revision`, `archived`), lazy loading, and clear separation from the 13 legacy Level 4 lessons.
+- **Decision:** Store v2 lessons in per-course lazy shards under `src/data/lessons-v2/shards/`, validate with both `LessonV2Schema` and `scripts/validate-lessons.mjs` (`npm run validate:lessons`), require exact `LES-xxx` Step 03 IDs, and set `executionVerified: true` strictly after running the snippet in the stated runtime.
+- **Alternatives considered:** Overwriting legacy `src/data/curriculum/` immediately (rejected: risks breaking existing tests and loses honest migration tracking).
+- **Consequences:** Initial shell bundle stays small while each new course shard drops in cleanly with automated coverage reporting (`docs/content/content-inventory.json`).
+
+---
+
+## ADR-014: Safe Semantic React Diagram Renderer and Mobile SVG Floor
+
+- **Status:** Accepted (Step 04)
+- **Context:** Lesson diagrams must work cleanly in dark/light modes, remain readable on 320px phones, stay accessible to screen readers, and avoid XSS risks.
+- **Decision:** Render structured v2 diagrams (`flowchart`, `sequence`, `architecture`, `memory`, `state`, `comparison`) via React JSX inside `overflow-x-auto` containers (`StructuredDiagram`) with mandatory caption and textual explanation, and add `min-w-[560px]` to legacy inline SVGs in `src/components/edu/technical-diagram.tsx`.
+- **Alternatives considered:** Injecting raw HTML strings (rejected: XSS surface).
+- **Consequences:** Crisp mobile readability and zero HTML injection surface.

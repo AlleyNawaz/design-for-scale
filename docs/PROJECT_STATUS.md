@@ -5,7 +5,8 @@ Current branch: `main` (synced with `origin/main`)
 Latest implementation commit: `5513f6a`
 Latest audit commit: `cc6f6f9`
 Latest architecture blueprint: Step 02 (`docs/architecture/01` through `22`, commit `b861d1f`)
-Latest curriculum blueprint: Step 03 (`docs/curriculum/01` through `24` + `curriculum-data.json` + `validate.mjs`)
+Latest curriculum blueprint: Step 03 (`docs/curriculum/01` through `24` + `curriculum-data.json` + `validate.mjs`, commit `36b67e7`)
+Latest content engine & lessons: Step 04 (`docs/content/01` through `11` + `src/data/lessons-v2/` + `scripts/validate-lessons.mjs`)
 
 This file is the **permanent single source of truth** across sessions. Future sessions should read this file, `docs/ARCHITECTURE_DECISIONS.md`, and `docs/CONTENT_PRODUCTION_LEDGER.md` directly from the repository before starting the next milestone.
 
@@ -13,12 +14,12 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 ## 1. Current Phase
 
-- **Active phase:** `STEP 03: Complete University-Level Curriculum Architecture and Master Syllabus` -> **COMPLETE (waiting for user approval to start Step 04 lesson authoring or Milestone M1 engineering track)**.
+- **Active phase:** `STEP 04: Educational Content Engine, Master Lesson Standard and Complete Lesson Production` -> **COMPLETE (waiting for user approval to start Step 05)**.
 - **Completed phases / milestones:**
   - Original Workbench foundation (topology canvas, capacity estimator, trade-offs/ADRs, spec generator, JSON import/export)
   - Official `Design for Scale` branding and refined dark/light theme system
   - 10-domain curriculum, 27-section roadmap (1,595 raw topic items), 47-item Master Progress Tracker
-  - 13 Level 4 authored lessons (`5` Foundations + `8` Systems) with SVG diagrams, worked examples, code outputs, misconceptions, exercises, 5 quiz items each (`65` total), 5 short interview prompts each (`65` total)
+  - 13 legacy Level 4 authored lessons (`5` Foundations + `8` Systems) with SVG diagrams, worked examples, code outputs, misconceptions, exercises, 5 quiz items each (`65` total), 5 short interview prompts each (`65` total)
   - 12 interactive engineering labs (CS/OS/DSA/Networking/Resilience/Caching/DB/Distributed) with completion persistence
   - Playground Break It fault injectors (4 scenarios + atomic restore)
   - 8 deep real-world system design case study guides (inside 40-item catalog)
@@ -29,6 +30,7 @@ This file is the **permanent single source of truth** across sessions. Future se
   - Complete 10-document Step 01 Audit Blueprint (`docs/01` through `docs/10`)
   - Complete 22-document Step 02 Product Architecture Blueprint (`docs/architecture/01` through `22`)
   - Complete 24-document Step 03 University-Level Curriculum Blueprint (`docs/curriculum/01` through `24`, `curriculum-data.json`, `validate.mjs`: **24 domains, 39 courses, 59 modules, 160 lessons, 752 concepts, 483 glossary terms, 11 learning paths, 694 hours, 0 errors/warnings/cycles**)
+  - Complete 11-document Step 04 Educational Content Engine (`docs/content/01` through `11` + `content-inventory.json`), Zod schema (`src/domain/lesson-v2-schema.ts`), CLI validator (`npm run validate:lessons`), lazy `StructuredLessonReader` + safe `StructuredDiagram`, mobile SVG scroll fix (`min-w-[560px]`), and **22 published 16-section foundational lessons** (`CRS-01`, `CRS-03`, `CRS-04`, `CRS-06` complete + `LES-007`; **22/22 code examples runtime-verified**, 23 diagrams, 22 exercises, 46 quiz Qs)
 - **Pending phases / milestones (see `docs/08_PRODUCT_REBUILD_ROADMAP.md`):**
   - `M1`: Real URL routing, `vercel.json` SPA rewrites, updated SEO metadata, `robots.txt`/`sitemap.xml`, JSON backup/restore, safer `ErrorBoundary`
   - `M2`: Mobile "More" sheet (`Notes`/`Resources`), QBank mobile filter drawer, inline SVG `min-w` scroll wrappers, Lesson ToC/Notes mobile drawer, mobile list editor for `TopologyView`, real sandboxed Mermaid SVG renderer
@@ -45,9 +47,9 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 | Asset | Current Verified Count | Target / Notes |
 | --- | ---: | --- |
-| **Syllabus Architecture (Step 03)** | **24 domains / 39 courses / 59 modules / 160 lessons / 11 paths** | **694h total; 131 blueprint-only lessons ready for Step 04** |
+| **Structured v2 Lessons (Step 04)** | **22 / 160 published (`138` not started)** | **CRS-01, CRS-03, CRS-04, CRS-06 complete + LES-007; 22/22 code verified** |
 | **Unique Glossary Terms (Step 03)** | **483** | Mapped in `docs/curriculum/22_CURRICULUM_GLOSSARY_MAPPING.md` |
-| Authored Level 4 lessons | 13 | Expand across all 24 domains / 39 courses |
+| Legacy Level 4 lessons | 13 | Retained intact in `src/data/curriculum/` (separate pool) |
 | Lesson quiz questions | 65 | 5 per authored lesson |
 | Lesson exercises | 13 | 1 per authored lesson |
 | Roadmap sections / raw topic items | 27 / 1,595 | Most unpaired topics are Level 0 syllabus titles |
@@ -68,7 +70,7 @@ This file is the **permanent single source of truth** across sessions. Future se
 1. **No URL routing (`src/App.tsx:60`):** `useState` view switcher prevents deep linking, browser Back/Forward, refresh retention, and SEO indexing. (**P1**)
 2. **Mermaid diagrams render as raw code text (`src/components/qbank/question-detail-reader.tsx`):** Visual renderer not yet installed. (**P2**)
 3. **Mobile nav omits `Notes` and `Resources` (`src/components/shell/platform-nav.tsx`):** 6-slot bottom bar lacks a "More" menu. (**P2**)
-4. **Inline SVG diagrams scale text too small on 320px phones (`src/components/edu/technical-diagram.tsx`):** Needs `min-w-[540px]` scroll wrapper. (**P2**)
+4. ~~**Inline SVG diagrams scale text too small on 320px phones (`src/components/edu/technical-diagram.tsx`):**~~ Fixed in Step 04 via `min-w-[560px]` inside `overflow-x-auto` (pending real-device screenshot QA). (**P2**)
 5. **Lesson ToC & Notes hidden below `xl` (`src/components/curriculum/lesson-reader.tsx`).** (**P2**)
 6. **`QBankBrowser` loads all 19 shards upfront:** Needs manifest + sub-batching before passing ~1,000 questions. (**P2**)
 7. **`ErrorBoundary` resets only `dfs-workbench-v1` (`src/components/shell/error-boundary.tsx:31-38`).** (**P2**)
@@ -94,17 +96,20 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 - **ADR-010 (Proposed, M2):** Cap mobile bottom bar at 5 slots with a `More` sheet covering `Notes`, `Resources`, `Roadmap`, `Cases`, `Playground`, `Mock Studio`, `Glossary`, and `Search`.
 - **ADR-011 (Accepted, Step 03):** Maintain `docs/curriculum/curriculum-data.json` + `validate.mjs` as the canonical curriculum DAG source (76 course edges, 238 lesson edges, 0 cycles), generating Markdown tables without manual drift.
 - **ADR-012 (Accepted, Step 03):** Teach core programming concepts once across languages instead of duplicating 5 parallel courses, and treat 25 core case studies as syllabus lessons plus 15 mapped catalog extensions (preserving all 40/40 original problems).
+- **ADR-013 (Accepted, Step 04):** Store new 16-section lessons in lazy per-course TypeScript shards (`src/data/lessons-v2/shards/`) validated by Zod (`src/domain/lesson-v2-schema.ts`) and `scripts/validate-lessons.mjs`, tracking them separately from the 13 legacy Level 4 lessons.
+- **ADR-014 (Accepted, Step 04):** Render structured v2 diagrams with semantic React JSX + `overflow-x-auto` (`StructuredDiagram`) and enforce `min-w-[560px]` on legacy inline SVGs (`technical-diagram.tsx`) for zero-XSS mobile readability.
 
 ---
 
 ## 5. Testing Status
 
+- `npm run validate:lessons`: 22 published / 160 approved, 22/22 code verified, 0 errors (verified)
 - `node docs/curriculum/validate.mjs`: 24 domains, 39 courses, 59 modules, 160 lessons, 11 paths, 0 errors, 0 warnings, 0 cycles (verified)
 - `npm run validate:qbank`: 69 total, 0 errors (verified)
 - `npm run typecheck`: 0 errors (verified)
 - `npm run lint`: 0 errors, 0 warnings (verified)
-- `npm test`: 37 / 37 passed across 7 Vitest suites (verified)
-- `npm run build`: clean, 0 chunk warnings (`index.js` 401.01 kB, 19 lazy QBank shard chunks)
+- `npm test`: 39 / 39 passed across 8 Vitest suites (verified)
+- `npm run build`: clean, 0 chunk warnings (`index.js` 404.35 kB / 121.96 kB gzip, 19 lazy QBank shard chunks, 4 lazy Step 04 lesson shard chunks)
 
 ---
 
@@ -127,7 +132,7 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 
 ## 7. Next Recommended Action
 
-Wait for user approval before starting **Step 04** (full Level 4 lesson authoring using `docs/curriculum/15_LESSON_BLUEPRINTS.md` starting from prioritized gaps such as `CRS-03`, `CRS-06`, `CRS-13`, `CRS-16`, `CRS-29`) or running parallel engineering track **Milestone M1** (real URL routing + `vercel.json` + SEO metadata + `robots.txt`/`sitemap.xml` + JSON export/import backup + safer `ErrorBoundary`).
+Wait for user approval before starting **Step 05** (continuing structured v2 lesson batches or Question Bank scaling) or running parallel engineering track **Milestone M1** (real URL routing + `vercel.json` + SEO metadata + `robots.txt`/`sitemap.xml` + JSON export/import backup + safer `ErrorBoundary`).
 
 Unresolved architecture choices to confirm before M1/M2/M8 (see `docs/architecture/22_ARCHITECTURE_REVIEW_REPORT.md`):
 - SPA SEO strategy (`vercel.json` + dynamic meta vs static prerender vs future SSR)
