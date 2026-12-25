@@ -15,6 +15,9 @@ const CapacityView = lazy(() =>
 const TradeoffsView = lazy(() =>
   import('@/components/tradeoffs/tradeoffs-view').then((m) => ({ default: m.TradeoffsView })),
 );
+const SpecView = lazy(() =>
+  import('@/components/spec/spec-view').then((m) => ({ default: m.SpecView })),
+);
 
 function ViewFallback() {
   return (
@@ -30,7 +33,7 @@ function ViewFallback() {
 
 function WorkbenchShell() {
   const { theme } = useTheme();
-  const { activeView, activeBlueprint } = useWorkbench();
+  const { activeView } = useWorkbench();
   const [commandOpen, setCommandOpen] = useState(false);
   const [newBpOpen, setNewBpOpen] = useState(false);
 
@@ -53,16 +56,9 @@ function WorkbenchShell() {
             <TradeoffsView />
           </Suspense>
         ) : (
-          <div className="scroll-pane flex-1 p-4 md:p-6">
-            <div className="mx-auto max-w-5xl">
-              <h1 className="text-lg font-semibold tracking-[-0.02em]">
-                {activeBlueprint.name}
-              </h1>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                Active section: {activeView}
-              </p>
-            </div>
-          </div>
+          <Suspense fallback={<ViewFallback />}>
+            <SpecView />
+          </Suspense>
         )}
       </main>
 
