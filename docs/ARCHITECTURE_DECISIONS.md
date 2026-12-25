@@ -1,0 +1,53 @@
+# Architecture Decision Records: Design for Scale
+
+This log records settled technical and content architecture decisions so future sessions build forward consistently without re-debating resolved choices unless new technical evidence emerges.
+
+---
+
+## ADR-001: Preserve React 19 + Vite 6 + TypeScript 5.8 + Tailwind CSS v4 Stack
+
+- **Status:** Accepted
+- **Context:** The platform already ships a fast, strictly typed React 19 + Vite 6 + Tailwind v4 SPA with `@base-ui/react`, `cmdk`, `sonner`, `recharts`, and `zod`.
+- **Decision:** Keep the existing frontend stack and improve architecture inside it (adding URL routing, manifest-based lazy loading, and optional future backend API) rather than rewriting into a different framework.
+- **Alternatives considered:** Migrating immediately to Next.js or Remix. Rejected for now because a full framework rewrite would delay real educational content and mobile fixes with unnecessary churn.
+- **Consequences:** Client-side SPA deploys effortlessly on Vercel with `vercel.json` rewrites; if full SSR/SSG becomes required for large-scale organic SEO later, the clean data modules in `src/data/` and pure domain engines in `src/domain/` migrate cleanly.
+
+---
+
+## ADR-002: Sharded Lazy-Loaded Question Bank with Automated Quality Gates
+
+- **Status:** Accepted
+- **Context:** The target Question Bank requires at least 10,000 complete 15-section technical answers. Bundling them into one JS file would bloat startup memory (estimated ~37 MB raw) and freeze phones.
+- **Decision:** Store questions in per-subject TypeScript shards (`src/data/qbank/shards/*.ts`) loaded dynamically via `import()`. Validate every batch with Zod (`src/domain/qbank-schema.ts`), minimum word depth per difficulty, mandatory code for coding/SQL/algorithm types, provenance URL enforcement, em/en dash lint, filler-phrase lint, and pairwise Jaccard near-duplicate checking (`> 0.78`). Before crossing ~1,000 questions, introduce a static metadata manifest (`qbank-manifest.json`) and ~100-item sub-batch shards (or move behind a PostgreSQL full-text search API).
+- **Alternatives considered:** Storing all questions in one giant JSON file (rejected: slow load, hard code review, git merge conflicts). Storing only titles and links (rejected: violates core teaching requirement).
+- **Consequences:** Every shard currently emits as its own 10 to 26 kB lazy Vite chunk. Adding new validated batches requires zero new React page components.
+
+---
+
+## ADR-003: Plain English, No Em/En Dashes, and Honest Provenance Rules
+
+- **Status:** Accepted
+- **Context:** Students include non-native English speakers, and AI-style repetitive prose or fabricated company interview claims damage trust.
+- **Decision:** All newly authored educational content must use simple, direct English, define terms before repeating them, avoid banned filler phrases, avoid em dashes and en dashes in prose, and carry accurate provenance labels (`publicly_documented`, `candidate_reported`, `commonly_reported`, `original_practice`, `company_style_simulation`). `publicly_documented` and `candidate_reported` records are blocked by validator unless backed by a real source URL.
+- **Alternatives considered:** Relaxing validation rules to hit 10,000 faster. Rejected because low-quality or duplicate entries defeat the product goal.
+- **Consequences:** Automated scripts catch style and provenance regressions immediately. Legacy pre-rule files (72 em dashes, 47 en dashes) will be cleaned incrementally during revision passes.
+
+---
+
+## ADR-004: Honest Multi-Pool Counting and Self-Contained Continuity
+
+- **Status:** Accepted
+- **Context:** The repo contains distinct content pools at different depths (69 full 15-section QBank answers, 12 Mock Studio scenarios, 65 short lesson prompts, 102 unanswered roadmap strings, 13 Level 4 lessons, 1,595 raw roadmap strings, 8 deep case guides vs 32 catalog prompts).
+- **Decision:** Never combine pools of unequal depth into one inflated number. Track exact verified counts in `docs/CONTENT_PRODUCTION_LEDGER.md` and `docs/PROJECT_STATUS.md`, and treat the repository docs as the permanent source of truth across sessions.
+- **Alternatives considered:** Counting raw syllabus titles or unanswered strings as "complete lessons" or "complete questions". Rejected as misleading.
+- **Consequences:** Every future session resumes directly from accurate repository state with zero manual handoffs required.
+
+---
+
+## ADR-005: Incremental Local-First Persistence Before Optional Cloud Backend
+
+- **Status:** Accepted
+- **Context:** Current state persists locally via Zod-validated `localStorage` (`dfs-workbench-v1`, `dfs-learning-v2`). No backend database or auth server is live yet.
+- **Decision:** Add local JSON backup/restore first (Milestone M1) to protect learner progress immediately, while keeping the reference PostgreSQL DDL (`docs/DATABASE_SCHEMA.md`) ready for an optional future cloud sync phase once auth/hosting is explicitly requested.
+- **Alternatives considered:** Blocking all educational progress until auth and microservices are built. Rejected as unnecessary premature infrastructure.
+- **Consequences:** Zero server operating cost and instant offline-friendly responsiveness today, with a clean schema boundary for future sync.

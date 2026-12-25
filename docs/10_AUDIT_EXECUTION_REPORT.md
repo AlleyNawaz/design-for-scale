@@ -44,6 +44,9 @@ Git baseline inspected: `5513f6a` (`main` synced with `origin/main`)
 3. Execute **M3** (static `qbank-manifest.json` + sub-batch shard loader, wire QBank stats into Dashboard & Notes).
 4. Execute **M4** -> **M5** (convert 102 unanswered strings, reach 100 benchmark, then iterate 25 to 50 question batches up to 10,000+ tracked in `docs/CONTENT_PRODUCTION_LEDGER.md`).
 
+- `src/components/ui/{button,field}.tsx`, `src/components/capacity/capacity-view.tsx`, `src/components/tradeoffs/tradeoffs-view.tsx`, `src/components/spec/spec-view.tsx`.
+- Live verification commands executed cleanly on 2026-12-25: `npm run typecheck` (0 errors), `npm run lint` (0 errors), `npm test` (37 / 37 passed across 7 Vitest suites), `npm run validate:qbank` (69 total, 0 errors).
+
 ## 6. Generated Audit Documents
 
 1. `docs/01_COMPLETE_PRODUCT_AUDIT.md`
@@ -56,3 +59,5 @@ Git baseline inspected: `5513f6a` (`main` synced with `origin/main`)
 8. `docs/08_PRODUCT_REBUILD_ROADMAP.md`
 9. `docs/09_ACCEPTANCE_CRITERIA.md`
 10. `docs/10_AUDIT_EXECUTION_REPORT.md`
+11. `docs/PROJECT_STATUS.md` (permanent single source of truth across sessions)
+12. `docs/ARCHITECTURE_DECISIONS.md` (permanent ADR decision log)

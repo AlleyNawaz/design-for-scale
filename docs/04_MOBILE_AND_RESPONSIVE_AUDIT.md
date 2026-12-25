@@ -32,6 +32,7 @@ Audit date: 2026-12-25
 | M-06 | **P2** | 320px to 430px | `src/components/edu/technical-diagram.tsx` | Inline SVG diagrams use `viewBox="0 0 680 190"` scaled down via `w-full h-auto`. At 320px width (~288px inner), SVG font size `10px` scales down to **~4.2px rendered pixels**, making diagram labels unreadable on phones unless scrolled! Fix: apply `min-w-[540px]` inside `overflow-x-auto` (or dedicated vertical mobile SVG layouts) so labels stay crisp and legible without zooming. |
 | M-07 | **P2** | 320px to 1023px | `src/components/curriculum/lesson-reader.tsx` | Right-side **Personal Notes** and **Table of Contents** rail is `hidden xl:flex`, so **tablet and phone learners cannot see the lesson notes textarea or ToC at all**! Fix: surface collapsible `On this page` and `Notes` drawers/tabs below `xl`. |
 | M-08 | **P3** | 320px to 430px | `src/components/playground/playground-view.tsx` | Secondary toolbar has blueprint menu, Rubric badge, Risk badge, `40 Cases` tab, and 4 icon-only tool tabs on mobile (`hidden sm:inline`). Icon-only tabs lack visible text labels on phones (`aria-label` should also be verified on every icon tab). |
+| M-09 | **P2** | Coarse touch pointers | `src/components/ui/button.tsx:21-23` | Reusable `Button` uses `h-8` (32px) for `sm`/`icon` and `h-9` (36px) for `md`, below the 44px mobile touch-target guideline. Add responsive min touch padding/size under `@media (pointer: coarse)`. |
 
 ---
 

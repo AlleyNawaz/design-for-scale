@@ -1,0 +1,114 @@
+# Project Status: Design for Scale
+
+Last updated: 2026-12-25
+Current branch: `main` (synced with `origin/main`)
+Latest implementation commit: `5513f6a`
+Latest audit commit: `cc6f6f9`
+
+This file is the **permanent single source of truth** across sessions. Future sessions should read this file, `docs/ARCHITECTURE_DECISIONS.md`, and `docs/CONTENT_PRODUCTION_LEDGER.md` directly from the repository before starting the next milestone.
+
+---
+
+## 1. Current Phase
+
+- **Active phase:** `STEP 01: Complete Product Audit, Engineering Discovery and Rebuild Blueprint` -> **COMPLETE (waiting for user prompt to start next implementation milestone)**.
+- **Completed phases / milestones:**
+  - Original Workbench foundation (topology canvas, capacity estimator, trade-offs/ADRs, spec generator, JSON import/export)
+  - Official `Design for Scale` branding and refined dark/light theme system
+  - 10-domain curriculum, 27-section roadmap (1,595 raw topic items), 47-item Master Progress Tracker
+  - 13 Level 4 authored lessons (`5` Foundations + `8` Systems) with SVG diagrams, worked examples, code outputs, misconceptions, exercises, 5 quiz items each (`65` total), 5 short interview prompts each (`65` total)
+  - 12 interactive engineering labs (CS/OS/DSA/Networking/Resilience/Caching/DB/Distributed) with completion persistence
+  - Playground Break It fault injectors (4 scenarios + atomic restore)
+  - 8 deep real-world system design case study guides (inside 40-item catalog)
+  - Dedicated Notes & Bookmarks CRUD view
+  - 12 detailed Mock Studio interview scenarios (Study/Practice/Mock/Timed/Revision + 0 to 10 rubric)
+  - Question Bank architecture (Zod schema, 19-subject taxonomy, 27 company profiles, automated validator + CLI script, Jaccard duplicate detector)
+  - Batch B-001: **69 validated, answer-complete 15-section benchmark questions** (19 lazy Vite chunks)
+  - Complete 10-document Step 01 Audit Blueprint (`docs/01` through `docs/10`)
+- **Pending phases / milestones (see `docs/08_PRODUCT_REBUILD_ROADMAP.md`):**
+  - `M1`: Real URL routing, `vercel.json` SPA rewrites, updated SEO metadata, `robots.txt`/`sitemap.xml`, JSON backup/restore, safer `ErrorBoundary`
+  - `M2`: Mobile "More" sheet (`Notes`/`Resources`), QBank mobile filter drawer, inline SVG `min-w` scroll wrappers, Lesson ToC/Notes mobile drawer, mobile list editor for `TopologyView`, real sandboxed Mermaid SVG renderer
+  - `M3`: Static `qbank-manifest.json` + sub-batch shard splitting; wire QBank stats into `DashboardView`, `NotesView`, and `GlobalSearchPalette`
+  - `M4`: Batch B-002 (31 advanced/expert items -> 100 benchmark), convert 102 unanswered roadmap/behavioral/senior strings, clean 72 em / 47 en dashes in legacy files
+  - `M5`: Scale QBank toward 1,000 -> 10,000+ validated questions in 25 to 50 question batches
+  - `M6`: Expand Level 4 curriculum lessons across missing domains
+  - `M7`: Deep guides for remaining 32 / 40 catalog case studies + SQL/Kubernetes/Raft labs
+  - `M8`: Optional multi-user backend (PostgreSQL + Auth + server search) and live Playwright/real-device QA
+
+---
+
+## 2. Content & Question Bank Coverage (Verified Exact Counts)
+
+| Asset | Current Verified Count | Target / Notes |
+| --- | ---: | --- |
+| Authored Level 4 lessons | 13 | Expand across all 27 mandatory areas |
+| Lesson quiz questions | 65 | 5 per authored lesson |
+| Lesson exercises | 13 | 1 per authored lesson |
+| Roadmap sections / raw topic items | 27 / 1,595 | Most unpaired topics are Level 0 syllabus titles |
+| Deep Case Study guides | 8 / 40 | 32 remaining catalog prompts |
+| Interactive labs | 12 | SQL, Kubernetes, and Raft labs planned |
+| **QBank 15-section published answers** | **69** | **Minimum target: 10,000 (9,931 remaining; matrix sum 10,200)** |
+| QBank with code examples | 29 | TypeScript and SQL with expected output |
+| QBank with Mermaid source diagrams | 2 | Render as SVG once Mermaid renderer ships (M2) |
+| QBank difficulty split | `20 beg / 37 int / 6 adv / 6 exp` | Batch B-002 targets `advanced`/`expert` balance |
+| Mock Studio structured scenarios | 12 | Separate from QBank shards |
+| Unanswered roadmap/behavioral/senior strings | 102 | `78` section + `15` behavioral + `9` senior |
+| Company prep profiles | 27 | Honest domain-matched provenance notices |
+
+---
+
+## 3. Known Bugs and Technical Limitations
+
+1. **No URL routing (`src/App.tsx:60`):** `useState` view switcher prevents deep linking, browser Back/Forward, refresh retention, and SEO indexing. (**P1**)
+2. **Mermaid diagrams render as raw code text (`src/components/qbank/question-detail-reader.tsx`):** Visual renderer not yet installed. (**P2**)
+3. **Mobile nav omits `Notes` and `Resources` (`src/components/shell/platform-nav.tsx`):** 6-slot bottom bar lacks a "More" menu. (**P2**)
+4. **Inline SVG diagrams scale text too small on 320px phones (`src/components/edu/technical-diagram.tsx`):** Needs `min-w-[540px]` scroll wrapper. (**P2**)
+5. **Lesson ToC & Notes hidden below `xl` (`src/components/curriculum/lesson-reader.tsx`).** (**P2**)
+6. **`QBankBrowser` loads all 19 shards upfront:** Needs manifest + sub-batching before passing ~1,000 questions. (**P2**)
+7. **`ErrorBoundary` resets only `dfs-workbench-v1` (`src/components/shell/error-boundary.tsx:31-38`).** (**P2**)
+8. **Outdated `index.html` description & missing `vercel.json`/`robots.txt`/`sitemap.xml`.** (**P2**)
+9. **Legacy em/en dashes:** 72 em and 47 en dashes remain in older curriculum/case/interview files (0 in all 19 QBank shards). (**P3**)
+10. **Local-only persistence:** No backend, auth, or cloud sync yet.
+11. **Live browser QA unverified in sandbox:** No Playwright/Chromium/Chrome binary installed; live `https://designforscale.vercel.app/` not fetched from sandbox.
+
+---
+
+## 4. Architectural Decisions Summary
+
+See full records in `docs/ARCHITECTURE_DECISIONS.md`:
+- **ADR-001:** Keep React 19 + Vite 6 + TypeScript 5.8 + Tailwind v4 local-first SPA while maturing content and UX.
+- **ADR-002:** Store Question Bank in lazy-loaded per-subject shards with strict Zod schema and automated Jaccard duplicate/style validator.
+- **ADR-003:** Enforce plain English, no em/en dashes, and honest provenance labels on all new educational content.
+- **ADR-004:** Never claim unfinished counts or fake statistics; maintain separate honest counters per pool.
+- **ADR-005:** Use incremental Conventional Commits pushed to `origin/main` after verification.
+
+---
+
+## 5. Testing Status
+
+- `npm run validate:qbank`: 69 total, 0 errors (verified)
+- `npm run typecheck`: 0 errors (verified)
+- `npm run lint`: 0 errors, 0 warnings (verified)
+- `npm test`: 37 / 37 passed across 7 Vitest suites (verified)
+- `npm run build`: clean, 0 chunk warnings (`index.js` 401.01 kB, 19 lazy QBank shard chunks)
+
+---
+
+## 6. Recent Git History (Key Milestones)
+
+- `cc6f6f9` — `docs: complete step 01 product audit and 10-document rebuild blueprint`
+- `5513f6a` — `feat: add Question Bank browser, 15-section answer reader, 27-company hub, and CLI validator`
+- `73edbe5` — `content: publish 69 gold-standard interview questions across all 19 subjects`
+- `5a47236` — `feat: add question bank schema, 19-subject taxonomy, 27 company profiles, and validator`
+- `113c8a9` — `docs: define interview content architecture, audit, ledger, and quality standards`
+- `0a6741d` — `test: expand integration tests, split curriculum-data chunk, and update docs`
+- `b66110e` — `feat: add 12 mock interview scenarios, timed/revision modes, rubric, and live dashboard inventory`
+- `7ba9e2b` — `feat: add playground failure injectors and 8 deep real-world case studies`
+- `1107d71` — `feat: expand interactive engineering labs from 6 to 12 with math engine`
+- `00f10ad` — `feat: deepen all 13 core lessons to university standard with automated audit`
+
+---
+
+## 7. Next Recommended Action
+
+Wait for user confirmation to begin **Milestone M1** (`docs/08_PRODUCT_REBUILD_ROADMAP.md`): real URL routing + `vercel.json` + SEO metadata + `robots.txt`/`sitemap.xml` + JSON export/import backup + safer `ErrorBoundary`.
