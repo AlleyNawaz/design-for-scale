@@ -31,7 +31,9 @@ export type LabId =
   | 'quorum-cap'
   | 'message-queue'
   | 'solid-patterns'
-  | 'git-refactoring';
+  | 'git-refactoring'
+  | 'sql-mvcc-lab'
+  | 'storage-sharding-lab';
 
 export interface MisconceptionItem {
   myth: string;

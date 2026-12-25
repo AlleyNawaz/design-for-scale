@@ -19,6 +19,8 @@ import { OsSchedulingLab } from './os-scheduling-lab';
 import { QuorumCapLab } from './quorum-cap-lab';
 import { RateLimiterLab } from './rate-limiter-lab';
 import { SolidPatternsLab } from './solid-patterns-lab';
+import { SqlMvccLab } from './sql-mvcc-lab';
+import { StorageShardingLab } from './storage-sharding-lab';
 
 export function LabsView({
   activeLabId,
@@ -121,6 +123,8 @@ export function LabsView({
           {meta.id === 'message-queue' ? <MessageQueueLab /> : null}
           {meta.id === 'solid-patterns' ? <SolidPatternsLab /> : null}
           {meta.id === 'git-refactoring' ? <GitRefactoringLab /> : null}
+          {meta.id === 'sql-mvcc-lab' ? <SqlMvccLab /> : null}
+          {meta.id === 'storage-sharding-lab' ? <StorageShardingLab /> : null}
         </section>
       </div>
     </div>

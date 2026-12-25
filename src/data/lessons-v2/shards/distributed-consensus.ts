@@ -128,6 +128,7 @@ conflict: CONCURRENT`,
     },
     commonMistakes: [
       { mistake: 'Measuring request duration with Date.now() instead of performance.now().', whyItHappens: 'Habitual API choice.', howToAvoid: 'NTP adjustments can make elapsed Date.now() jump negative or spike hours.' },
+      { mistake: 'Assuming NTP keeps datacenter nodes synchronized to the exact same millisecond.', whyItHappens: 'Ignoring network jitter and leap-second smearing.', howToAvoid: 'Use logical or hybrid clocks (HLC/Raft index) for ordering and conflict detection.' },
     ],
     quiz: [
       {
@@ -456,6 +457,7 @@ A wakes 33: {"ok":false,"error":"stale_token:33<34"}`,
     },
     commonMistakes: [
       { mistake: 'Deleting a Redis lock with plain DEL key instead of Lua compare-and-delete.', whyItHappens: 'Forgetting lease may have expired before unlock ran.', howToAvoid: 'Compare random owner token atomically before deleting.' },
+      { mistake: 'Treating a TTL lock as a correctness guarantee without storage fencing.', whyItHappens: 'Ignoring GC pauses and OS thread stalls.', howToAvoid: 'Validate a monotonically increasing fencing token at the storage layer.' },
     ],
     quiz: [
       {
@@ -809,6 +811,7 @@ after probe ok: {"ok":true} | state: CLOSED`,
     },
     commonMistakes: [
       { mistake: 'Using an unbounded in-memory queue to "avoid dropping requests".', whyItHappens: 'Hoping traffic clears soon.', howToAvoid: 'Drop excess fast with 503/429 before RAM crashes the entire pod.' },
+      { mistake: 'Sharing one database connection pool between checkout and slow analytics exports.', whyItHappens: 'Single default config for convenience.', howToAvoid: 'Use bulkhead pools isolating critical OLTP traffic from heavy reporting queries.' },
     ],
     quiz: [
       {

@@ -120,6 +120,22 @@ export const LAB_CATALOG: Array<{
     difficulty: 'intermediate',
     lessonId: 'LES-052',
   },
+  {
+    id: 'sql-mvcc-lab',
+    title: 'SQL Playground, MVCC & Query Plan Lab',
+    domain: 'Databases',
+    summary: 'Run safe restricted SQL queries over sample tables, step through MVCC row versions + VACUUM, and compare query plans.',
+    difficulty: 'intermediate',
+    lessonId: 'LES-062',
+  },
+  {
+    id: 'storage-sharding-lab',
+    title: 'LSM Tree, B+Tree, Sharding & PITR Lab',
+    domain: 'Databases',
+    summary: 'Flush SSTables and compact tombstones, split B+Tree leaf nodes, inspect hash vs range shard skew, and replay WAL recovery.',
+    difficulty: 'advanced',
+    lessonId: 'LES-061',
+  },
 ];
 
 export const LEARNING_PATHS: LearningPath[] = [
