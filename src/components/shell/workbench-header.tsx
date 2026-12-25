@@ -16,6 +16,7 @@ import { useTheme } from '@/components/theme-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useWorkbench } from '@/state/workbench-store';
+import { BrandMark } from './brand-mark';
 import { WORKBENCH_TABS } from './nav-tabs';
 
 export function WorkbenchHeader({
@@ -43,25 +44,23 @@ export function WorkbenchHeader({
 
   return (
     <header className="app-header sticky top-0 z-30 flex items-center justify-between gap-2 px-3 md:px-4 shrink-0">
-      {/* Left: Brand mark + Blueprint Switcher */}
+      {/* Left: Brand mark + Design for Scale wordmark + Blueprint Switcher */}
       <div className="flex items-center gap-2 min-w-0">
         <div
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--accent)]"
-          aria-hidden="true"
+          className="flex items-center gap-2 shrink-0"
+          aria-label="Design for Scale"
+          title="Design for Scale"
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <rect x="2" y="2" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
-            <rect x="9.5" y="2" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
-            <rect x="5.75" y="9.5" width="4.5" height="4.5" rx="1" fill="currentColor" />
-            <path d="M4.25 6.5V8H11.75V6.5M8 8V9.5" stroke="currentColor" strokeWidth="1.2" />
-          </svg>
+          <BrandMark size={28} />
+          <span className="hidden sm:inline md:hidden lg:inline text-[13px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] whitespace-nowrap">
+            Design for Scale
+          </span>
         </div>
 
-        <span className="hidden lg:inline text-[13px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] whitespace-nowrap">
-          design-for-scale
-        </span>
-
-        <span className="hidden lg:inline text-[var(--border-strong)] select-none" aria-hidden="true">
+        <span
+          className="hidden sm:inline md:hidden lg:inline text-[var(--border-strong)] select-none"
+          aria-hidden="true"
+        >
           /
         </span>
 

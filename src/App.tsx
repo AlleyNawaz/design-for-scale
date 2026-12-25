@@ -3,6 +3,7 @@ import { Toaster } from 'sonner';
 import { ThemeProvider, useTheme } from '@/components/theme-provider';
 import { CommandPalette } from '@/components/shell/command-palette';
 import { DataModeToggle } from '@/components/shell/data-mode-toggle';
+import { ErrorBoundary } from '@/components/shell/error-boundary';
 import { MobileTabBar } from '@/components/shell/mobile-tab-bar';
 import { NewBlueprintDialog } from '@/components/shell/new-blueprint-dialog';
 import { WorkbenchHeader } from '@/components/shell/workbench-header';
@@ -22,7 +23,11 @@ const SpecView = lazy(() =>
 function ViewFallback() {
   return (
     <div className="flex-1 p-6">
-      <div className="mx-auto max-w-[1360px] flex flex-col gap-4" aria-busy="true" aria-label="Loading section">
+      <div
+        className="mx-auto max-w-[1360px] flex flex-col gap-4"
+        aria-busy="true"
+        aria-label="Loading Design for Scale view"
+      >
         <div className="h-7 w-48 rounded-[var(--radius-sm)] bg-[var(--bg-subtle)]" />
         <div className="h-24 w-full rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" />
         <div className="h-64 w-full rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" />
@@ -91,10 +96,12 @@ function WorkbenchShell() {
 
 export function App() {
   return (
-    <ThemeProvider>
-      <WorkbenchProvider>
-        <WorkbenchShell />
-      </WorkbenchProvider>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <WorkbenchProvider>
+          <WorkbenchShell />
+        </WorkbenchProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }

@@ -1,4 +1,7 @@
-# Design System — design-for-scale
+# Design System — Design for Scale
+
+**Official product name:** `Design for Scale`  
+**Brand mark:** Geometric three-node architectural topology glyph rendered in Blueprint Cobalt (`BrandMark` component + `public/favicon.svg`), paired with the title-cased wordmark `Design for Scale` in `IBM Plex Sans` Semibold (`-0.02em` tracking).
 
 An architectural engineering workbench aesthetic: crisp drafting-table neutrality, disciplined typography, hairline structural borders, and one purposeful accent. No decorative gradients, no glassmorphism bloat, no generic SaaS card grids.
 

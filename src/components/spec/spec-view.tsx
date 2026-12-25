@@ -110,7 +110,7 @@ export function SpecView() {
     try {
       parsedJson = JSON.parse(raw);
     } catch {
-      setImportError('File is not valid JSON. Choose a .blueprint.json exported by design-for-scale.');
+      setImportError('File is not valid JSON. Choose a .blueprint.json exported by Design for Scale.');
       return;
     }
 

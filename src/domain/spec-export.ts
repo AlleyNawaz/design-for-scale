@@ -34,7 +34,7 @@ export function generateMarkdownSpec(
 
   lines.push(`# ${blueprint.name}`);
   lines.push('');
-  lines.push(`> ${blueprint.summary || 'Architecture specification generated with design-for-scale.'}`);
+  lines.push(`> ${blueprint.summary || 'Architecture specification generated with Design for Scale.'}`);
   lines.push('');
   lines.push(`- **Domain:** ${blueprint.domain}`);
   lines.push(`- **Last updated:** ${formatShortDate(blueprint.updatedAt)}`);

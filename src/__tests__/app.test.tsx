@@ -31,7 +31,12 @@ beforeEach(() => {
   });
 });
 
-describe('design-for-scale workbench integration', () => {
+describe('Design for Scale workbench integration', () => {
+  it('displays the official Design for Scale brand identity in the header', () => {
+    render(<App />);
+    expect(screen.getByText('Design for Scale')).toBeInTheDocument();
+  });
+
   it('loads default URL Shortener topology and switches across all four views', async () => {
     const user = userEvent.setup();
     render(<App />);

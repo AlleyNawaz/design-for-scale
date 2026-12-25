@@ -1,6 +1,8 @@
-# design-for-scale
+# Design for Scale
 
-An interactive system design and architecture workbench for backend engineers, full-stack architects, and technical leads. Model distributed topologies, compute transparent back-of-the-envelope capacity estimates, weigh trade-offs with ADRs, and export reviewable engineering specifications—all local-first in the browser.
+**Design for Scale** is an interactive system design and architecture workbench for backend engineers, full-stack architects, and technical leads. Model distributed topologies, compute transparent back-of-the-envelope capacity estimates, weigh trade-offs with ADRs, and export reviewable engineering specifications—all local-first in the browser.
+
+Repository: `https://github.com/AlleyNawaz/design-for-scale.git`
 
 ## What You Can Do
 
