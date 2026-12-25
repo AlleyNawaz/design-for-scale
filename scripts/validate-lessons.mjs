@@ -185,6 +185,9 @@ for (const { file, lesson: l } of lessons) {
   }
 
   // LV-13
+  if (!Array.isArray(l.interviewConnection?.commonPrompts) || l.interviewConnection.commonPrompts.length < 2) {
+    errors.push(`LV-11 ${tag}: needs >= 2 interviewConnection.commonPrompts`);
+  }
   if (!Array.isArray(l.references) || l.references.length < 2) {
     errors.push(`LV-13 ${tag}: needs >= 2 references`);
   } else {

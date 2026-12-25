@@ -19,6 +19,13 @@ import { ALL_LESSONS } from '@/data/curriculum/lessons';
 import { LEARNING_PATHS } from '@/data/curriculum/paths';
 import type { LabId } from '@/data/curriculum/types';
 import {
+  loadAllStructuredMeta,
+  STRUCTURED_COURSES,
+  STRUCTURED_LESSON_IDS,
+} from '@/data/lessons-v2';
+import type { LessonV2Meta } from '@/domain/lesson-v2-schema';
+import { useEffect } from 'react';
+import {
   ALL_ROADMAP_SECTIONS,
   ALL_ROADMAP_TOPICS,
   getTopicsForSection,
@@ -32,7 +39,7 @@ import {
 import type { RoadmapLevel, TopicProgressStatus } from '@/data/roadmap/types';
 import { useLearning } from '@/state/learning-store';
 
-type SubTab = 'roadmap' | 'tracker' | 'lessons' | 'guides';
+type SubTab = 'roadmap' | 'tracker' | 'courses' | 'lessons' | 'guides';
 
 export function CurriculumView({
   onOpenLesson,
@@ -57,6 +64,12 @@ export function CurriculumView({
   } = useLearning();
 
   const [tab, setTab] = useState<SubTab>('roadmap');
+  const [structuredMeta, setStructuredMeta] = useState<LessonV2Meta[]>([]);
+
+  useEffect(() => {
+    if (tab !== 'courses' || structuredMeta.length > 0) return;
+    loadAllStructuredMeta().then(setStructuredMeta);
+  }, [tab, structuredMeta.length]);
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState<'all' | RoadmapLevel>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | TopicProgressStatus | 'bookmarked' | 'difficult'>('all');
@@ -120,7 +133,7 @@ export function CurriculumView({
               System Design & Engineering Roadmap
             </h1>
             <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[70ch]">
-              All 27 roadmap sections ({totalTopics} individual topics preserved verbatim), 47-item master progress tracker, 11 deep 13-part lessons, and role priority guides.
+              All 27 roadmap sections ({totalTopics} individual topics preserved verbatim), 47-item master progress tracker, {STRUCTURED_LESSON_IDS.length} structured Step 04 lessons, {ALL_LESSONS.length} legacy 13-part deep lessons, and role priority guides.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -137,6 +150,7 @@ export function CurriculumView({
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Curriculum sections">
           {([
             ['roadmap', `Full Roadmap (27 Sections · ${totalTopics} Topics)`],
+            ['courses', `Structured Courses (${STRUCTURED_LESSON_IDS.length} Live)`],
             ['tracker', `Master Tracker (${masterChecklist.length}/${totalMasterItems})`],
             ['lessons', `Deep Lessons (${ALL_LESSONS.length} Live)`],
             ['guides', 'Tech Ecosystem & Level Guides'],
@@ -371,6 +385,69 @@ export function CurriculumView({
                 })}
               </div>
             )}
+          </div>
+        ) : null}
+
+        {/* TAB: Structured Step 04 Courses (16-section lessons) */}
+        {tab === 'courses' ? (
+          <div className="flex flex-col gap-4">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)] max-w-[72ch]">
+              Approved Step 03 curriculum courses with complete 16-section lessons, verified code outputs, safe diagrams, hands-on exercises, and knowledge checks. Blueprint-only lessons outside these 22 entries remain clearly labeled as planned in docs/curriculum.
+            </p>
+            {STRUCTURED_COURSES.map((course) => {
+              const items = structuredMeta.filter((m) => m.courseId === course.courseId);
+              return (
+                <section
+                  key={course.courseId}
+                  className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden"
+                >
+                  <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="accent" className="font-mono-tabular">{course.courseId}</Badge>
+                        <h2 className="text-sm font-semibold text-[var(--text-primary)]">{course.title}</h2>
+                      </div>
+                      <p className="mt-1 text-xs text-[var(--text-secondary)]">{course.summary}</p>
+                    </div>
+                    <Badge tone="neutral">{course.difficulty} · {course.lessonIds.length} live</Badge>
+                  </div>
+                  <div className="divide-y divide-[var(--border-subtle)]">
+                    {(items.length > 0 ? items : course.lessonIds.map((id) => ({ id, title: 'Loading…', summary: '', difficulty: course.difficulty, estimatedMinutes: 0, prerequisites: [] as string[], codeVerifiedCount: 0, diagramCount: 0, quizCount: 0 }))).map((l) => {
+                      const done = progress[l.id]?.completed;
+                      return (
+                        <div key={l.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <CheckCircle2 className={clsx('h-4 w-4 shrink-0', done ? 'text-[var(--status-ok)]' : 'text-[var(--text-muted)] opacity-40')} />
+                              <span className="font-mono-tabular text-[11px] text-[var(--accent)]">{l.id}</span>
+                              <span className="text-sm font-medium text-[var(--text-primary)]">{l.title}</span>
+                              {l.estimatedMinutes > 0 ? (
+                                <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">{l.estimatedMinutes}m</span>
+                              ) : null}
+                            </div>
+                            {l.summary ? (
+                              <p className="mt-1 pl-6 text-xs text-[var(--text-secondary)]">{l.summary}</p>
+                            ) : null}
+                            {l.estimatedMinutes > 0 ? (
+                              <div className="mt-1.5 pl-6 flex flex-wrap gap-2 text-[10.5px] text-[var(--text-muted)] font-mono-tabular">
+                                <span>{l.codeVerifiedCount} verified code</span>
+                                <span>· {l.diagramCount} diagrams</span>
+                                <span>· {l.quizCount} quiz Qs</span>
+                                {l.prerequisites.length > 0 ? <span>· prereq: {l.prerequisites.join(', ')}</span> : null}
+                              </div>
+                            ) : null}
+                          </div>
+                          <Button variant="primary" size="sm" onClick={() => onOpenLesson(l.id)} className="shrink-0 self-start sm:self-center">
+                            <span>{done ? 'Review' : 'Read'}</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         ) : null}
 

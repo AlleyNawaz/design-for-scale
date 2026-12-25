@@ -13,6 +13,7 @@ import { PlatformHeader, PlatformMobileNav } from '@/components/shell/platform-n
 import { ThemeProvider, useTheme } from '@/components/theme-provider';
 import { ALL_LESSONS } from '@/data/curriculum/lessons';
 import type { LabId } from '@/data/curriculum/types';
+import { isStructuredLessonId } from '@/data/lessons-v2';
 import { ALL_ROADMAP_TOPICS } from '@/data/roadmap';
 import { LearningProvider } from '@/state/learning-store';
 import { WorkbenchProvider, useWorkbench } from '@/state/workbench-store';
@@ -28,6 +29,11 @@ const TopicDetailView = lazy(() =>
 );
 const LessonReader = lazy(() =>
   import('@/components/curriculum/lesson-reader').then((m) => ({ default: m.LessonReader })),
+);
+const StructuredLessonReader = lazy(() =>
+  import('@/components/curriculum/structured-lesson-reader').then((m) => ({
+    default: m.StructuredLessonReader,
+  })),
 );
 const LabsView = lazy(() =>
   import('@/components/labs/labs-view').then((m) => ({ default: m.LabsView })),
@@ -131,13 +137,22 @@ function PlatformShell() {
                 onOpenAssistant={() => setAssistantOpen(true)}
               />
             ) : route === 'lesson' ? (
-              <LessonReader
-                lessonId={activeLessonId}
-                onSelectLesson={setActiveLessonId}
-                onBackToCurriculum={() => setRoute('curriculum')}
-                onOpenLab={openLab}
-                onOpenAssistant={() => setAssistantOpen(true)}
-              />
+              isStructuredLessonId(activeLessonId) ? (
+                <StructuredLessonReader
+                  lessonId={activeLessonId}
+                  onSelectLesson={setActiveLessonId}
+                  onBackToCurriculum={() => setRoute('curriculum')}
+                  onOpenLab={openLab}
+                />
+              ) : (
+                <LessonReader
+                  lessonId={activeLessonId}
+                  onSelectLesson={setActiveLessonId}
+                  onBackToCurriculum={() => setRoute('curriculum')}
+                  onOpenLab={openLab}
+                  onOpenAssistant={() => setAssistantOpen(true)}
+                />
+              )
             ) : route === 'labs' ? (
               <LabsView
                 activeLabId={activeLabId}

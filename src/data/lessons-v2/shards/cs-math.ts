@@ -166,7 +166,10 @@ console.log('De Morgan verified across all 4 pairs:', allMatch);`,
     interviewConnection: {
       summary: 'Surfaces inside bit manipulation (XOR), auth predicate debugging, and SQL filter optimization.',
       qbankSubjects: ['cs-architecture', 'dsa'],
-      commonPrompts: ['Find the single unique number in an array where every other number appears twice (XOR).'],
+      commonPrompts: [
+        'Find the single unique number in an array where every other number appears twice (XOR).',
+        'Simplify a negated authorization predicate safely using De Morgan laws.',
+      ],
       followUps: ['How does SQL NULL affect De Morgan negation?'],
     },
     furtherLearning: [

@@ -972,7 +972,10 @@ dis.dis(add)`,
     interviewConnection: {
       summary: 'SRE, DevOps, and backend interviews test CLI log triage and standard stream redirection regularly.',
       qbankSubjects: ['operating-systems', 'sre'],
-      commonPrompts: ['How would you find the top 10 IP addresses hitting a server from a 2 GB log file?'],
+      commonPrompts: [
+        'How would you find the top 10 IP addresses hitting a server from a 2 GB log file?',
+        'Explain the difference between stdout, stderr, and using 2>&1 in shell pipelines.',
+      ],
       followUps: ['Why should you avoid redirecting stdout back to the same file you read from?'],
     },
     furtherLearning: [
@@ -1151,7 +1154,10 @@ console.log('Configured port:', port);`,
     interviewConnection: {
       summary: 'Frequently surfaces in cloud deployment, containerization, and production debugging conversations.',
       qbankSubjects: ['cloud-devops', 'operating-systems'],
-      commonPrompts: ['How do you manage environment-specific config safely across dev, staging, and prod?'],
+      commonPrompts: [
+        'How do you manage environment-specific config safely across dev, staging, and prod?',
+        'Why does changing an exported environment variable not update an already running process?',
+      ],
       followUps: ['Why should client-side frontend apps never hold secret API keys inside build-time env vars?'],
     },
     furtherLearning: [

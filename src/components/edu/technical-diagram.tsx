@@ -112,7 +112,7 @@ function SvgCanvas({
       viewBox={viewBox}
       role="img"
       aria-label={label}
-      className="h-auto w-full select-none"
+      className="h-auto w-full min-w-[560px] select-none"
     >
       <defs>
         <marker
