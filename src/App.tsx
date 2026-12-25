@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Toaster } from 'sonner';
 import { ThemeProvider, useTheme } from '@/components/theme-provider';
 import { CommandPalette } from '@/components/shell/command-palette';
@@ -8,6 +8,22 @@ import { NewBlueprintDialog } from '@/components/shell/new-blueprint-dialog';
 import { WorkbenchHeader } from '@/components/shell/workbench-header';
 import { TopologyView } from '@/components/topology/topology-view';
 import { WorkbenchProvider, useWorkbench } from '@/state/workbench-store';
+
+const CapacityView = lazy(() =>
+  import('@/components/capacity/capacity-view').then((m) => ({ default: m.CapacityView })),
+);
+
+function ViewFallback() {
+  return (
+    <div className="flex-1 p-6">
+      <div className="mx-auto max-w-[1360px] flex flex-col gap-4" aria-busy="true" aria-label="Loading section">
+        <div className="h-7 w-48 rounded-[var(--radius-sm)] bg-[var(--bg-subtle)]" />
+        <div className="h-24 w-full rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" />
+        <div className="h-64 w-full rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" />
+      </div>
+    </div>
+  );
+}
 
 function WorkbenchShell() {
   const { theme } = useTheme();
@@ -25,6 +41,10 @@ function WorkbenchShell() {
       <main className="relative flex min-h-0 flex-1 overflow-hidden">
         {activeView === 'topology' ? (
           <TopologyView />
+        ) : activeView === 'capacity' ? (
+          <Suspense fallback={<ViewFallback />}>
+            <CapacityView />
+          </Suspense>
         ) : (
           <div className="scroll-pane flex-1 p-4 md:p-6">
             <div className="mx-auto max-w-5xl">
