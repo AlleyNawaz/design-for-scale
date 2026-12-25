@@ -12,6 +12,9 @@ import { WorkbenchProvider, useWorkbench } from '@/state/workbench-store';
 const CapacityView = lazy(() =>
   import('@/components/capacity/capacity-view').then((m) => ({ default: m.CapacityView })),
 );
+const TradeoffsView = lazy(() =>
+  import('@/components/tradeoffs/tradeoffs-view').then((m) => ({ default: m.TradeoffsView })),
+);
 
 function ViewFallback() {
   return (
@@ -44,6 +47,10 @@ function WorkbenchShell() {
         ) : activeView === 'capacity' ? (
           <Suspense fallback={<ViewFallback />}>
             <CapacityView />
+          </Suspense>
+        ) : activeView === 'tradeoffs' ? (
+          <Suspense fallback={<ViewFallback />}>
+            <TradeoffsView />
           </Suspense>
         ) : (
           <div className="scroll-pane flex-1 p-4 md:p-6">
