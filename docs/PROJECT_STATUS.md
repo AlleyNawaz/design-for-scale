@@ -4,6 +4,7 @@ Last updated: 2026-12-25
 Current branch: `main` (synced with `origin/main`)
 Latest implementation commit: `5513f6a`
 Latest audit commit: `cc6f6f9`
+Latest architecture blueprint: Step 02 (`docs/architecture/01` through `22`)
 
 This file is the **permanent single source of truth** across sessions. Future sessions should read this file, `docs/ARCHITECTURE_DECISIONS.md`, and `docs/CONTENT_PRODUCTION_LEDGER.md` directly from the repository before starting the next milestone.
 
@@ -11,7 +12,7 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 ## 1. Current Phase
 
-- **Active phase:** `STEP 01: Complete Product Audit, Engineering Discovery and Rebuild Blueprint` -> **COMPLETE (waiting for user prompt to start next implementation milestone)**.
+- **Active phase:** `STEP 02: Complete Product Architecture, Information Architecture, Data Model and Technical Blueprint` -> **COMPLETE (waiting for user prompt to start Step 03: Complete Curriculum Architecture and University-Level Syllabus Design, or Milestone M1)**.
 - **Completed phases / milestones:**
   - Original Workbench foundation (topology canvas, capacity estimator, trade-offs/ADRs, spec generator, JSON import/export)
   - Official `Design for Scale` branding and refined dark/light theme system
@@ -25,6 +26,7 @@ This file is the **permanent single source of truth** across sessions. Future se
   - Question Bank architecture (Zod schema, 19-subject taxonomy, 27 company profiles, automated validator + CLI script, Jaccard duplicate detector)
   - Batch B-001: **69 validated, answer-complete 15-section benchmark questions** (19 lazy Vite chunks)
   - Complete 10-document Step 01 Audit Blueprint (`docs/01` through `docs/10`)
+  - Complete 22-document Step 02 Product Architecture Blueprint (`docs/architecture/01` through `22`)
 - **Pending phases / milestones (see `docs/08_PRODUCT_REBUILD_ROADMAP.md`):**
   - `M1`: Real URL routing, `vercel.json` SPA rewrites, updated SEO metadata, `robots.txt`/`sitemap.xml`, JSON backup/restore, safer `ErrorBoundary`
   - `M2`: Mobile "More" sheet (`Notes`/`Resources`), QBank mobile filter drawer, inline SVG `min-w` scroll wrappers, Lesson ToC/Notes mobile drawer, mobile list editor for `TopologyView`, real sandboxed Mermaid SVG renderer
@@ -75,12 +77,17 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 ## 4. Architectural Decisions Summary
 
-See full records in `docs/ARCHITECTURE_DECISIONS.md`:
+See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_ARCHITECTURE_DECISION_RECORDS.md`:
 - **ADR-001:** Keep React 19 + Vite 6 + TypeScript 5.8 + Tailwind v4 local-first SPA while maturing content and UX.
 - **ADR-002:** Store Question Bank in lazy-loaded per-subject shards with strict Zod schema and automated Jaccard duplicate/style validator.
 - **ADR-003:** Enforce plain English, no em/en dashes, and honest provenance labels on all new educational content.
 - **ADR-004:** Never claim unfinished counts or fake statistics; maintain separate honest counters per pool.
-- **ADR-005:** Use incremental Conventional Commits pushed to `origin/main` after verification.
+- **ADR-005:** Use incremental Conventional Commits pushed to `origin/main` after verification / local-first persistence with JSON backup before optional cloud backend.
+- **ADR-006 (Proposed, M1):** Replace `useState` view switcher with declarative URL routing, `vercel.json` SPA rewrites, dynamic metadata, `robots.txt`, and `sitemap.xml`.
+- **ADR-007 (Proposed, M3):** Add build-time `qbank-manifest.json` and ~100-item sub-batch shards before crossing ~1,000 questions.
+- **ADR-008 (Proposed, M2):** Render Mermaid diagrams lazily with `securityLevel: 'strict'` and wrap inline SVGs in scrollable `min-w-[540px]` containers.
+- **ADR-009 (Proposed, M3/M8):** Add `src/services/` repository adapter interfaces aligned with `docs/architecture/17_API_AND_SERVICE_CONTRACTS.md`.
+- **ADR-010 (Proposed, M2):** Cap mobile bottom bar at 5 slots with a `More` sheet covering `Notes`, `Resources`, `Roadmap`, `Cases`, `Playground`, `Mock Studio`, `Glossary`, and `Search`.
 
 ---
 
@@ -96,19 +103,27 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md`:
 
 ## 6. Recent Git History (Key Milestones)
 
-- `cc6f6f9` — `docs: complete step 01 product audit and 10-document rebuild blueprint`
-- `5513f6a` — `feat: add Question Bank browser, 15-section answer reader, 27-company hub, and CLI validator`
-- `73edbe5` — `content: publish 69 gold-standard interview questions across all 19 subjects`
-- `5a47236` — `feat: add question bank schema, 19-subject taxonomy, 27 company profiles, and validator`
-- `113c8a9` — `docs: define interview content architecture, audit, ledger, and quality standards`
-- `0a6741d` — `test: expand integration tests, split curriculum-data chunk, and update docs`
-- `b66110e` — `feat: add 12 mock interview scenarios, timed/revision modes, rubric, and live dashboard inventory`
-- `7ba9e2b` — `feat: add playground failure injectors and 8 deep real-world case studies`
-- `1107d71` — `feat: expand interactive engineering labs from 6 to 12 with math engine`
-- `00f10ad` — `feat: deepen all 13 core lessons to university standard with automated audit`
+- `d61c38c`: `docs: add permanent PROJECT_STATUS, ARCHITECTURE_DECISIONS, and button touch audit`
+- `cc6f6f9`: `docs: complete step 01 product audit and 10-document rebuild blueprint`
+- `5513f6a`: `feat: add Question Bank browser, 15-section answer reader, 27-company hub, and CLI validator`
+- `73edbe5`: `content: publish 69 gold-standard interview questions across all 19 subjects`
+- `5a47236`: `feat: add question bank schema, 19-subject taxonomy, 27 company profiles, and validator`
+- `113c8a9`: `docs: define interview content architecture, audit, ledger, and quality standards`
+- `0a6741d`: `test: expand integration tests, split curriculum-data chunk, and update docs`
+- `b66110e`: `feat: add 12 mock interview scenarios, timed/revision modes, rubric, and live dashboard inventory`
+- `7ba9e2b`: `feat: add playground failure injectors and 8 deep real-world case studies`
+- `1107d71`: `feat: expand interactive engineering labs from 6 to 12 with math engine`
+- `00f10ad`: `feat: deepen all 13 core lessons to university standard with automated audit`
 
 ---
 
 ## 7. Next Recommended Action
 
-Wait for user confirmation to begin **Milestone M1** (`docs/08_PRODUCT_REBUILD_ROADMAP.md`): real URL routing + `vercel.json` + SEO metadata + `robots.txt`/`sitemap.xml` + JSON export/import backup + safer `ErrorBoundary`.
+Wait for user confirmation to begin **Step 03: Complete Curriculum Architecture and University-Level Syllabus Design** (or start engineering track **Milestone M1**: real URL routing + `vercel.json` + SEO metadata + `robots.txt`/`sitemap.xml` + JSON export/import backup + safer `ErrorBoundary`).
+
+Unresolved architecture choices to confirm before M1/M2/M8 (see `docs/architecture/22_ARCHITECTURE_REVIEW_REPORT.md`):
+- SPA SEO strategy (`vercel.json` + dynamic meta vs static prerender vs future SSR)
+- Router library (`react-router-dom` v7 vs TanStack Router)
+- Mermaid rendering strategy (lazy client `strict` mode vs build-time SVG)
+- Font loading (self-hosted `@fontsource` vs Google Fonts CDN)
+- Phase B backend hosting/stack (deferred until M8)

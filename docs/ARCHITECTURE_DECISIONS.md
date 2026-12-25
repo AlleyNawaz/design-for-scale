@@ -51,3 +51,53 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Add local JSON backup/restore first (Milestone M1) to protect learner progress immediately, while keeping the reference PostgreSQL DDL (`docs/DATABASE_SCHEMA.md`) ready for an optional future cloud sync phase once auth/hosting is explicitly requested.
 - **Alternatives considered:** Blocking all educational progress until auth and microservices are built. Rejected as unnecessary premature infrastructure.
 - **Consequences:** Zero server operating cost and instant offline-friendly responsiveness today, with a clean schema boundary for future sync.
+
+---
+
+## ADR-006: Declarative URL Routing Inside the Existing SPA
+
+- **Status:** Proposed (Milestone M1)
+- **Context:** `src/App.tsx:60` uses `useState<PlatformRoute>('home')`, breaking Back/Forward, page refresh retention, deep links, and URL-based SEO metadata.
+- **Decision:** Add clean browser URL routing (`react-router-dom` v7 or TanStack Router) with `vercel.json` SPA rewrites, dynamic `<title>`/meta updates, `robots.txt`, and `sitemap.xml`.
+- **Alternatives considered:** Hash URLs (`#/...`). Rejected due to weaker shareability and poor SEO parity.
+- **Consequences:** Every lesson, question, company track, and lab gets a durable, shareable URL.
+
+---
+
+## ADR-007: Build-Time QBank Manifest and Sub-Batch Shards
+
+- **Status:** Proposed (Milestone M3)
+- **Context:** `QBankBrowser` calls `loadAllQBankQuestions()` on mount, which works at 69 records but projects ~37 MB raw at 10,000 records.
+- **Decision:** Generate `qbank-manifest.json` (summary rows only) at build time and split large subject shards into ~100-item sub-batch chunks loaded on demand when a learner opens a question.
+- **Alternatives considered:** Keeping one monolithic file per subject. Rejected because 1,500 DSA records in one chunk would stall low-end phones.
+- **Consequences:** Instant catalog filtering and pagination even at 10,000+ entries.
+
+---
+
+## ADR-008: Strict Lazy Mermaid Renderer and Scrollable Inline SVGs
+
+- **Status:** Proposed (Milestone M2)
+- **Context:** `QuestionDetailReader` prints `diagramMermaid` inside a raw code block, and `technical-diagram.tsx` shrinks 680px wide diagrams to tiny text on 320px phones.
+- **Decision:** Wrap inline SVGs in scrollable `min-w-[540px]` containers and lazily import Mermaid configured with `securityLevel: 'strict'` and `htmlLabels: false`, plus a source-code fallback toggle.
+- **Alternatives considered:** `securityLevel: 'loose'` (rejected: XSS risk) or static PNG binaries (rejected: blurry, un-themed).
+- **Consequences:** Readable diagrams on phones and real visual rendering without bloating the initial bundle.
+
+---
+
+## ADR-009: Repository Adapter Seam Between Phase A and Phase B
+
+- **Status:** Proposed (Milestone M3/M8)
+- **Context:** Direct `localStorage` and shard imports inside React components complicate future PostgreSQL API migration.
+- **Decision:** Introduce `src/services/` repository interfaces (`CurriculumRepository`, `QBankRepository`, `LearningStateRepository`) matching `docs/architecture/17_API_AND_SERVICE_CONTRACTS.md`.
+- **Alternatives considered:** Scattering `fetch()` calls across UI views. Rejected because it breaks modularity and unit testing.
+- **Consequences:** Local-first today, clean HTTP adapter swap in Phase B.
+
+---
+
+## ADR-010: Five-Slot Mobile Bottom Navigation with Accessible More Sheet
+
+- **Status:** Proposed (Milestone M2)
+- **Context:** `PlatformMobileNav` currently renders 6 slots and omits `Notes` and `Resources`.
+- **Decision:** Cap mobile bottom navigation at 5 primary tabs (`Home`, `Learn`, `QBank`, `Labs`, `More`) where `More` opens an accessible bottom sheet listing `Roadmap`, `Cases`, `Playground`, `Mock Studio`, `Notes`, `Resources`, `Glossary`, and `Search`, enforcing `>= 44px` coarse-pointer targets.
+- **Alternatives considered:** Squeezing 8 icons into a 320px bar. Rejected due to cramped targets and unreadable labels.
+- **Consequences:** Full mobile parity with comfortable thumb ergonomics.
