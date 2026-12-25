@@ -3,8 +3,10 @@ import { INTERVIEW_QUESTIONS } from '@/data/curriculum/interviews';
 import { ALL_LESSONS } from '@/data/curriculum/lessons';
 import { LAB_CATALOG } from '@/data/curriculum/paths';
 import { RESOURCE_LIBRARY } from '@/data/curriculum/resources';
+import { ALL_ROADMAP_SECTIONS, ALL_ROADMAP_TOPICS } from '@/data/roadmap';
+import { CASE_STUDY_CATALOG_40, ROADMAP_RESOURCES_PART24 } from '@/data/roadmap/sections-part3';
 
-export type SearchResultKind = 'lesson' | 'lab' | 'case-study' | 'interview' | 'resource';
+export type SearchResultKind = 'lesson' | 'topic' | 'lab' | 'case-study' | 'interview' | 'resource';
 
 export interface SearchResult {
   id: string;
@@ -28,7 +30,6 @@ function editDistanceAtMostOne(a: string, b: string): boolean {
     } else {
       edits += 1;
       if (edits > 1) return false;
-      // Support adjacent transposition (e.g. "qurom" -> "quorum" / "redsi" -> "redis")
       if (i + 1 < a.length && j + 1 < b.length && a[i] === b[j + 1] && a[i + 1] === b[j]) {
         i += 2;
         j += 2;
@@ -53,14 +54,13 @@ function scoreField(haystack: string, tokens: string[], weight: number): number 
       total += weight;
       if (words.some((w) => w === token)) total += weight * 0.5;
     } else if (token.length >= 4 && words.some((w) => w.length >= 4 && editDistanceAtMostOne(token, w))) {
-      // Lightweight typo tolerance for tokens >= 4 chars
       total += weight * 0.45;
     }
   }
   return total;
 }
 
-export function searchPlatform(query: string, limit = 18): SearchResult[] {
+export function searchPlatform(query: string, limit = 20): SearchResult[] {
   const tokens = query
     .trim()
     .toLowerCase()
@@ -72,15 +72,15 @@ export function searchPlatform(query: string, limit = 18): SearchResult[] {
 
   for (const lesson of ALL_LESSONS) {
     const score =
-      scoreField(lesson.title, tokens, 6) +
-      scoreField(lesson.tags.join(' '), tokens, 4) +
+      scoreField(lesson.title, tokens, 7) +
+      scoreField(lesson.tags.join(' '), tokens, 4.5) +
       scoreField(lesson.summary, tokens, 2.5);
     if (score > 0) {
       results.push({
         id: `lesson:${lesson.id}`,
         kind: 'lesson',
         title: lesson.title,
-        subtitle: `${lesson.difficulty} · ${lesson.estimatedMinutes} min lesson`,
+        subtitle: `${lesson.difficulty} · ${lesson.estimatedMinutes} min deep lesson`,
         score,
         targetId: lesson.id,
       });
@@ -89,7 +89,7 @@ export function searchPlatform(query: string, limit = 18): SearchResult[] {
 
   for (const lab of LAB_CATALOG) {
     const score =
-      scoreField(lab.title, tokens, 5.5) +
+      scoreField(lab.title, tokens, 6) +
       scoreField(lab.domain, tokens, 3) +
       scoreField(lab.summary, tokens, 2.5);
     if (score > 0) {
@@ -106,7 +106,7 @@ export function searchPlatform(query: string, limit = 18): SearchResult[] {
 
   for (const cs of CASE_STUDIES) {
     const score =
-      scoreField(cs.title, tokens, 5) +
+      scoreField(cs.title, tokens, 5.5) +
       scoreField(cs.domain, tokens, 3) +
       scoreField(cs.summary, tokens, 2);
     if (score > 0) {
@@ -114,9 +114,39 @@ export function searchPlatform(query: string, limit = 18): SearchResult[] {
         id: `case:${cs.id}`,
         kind: 'case-study',
         title: cs.title,
-        subtitle: `Case study · ${cs.scaleTargets.peakRps} peak`,
+        subtitle: `Interactive case study · ${cs.scaleTargets.peakRps} peak`,
         score,
         targetId: cs.presetId,
+      });
+    }
+  }
+
+  for (const item of CASE_STUDY_CATALOG_40) {
+    if (item.presetId) continue;
+    const score = scoreField(item.title, tokens, 4) + scoreField(item.focus.join(' '), tokens, 1.5);
+    if (score > 0) {
+      results.push({
+        id: `p40:${item.id}`,
+        kind: 'case-study',
+        title: `#${item.number} ${item.title}`,
+        subtitle: `Case study · ${item.level}`,
+        score,
+        targetId: item.id,
+      });
+    }
+  }
+
+  for (const topic of ALL_ROADMAP_TOPICS) {
+    const score = scoreField(topic.title, tokens, 3.8) + scoreField(topic.subsectionTitle, tokens, 1);
+    if (score > 0) {
+      const sec = ALL_ROADMAP_SECTIONS.find((s) => s.number === topic.sectionNumber);
+      results.push({
+        id: `topic:${topic.id}`,
+        kind: 'topic',
+        title: topic.title,
+        subtitle: `Section ${topic.sectionNumber}: ${sec?.title ?? ''} · ${topic.difficulty}`,
+        score,
+        targetId: topic.id,
       });
     }
   }
@@ -125,7 +155,7 @@ export function searchPlatform(query: string, limit = 18): SearchResult[] {
     const score =
       scoreField(iq.prompt, tokens, 3.5) +
       scoreField(iq.category, tokens, 3) +
-      scoreField(iq.keyPoints.join(' '), tokens, 1.8);
+      scoreField(iq.keyPoints.join(' '), tokens, 1.5);
     if (score > 0) {
       results.push({
         id: `iq:${iq.id}`,
@@ -149,6 +179,21 @@ export function searchPlatform(query: string, limit = 18): SearchResult[] {
         kind: 'resource',
         title: res.title,
         subtitle: `${res.kind.toUpperCase()} · ${res.authorOrOrg}`,
+        score,
+        targetId: res.id,
+      });
+    }
+  }
+
+  for (const res of ROADMAP_RESOURCES_PART24) {
+    if (RESOURCE_LIBRARY.some((r) => r.url.replace(/\/$/, '') === res.url.replace(/\/$/, ''))) continue;
+    const score = scoreField(res.title, tokens, 4) + scoreField(res.description, tokens, 1.5);
+    if (score > 0) {
+      results.push({
+        id: `r24:${res.id}`,
+        kind: 'resource',
+        title: res.title,
+        subtitle: `${res.category === 'official' ? 'Official' : 'Third-party'} · ${res.kind}`,
         score,
         targetId: res.id,
       });

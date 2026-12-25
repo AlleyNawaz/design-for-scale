@@ -11,8 +11,10 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { ALL_LESSONS } from '@/data/curriculum/lessons';
 import { LEARNING_PATHS } from '@/data/curriculum/paths';
+import type { TopicProgressStatus } from '@/data/roadmap/types';
 
-const STORAGE_KEY = 'dfs-learning-v1';
+const STORAGE_KEY = 'dfs-learning-v2';
+const LEGACY_KEY = 'dfs-learning-v1';
 
 const LessonProgressSchema = z.object({
   lessonId: z.string(),
@@ -23,8 +25,16 @@ const LessonProgressSchema = z.object({
   completedAt: z.string().nullable(),
 });
 
+const TopicStatusSchema = z.enum(['not_started', 'in_progress', 'completed']);
+
 const LearningStateSchema = z.object({
   progress: z.record(z.string(), LessonProgressSchema),
+  topicStatuses: z.record(z.string(), TopicStatusSchema).default({}),
+  topicBookmarks: z.array(z.string()).default([]),
+  difficultTopics: z.array(z.string()).default([]),
+  topicNotes: z.record(z.string(), z.string()).default({}),
+  masterChecklist: z.array(z.string()).default([]),
+  completedCaseStudies: z.array(z.string()).default([]),
   activePathId: z.string(),
   dailyGoalMinutes: z.number().int().min(5).max(240),
   studyMinutesToday: z.number().int().min(0),
@@ -33,6 +43,7 @@ const LearningStateSchema = z.object({
   savedResources: z.array(z.string()),
   notes: z.record(z.string(), z.string()),
   practicedInterviews: z.array(z.string()),
+  recentTopics: z.array(z.string()).default([]),
 });
 
 export type LessonProgress = z.infer<typeof LessonProgressSchema>;
@@ -44,6 +55,12 @@ function todayIsoDate(): string {
 
 const DEFAULT_STATE: PersistedLearning = {
   progress: {},
+  topicStatuses: {},
+  topicBookmarks: [],
+  difficultTopics: [],
+  topicNotes: {},
+  masterChecklist: [],
+  completedCaseStudies: [],
   activePathId: LEARNING_PATHS[0].id,
   dailyGoalMinutes: 25,
   studyMinutesToday: 0,
@@ -52,13 +69,19 @@ const DEFAULT_STATE: PersistedLearning = {
   savedResources: [],
   notes: {},
   practicedInterviews: [],
+  recentTopics: [],
 };
 
 function loadInitial(): PersistedLearning {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = LearningStateSchema.safeParse(JSON.parse(raw));
+    const rawV2 = localStorage.getItem(STORAGE_KEY);
+    if (rawV2) {
+      const parsed = LearningStateSchema.safeParse(JSON.parse(rawV2));
+      if (parsed.success) return parsed.data;
+    }
+    const rawLegacy = localStorage.getItem(LEGACY_KEY);
+    if (rawLegacy) {
+      const parsed = LearningStateSchema.safeParse(JSON.parse(rawLegacy));
       if (parsed.success) return parsed.data;
     }
   } catch {
@@ -71,6 +94,13 @@ type Action =
   | { type: 'VISIT_LESSON'; lessonId: string }
   | { type: 'COMPLETE_LESSON'; lessonId: string; minutes: number }
   | { type: 'RECORD_QUIZ'; lessonId: string; pct: number; minutes: number }
+  | { type: 'SET_TOPIC_STATUS'; topicId: string; status: TopicProgressStatus }
+  | { type: 'TOGGLE_TOPIC_BOOKMARK'; topicId: string }
+  | { type: 'TOGGLE_DIFFICULT_TOPIC'; topicId: string }
+  | { type: 'SAVE_TOPIC_NOTE'; topicId: string; content: string }
+  | { type: 'TOGGLE_MASTER_ITEM'; itemId: string }
+  | { type: 'RESET_MASTER_TRACKER' }
+  | { type: 'TOGGLE_CASE_STUDY_DONE'; caseId: string }
   | { type: 'SET_ACTIVE_PATH'; pathId: string }
   | { type: 'SET_DAILY_GOAL'; minutes: number }
   | { type: 'TOGGLE_BOOKMARK'; lessonId: string }
@@ -145,6 +175,69 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
         },
       };
     }
+    case 'SET_TOPIC_STATUS': {
+      const nextRecent = [
+        action.topicId,
+        ...state.recentTopics.filter((id) => id !== action.topicId),
+      ].slice(0, 8);
+      return {
+        ...state,
+        studyDays: action.status === 'not_started' ? state.studyDays : touchToday(state.studyDays),
+        recentTopics: nextRecent,
+        topicStatuses: {
+          ...state.topicStatuses,
+          [action.topicId]: action.status,
+        },
+      };
+    }
+    case 'TOGGLE_TOPIC_BOOKMARK': {
+      const exists = state.topicBookmarks.includes(action.topicId);
+      return {
+        ...state,
+        topicBookmarks: exists
+          ? state.topicBookmarks.filter((id) => id !== action.topicId)
+          : [action.topicId, ...state.topicBookmarks],
+      };
+    }
+    case 'TOGGLE_DIFFICULT_TOPIC': {
+      const exists = state.difficultTopics.includes(action.topicId);
+      return {
+        ...state,
+        difficultTopics: exists
+          ? state.difficultTopics.filter((id) => id !== action.topicId)
+          : [action.topicId, ...state.difficultTopics],
+      };
+    }
+    case 'SAVE_TOPIC_NOTE':
+      return {
+        ...state,
+        topicNotes: {
+          ...state.topicNotes,
+          [action.topicId]: action.content,
+        },
+      };
+    case 'TOGGLE_MASTER_ITEM': {
+      const exists = state.masterChecklist.includes(action.itemId);
+      return {
+        ...state,
+        studyDays: exists ? state.studyDays : touchToday(state.studyDays),
+        masterChecklist: exists
+          ? state.masterChecklist.filter((id) => id !== action.itemId)
+          : [...state.masterChecklist, action.itemId],
+      };
+    }
+    case 'RESET_MASTER_TRACKER':
+      return { ...state, masterChecklist: [] };
+    case 'TOGGLE_CASE_STUDY_DONE': {
+      const exists = state.completedCaseStudies.includes(action.caseId);
+      return {
+        ...state,
+        studyDays: exists ? state.studyDays : touchToday(state.studyDays),
+        completedCaseStudies: exists
+          ? state.completedCaseStudies.filter((id) => id !== action.caseId)
+          : [...state.completedCaseStudies, action.caseId],
+      };
+    }
     case 'SET_ACTIVE_PATH':
       return { ...state, activePathId: action.pathId };
     case 'SET_DAILY_GOAL':
@@ -208,6 +301,13 @@ function computeStreak(studyDays: string[]): number {
 
 interface LearningContextValue {
   progress: Record<string, LessonProgress>;
+  topicStatuses: Record<string, TopicProgressStatus>;
+  topicBookmarks: string[];
+  difficultTopics: string[];
+  topicNotes: Record<string, string>;
+  masterChecklist: string[];
+  completedCaseStudies: string[];
+  recentTopics: string[];
   activePathId: string;
   dailyGoalMinutes: number;
   studyMinutesToday: number;
@@ -223,6 +323,13 @@ interface LearningContextValue {
   visitLesson: (lessonId: string) => void;
   markLessonCompleted: (lessonId: string, minutes?: number) => void;
   recordQuizAttempt: (lessonId: string, pct: number) => void;
+  setTopicStatus: (topicId: string, status: TopicProgressStatus) => void;
+  toggleTopicBookmark: (topicId: string) => void;
+  toggleDifficultTopic: (topicId: string) => void;
+  saveTopicNote: (topicId: string, content: string) => void;
+  toggleMasterItem: (itemId: string) => void;
+  resetMasterTracker: () => void;
+  toggleCaseStudyDone: (caseId: string) => void;
   setActivePath: (pathId: string) => void;
   setDailyGoalMinutes: (minutes: number) => void;
   toggleBookmark: (lessonId: string) => void;
@@ -250,7 +357,6 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     [state.progress],
   );
 
-  // Genuine weak topics derived from recorded quiz accuracy (< 80%)
   const weakLessonIds = useMemo(
     () =>
       Object.values(state.progress)
@@ -279,30 +385,56 @@ export function LearningProvider({ children }: { children: ReactNode }) {
   const streakDays = useMemo(() => computeStreak(state.studyDays), [state.studyDays]);
 
   const visitLesson = useCallback((lessonId: string) => dispatch({ type: 'VISIT_LESSON', lessonId }), []);
-
   const markLessonCompleted = useCallback((lessonId: string, minutes = 10) => {
     dispatch({ type: 'COMPLETE_LESSON', lessonId, minutes });
     toast.success('Lesson marked complete');
   }, []);
-
   const recordQuizAttempt = useCallback((lessonId: string, pct: number) => {
     dispatch({ type: 'RECORD_QUIZ', lessonId, pct, minutes: 5 });
-    if (pct >= 80) {
-      toast.success(`Quiz passed (${Math.round(pct)}%) — mastery updated`);
-    } else {
-      toast(`Quiz scored ${Math.round(pct)}% — added to weak topics for review`);
-    }
+    if (pct >= 80) toast.success(`Quiz passed (${Math.round(pct)}%) — mastery updated`);
+    else toast(`Quiz scored ${Math.round(pct)}% — added to weak topics for review`);
+  }, []);
+
+  const setTopicStatus = useCallback((topicId: string, status: TopicProgressStatus) => {
+    dispatch({ type: 'SET_TOPIC_STATUS', topicId, status });
+  }, []);
+  const toggleTopicBookmark = useCallback(
+    (topicId: string) => {
+      const exists = state.topicBookmarks.includes(topicId);
+      dispatch({ type: 'TOGGLE_TOPIC_BOOKMARK', topicId });
+      toast(exists ? 'Topic bookmark removed' : 'Topic bookmarked');
+    },
+    [state.topicBookmarks],
+  );
+  const toggleDifficultTopic = useCallback(
+    (topicId: string) => {
+      const exists = state.difficultTopics.includes(topicId);
+      dispatch({ type: 'TOGGLE_DIFFICULT_TOPIC', topicId });
+      toast(exists ? 'Removed from difficult list' : 'Marked as difficult concept');
+    },
+    [state.difficultTopics],
+  );
+  const saveTopicNote = useCallback((topicId: string, content: string) => {
+    dispatch({ type: 'SAVE_TOPIC_NOTE', topicId, content });
+  }, []);
+  const toggleMasterItem = useCallback((itemId: string) => {
+    dispatch({ type: 'TOGGLE_MASTER_ITEM', itemId });
+  }, []);
+  const resetMasterTracker = useCallback(() => {
+    dispatch({ type: 'RESET_MASTER_TRACKER' });
+    toast('Master progress tracker reset');
+  }, []);
+  const toggleCaseStudyDone = useCallback((caseId: string) => {
+    dispatch({ type: 'TOGGLE_CASE_STUDY_DONE', caseId });
   }, []);
 
   const setActivePath = useCallback((pathId: string) => {
     dispatch({ type: 'SET_ACTIVE_PATH', pathId });
     toast.success('Active learning path updated');
   }, []);
-
   const setDailyGoalMinutes = useCallback((minutes: number) => {
     dispatch({ type: 'SET_DAILY_GOAL', minutes });
   }, []);
-
   const toggleBookmark = useCallback(
     (lessonId: string) => {
       const exists = state.bookmarks.includes(lessonId);
@@ -311,7 +443,6 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     },
     [state.bookmarks],
   );
-
   const toggleSavedResource = useCallback(
     (resourceId: string) => {
       const exists = state.savedResources.includes(resourceId);
@@ -320,16 +451,13 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     },
     [state.savedResources],
   );
-
   const saveNote = useCallback((lessonId: string, content: string) => {
     dispatch({ type: 'SAVE_NOTE', lessonId, content });
   }, []);
-
   const markInterviewPracticed = useCallback((interviewId: string) => {
     dispatch({ type: 'MARK_INTERVIEW_PRACTICED', interviewId });
-    toast.success('Mock question logged');
+    toast.success('Interview question logged');
   }, []);
-
   const resetLearning = useCallback(() => {
     dispatch({ type: 'RESET_LEARNING' });
     toast.success('Learning progress reset');
@@ -338,6 +466,13 @@ export function LearningProvider({ children }: { children: ReactNode }) {
   const value = useMemo<LearningContextValue>(
     () => ({
       progress: state.progress,
+      topicStatuses: state.topicStatuses,
+      topicBookmarks: state.topicBookmarks,
+      difficultTopics: state.difficultTopics,
+      topicNotes: state.topicNotes,
+      masterChecklist: state.masterChecklist,
+      completedCaseStudies: state.completedCaseStudies,
+      recentTopics: state.recentTopics,
       activePathId: state.activePathId,
       dailyGoalMinutes: state.dailyGoalMinutes,
       studyMinutesToday: state.studyMinutesToday,
@@ -353,6 +488,13 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       visitLesson,
       markLessonCompleted,
       recordQuizAttempt,
+      setTopicStatus,
+      toggleTopicBookmark,
+      toggleDifficultTopic,
+      saveTopicNote,
+      toggleMasterItem,
+      resetMasterTracker,
+      toggleCaseStudyDone,
       setActivePath,
       setDailyGoalMinutes,
       toggleBookmark,
@@ -371,6 +513,13 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       visitLesson,
       markLessonCompleted,
       recordQuizAttempt,
+      setTopicStatus,
+      toggleTopicBookmark,
+      toggleDifficultTopic,
+      saveTopicNote,
+      toggleMasterItem,
+      resetMasterTracker,
+      toggleCaseStudyDone,
       setActivePath,
       setDailyGoalMinutes,
       toggleBookmark,
