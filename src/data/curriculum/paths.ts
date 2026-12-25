@@ -9,6 +9,38 @@ export const LAB_CATALOG: Array<{
   lessonId?: string;
 }> = [
   {
+    id: 'cpu-architecture',
+    title: 'Number Systems & CPU Cycle Lab',
+    domain: 'Computer Architecture',
+    summary: 'Convert signed integers across Decimal, Binary, Hex, and 8-bit Two’s Complement, and step through Fetch → Decode → Execute.',
+    difficulty: 'beginner',
+    lessonId: 'cpu-memory-storage',
+  },
+  {
+    id: 'os-scheduling',
+    title: 'OS CPU Scheduling & Deadlock Lab',
+    domain: 'Operating Systems',
+    summary: 'Compare FCFS, SJF, and Round Robin Gantt charts with exact waiting/turnaround math, plus inspect a circular-wait deadlock.',
+    difficulty: 'intermediate',
+    lessonId: 'processes-threads-virtual-memory',
+  },
+  {
+    id: 'dsa-hashing',
+    title: 'Hash Table & Binary Search Lab',
+    domain: 'Data Structures & Algorithms',
+    summary: 'Compare Separate Chaining vs Linear Probing collisions and trace O(log n) Binary Search against linear scanning.',
+    difficulty: 'beginner',
+    lessonId: 'cpu-memory-storage',
+  },
+  {
+    id: 'cidr-tcp',
+    title: 'CIDR Subnetting & TCP Handshake Lab',
+    domain: 'Networking',
+    summary: 'Calculate IPv4 network/broadcast/usable ranges live and step through TCP 3-way handshake, teardown, and packet loss.',
+    difficulty: 'beginner',
+    lessonId: 'life-of-a-web-request',
+  },
+  {
     id: 'networking',
     title: 'Request Lifecycle & TLS Lab',
     domain: 'Networking',
@@ -25,6 +57,14 @@ export const LAB_CATALOG: Array<{
     lessonId: 'load-balancing-scaling',
   },
   {
+    id: 'rate-limiter',
+    title: 'Rate Limiter & Circuit Breaker Lab',
+    domain: 'Backend & Resilience',
+    summary: 'Test Fixed Window boundary spikes vs Token Bucket smoothing, and drive a Closed/Open/Half-Open circuit breaker.',
+    difficulty: 'intermediate',
+    lessonId: 'api-idempotency-rate-limiting',
+  },
+  {
     id: 'caching',
     title: 'Caching & Eviction Lab',
     domain: 'Caching',
@@ -39,6 +79,14 @@ export const LAB_CATALOG: Array<{
     summary: 'Trace balanced B-Tree lookup hops versus full table scans and simulate SQL isolation anomalies.',
     difficulty: 'intermediate',
     lessonId: 'btree-lsm-indexes',
+  },
+  {
+    id: 'consistent-hashing',
+    title: 'Consistent Hashing Ring Lab',
+    domain: 'Distributed Systems',
+    summary: 'Add or remove shards, adjust virtual nodes, and measure key distribution skew & remapping vs naive modulo hashing.',
+    difficulty: 'advanced',
+    lessonId: 'load-balancing-scaling',
   },
   {
     id: 'quorum-cap',

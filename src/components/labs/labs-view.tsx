@@ -1,15 +1,22 @@
 import clsx from 'clsx';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LAB_CATALOG } from '@/data/curriculum/paths';
 import type { LabId } from '@/data/curriculum/types';
+import { useLearning } from '@/state/learning-store';
 import { BTreeAcidLab } from './btree-acid-lab';
 import { CachingLab } from './caching-lab';
+import { CidrTcpLab } from './cidr-tcp-lab';
+import { ConsistentHashingLab } from './consistent-hashing-lab';
+import { CpuArchitectureLab } from './cpu-architecture-lab';
+import { DsaHashingLab } from './dsa-hashing-lab';
 import { LoadBalancingLab } from './load-balancing-lab';
 import { MessageQueueLab } from './message-queue-lab';
 import { NetworkingLab } from './networking-lab';
+import { OsSchedulingLab } from './os-scheduling-lab';
 import { QuorumCapLab } from './quorum-cap-lab';
+import { RateLimiterLab } from './rate-limiter-lab';
 
 export function LabsView({
   activeLabId,
@@ -20,24 +27,32 @@ export function LabsView({
   onSelectLab: (labId: LabId) => void;
   onOpenLesson: (lessonId: string) => void;
 }) {
+  const { completedLabs, toggleLabCompleted } = useLearning();
   const meta = LAB_CATALOG.find((l) => l.id === activeLabId) ?? LAB_CATALOG[0];
+  const isDone = completedLabs.includes(meta.id);
 
   return (
     <div className="scroll-pane flex-1">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-6 p-4 md:p-6">
-        <header className="border-b border-[var(--border-subtle)] pb-4">
-          <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
-            Interactive visual learning labs
-          </h1>
-          <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[68ch]">
-            Break things safely. Adjust RTT, kill backend nodes, trigger cache stampedes, inject partitions, and watch message-queue lag evolve live.
-          </p>
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+          <div>
+            <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
+              Interactive visual learning labs
+            </h1>
+            <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[68ch]">
+              {LAB_CATALOG.length} interactive simulations spanning silicon, OS scheduling, DSA, networking, resilience, caching, databases, and distributed consensus.
+            </p>
+          </div>
+          <Badge tone="ok" className="font-mono-tabular self-start sm:self-auto shrink-0">
+            {completedLabs.length} / {LAB_CATALOG.length} completed
+          </Badge>
         </header>
 
         {/* Lab selector strip */}
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Interactive labs">
           {LAB_CATALOG.map((lab) => {
             const active = lab.id === meta.id;
+            const done = completedLabs.includes(lab.id);
             return (
               <button
                 key={lab.id}
@@ -46,13 +61,14 @@ export function LabsView({
                 aria-selected={active}
                 onClick={() => onSelectLab(lab.id)}
                 className={clsx(
-                  'pressable rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium cursor-pointer',
+                  'pressable inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium cursor-pointer',
                   active
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover-border',
                 )}
               >
-                {lab.title}
+                {done ? <CheckCircle2 className="h-3 w-3 text-[var(--status-ok)] shrink-0" /> : null}
+                <span>{lab.title}</span>
               </button>
             );
           })}
@@ -68,21 +84,37 @@ export function LabsView({
             </div>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{meta.summary}</p>
           </div>
-          {meta.lessonId ? (
-            <Button variant="secondary" size="sm" onClick={() => onOpenLesson(meta.lessonId!)} className="shrink-0">
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Paired lesson</span>
-              <ArrowRight className="h-3 w-3" />
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Button
+              variant={isDone ? 'secondary' : 'primary'}
+              size="sm"
+              onClick={() => toggleLabCompleted(meta.id)}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>{isDone ? 'Completed' : 'Mark lab done'}</span>
             </Button>
-          ) : null}
+            {meta.lessonId ? (
+              <Button variant="secondary" size="sm" onClick={() => onOpenLesson(meta.lessonId!)}>
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>Paired lesson</span>
+                <ArrowRight className="h-3 w-3" />
+              </Button>
+            ) : null}
+          </div>
         </div>
 
         {/* Simulation surface */}
         <section className="min-w-0">
+          {meta.id === 'cpu-architecture' ? <CpuArchitectureLab /> : null}
+          {meta.id === 'os-scheduling' ? <OsSchedulingLab /> : null}
+          {meta.id === 'dsa-hashing' ? <DsaHashingLab /> : null}
+          {meta.id === 'cidr-tcp' ? <CidrTcpLab /> : null}
           {meta.id === 'networking' ? <NetworkingLab /> : null}
           {meta.id === 'load-balancing' ? <LoadBalancingLab /> : null}
+          {meta.id === 'rate-limiter' ? <RateLimiterLab /> : null}
           {meta.id === 'caching' ? <CachingLab /> : null}
           {meta.id === 'btree-acid' ? <BTreeAcidLab /> : null}
+          {meta.id === 'consistent-hashing' ? <ConsistentHashingLab /> : null}
           {meta.id === 'quorum-cap' ? <QuorumCapLab /> : null}
           {meta.id === 'message-queue' ? <MessageQueueLab /> : null}
         </section>

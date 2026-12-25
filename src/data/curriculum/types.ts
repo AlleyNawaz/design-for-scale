@@ -18,10 +18,16 @@ export type DiagramId =
   | 'adr-lifecycle';
 
 export type LabId =
+  | 'cpu-architecture'
+  | 'os-scheduling'
+  | 'dsa-hashing'
+  | 'cidr-tcp'
   | 'networking'
   | 'load-balancing'
+  | 'rate-limiter'
   | 'caching'
   | 'btree-acid'
+  | 'consistent-hashing'
   | 'quorum-cap'
   | 'message-queue';
 
