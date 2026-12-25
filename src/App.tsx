@@ -1,80 +1,158 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { Toaster } from 'sonner';
-import { ThemeProvider, useTheme } from '@/components/theme-provider';
-import { CommandPalette } from '@/components/shell/command-palette';
+import { StudyAssistantDrawer } from '@/components/assistant/study-assistant-drawer';
+import { HomeView } from '@/components/home/home-view';
 import { DataModeToggle } from '@/components/shell/data-mode-toggle';
 import { ErrorBoundary } from '@/components/shell/error-boundary';
-import { MobileTabBar } from '@/components/shell/mobile-tab-bar';
+import {
+  GlobalSearchPalette,
+  type PlatformRoute,
+} from '@/components/shell/global-search-palette';
 import { NewBlueprintDialog } from '@/components/shell/new-blueprint-dialog';
-import { WorkbenchHeader } from '@/components/shell/workbench-header';
-import { TopologyView } from '@/components/topology/topology-view';
+import { PlatformHeader, PlatformMobileNav } from '@/components/shell/platform-nav';
+import { ThemeProvider, useTheme } from '@/components/theme-provider';
+import { ALL_LESSONS } from '@/data/curriculum/lessons';
+import type { LabId } from '@/data/curriculum/types';
+import { LearningProvider } from '@/state/learning-store';
 import { WorkbenchProvider, useWorkbench } from '@/state/workbench-store';
 
-const CapacityView = lazy(() =>
-  import('@/components/capacity/capacity-view').then((m) => ({ default: m.CapacityView })),
+const DashboardView = lazy(() =>
+  import('@/components/dashboard/dashboard-view').then((m) => ({ default: m.DashboardView })),
 );
-const TradeoffsView = lazy(() =>
-  import('@/components/tradeoffs/tradeoffs-view').then((m) => ({ default: m.TradeoffsView })),
+const CurriculumView = lazy(() =>
+  import('@/components/curriculum/curriculum-view').then((m) => ({ default: m.CurriculumView })),
 );
-const SpecView = lazy(() =>
-  import('@/components/spec/spec-view').then((m) => ({ default: m.SpecView })),
+const LessonReader = lazy(() =>
+  import('@/components/curriculum/lesson-reader').then((m) => ({ default: m.LessonReader })),
+);
+const LabsView = lazy(() =>
+  import('@/components/labs/labs-view').then((m) => ({ default: m.LabsView })),
+);
+const PlaygroundView = lazy(() =>
+  import('@/components/playground/playground-view').then((m) => ({ default: m.PlaygroundView })),
+);
+const InterviewsView = lazy(() =>
+  import('@/components/interviews/interviews-view').then((m) => ({ default: m.InterviewsView })),
+);
+const ResourcesView = lazy(() =>
+  import('@/components/resources/resources-view').then((m) => ({ default: m.ResourcesView })),
 );
 
 function ViewFallback() {
   return (
-    <div className="flex-1 p-6">
-      <div
-        className="mx-auto max-w-[1360px] flex flex-col gap-4"
-        aria-busy="true"
-        aria-label="Loading Design for Scale view"
-      >
-        <div className="h-7 w-48 rounded-[var(--radius-sm)] bg-[var(--bg-subtle)]" />
-        <div className="h-24 w-full rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" />
-        <div className="h-64 w-full rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" />
+    <div className="flex-1 p-6" aria-busy="true" aria-label="Loading Design for Scale">
+      <div className="mx-auto max-w-[1200px] flex flex-col gap-4">
+        <div className="h-7 w-56 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)]" />
+        <div className="h-32 w-full rounded-[var(--radius-md)] bg-[var(--bg-elevated)]" />
+        <div className="h-64 w-full rounded-[var(--radius-md)] bg-[var(--bg-elevated)]" />
       </div>
     </div>
   );
 }
 
-function WorkbenchShell() {
+function PlatformShell() {
   const { theme } = useTheme();
-  const { activeView } = useWorkbench();
-  const [commandOpen, setCommandOpen] = useState(false);
+  const { selectBlueprint, setView } = useWorkbench();
+
+  const [route, setRoute] = useState<PlatformRoute>('home');
+  const [activeLessonId, setActiveLessonId] = useState<string>(ALL_LESSONS[0].id);
+  const [activeLabId, setActiveLabId] = useState<LabId>('networking');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [newBpOpen, setNewBpOpen] = useState(false);
+
+  const openLesson = useCallback((lessonId: string) => {
+    setActiveLessonId(lessonId);
+    setRoute('lesson');
+  }, []);
+
+  const openLab = useCallback((labId: LabId) => {
+    setActiveLabId(labId);
+    setRoute('labs');
+  }, []);
+
+  const openCaseStudy = useCallback(
+    (presetId: string) => {
+      selectBlueprint(presetId);
+      setView('topology');
+      setRoute('playground');
+    },
+    [selectBlueprint, setView],
+  );
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <WorkbenchHeader
-        onOpenCommand={() => setCommandOpen(true)}
-        onOpenNewBlueprint={() => setNewBpOpen(true)}
+      <PlatformHeader
+        route={route}
+        onNavigate={setRoute}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenAssistant={() => setAssistantOpen(true)}
       />
 
       <main className="relative flex min-h-0 flex-1 overflow-hidden">
-        {activeView === 'topology' ? (
-          <TopologyView />
-        ) : activeView === 'capacity' ? (
-          <Suspense fallback={<ViewFallback />}>
-            <CapacityView />
-          </Suspense>
-        ) : activeView === 'tradeoffs' ? (
-          <Suspense fallback={<ViewFallback />}>
-            <TradeoffsView />
-          </Suspense>
+        {route === 'home' ? (
+          <HomeView
+            onNavigate={setRoute}
+            onOpenLesson={openLesson}
+            onOpenLab={openLab}
+            onOpenCaseStudy={openCaseStudy}
+            onOpenAssistant={() => setAssistantOpen(true)}
+          />
         ) : (
           <Suspense fallback={<ViewFallback />}>
-            <SpecView />
+            {route === 'dashboard' ? (
+              <DashboardView
+                onOpenLesson={openLesson}
+                onOpenLab={openLab}
+                onNavigate={setRoute}
+              />
+            ) : route === 'curriculum' ? (
+              <CurriculumView onOpenLesson={openLesson} onOpenLab={openLab} />
+            ) : route === 'lesson' ? (
+              <LessonReader
+                lessonId={activeLessonId}
+                onSelectLesson={setActiveLessonId}
+                onBackToCurriculum={() => setRoute('curriculum')}
+                onOpenLab={openLab}
+                onOpenAssistant={() => setAssistantOpen(true)}
+              />
+            ) : route === 'labs' ? (
+              <LabsView
+                activeLabId={activeLabId}
+                onSelectLab={setActiveLabId}
+                onOpenLesson={openLesson}
+              />
+            ) : route === 'playground' ? (
+              <PlaygroundView onOpenNewBlueprint={() => setNewBpOpen(true)} />
+            ) : route === 'interviews' ? (
+              <InterviewsView onOpenLesson={openLesson} />
+            ) : (
+              <ResourcesView />
+            )}
           </Suspense>
         )}
       </main>
 
-      <MobileTabBar />
-      <DataModeToggle />
+      <PlatformMobileNav route={route} onNavigate={setRoute} />
+      {route === 'playground' ? <DataModeToggle /> : null}
 
-      <CommandPalette
-        open={commandOpen}
-        onOpenChange={setCommandOpen}
-        onOpenNewBlueprint={() => setNewBpOpen(true)}
+      <GlobalSearchPalette
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        onNavigate={setRoute}
+        onOpenLesson={openLesson}
+        onOpenLab={openLab}
+        onOpenCaseStudy={openCaseStudy}
+        onOpenAssistant={() => setAssistantOpen(true)}
       />
+
+      <StudyAssistantDrawer
+        open={assistantOpen}
+        onOpenChange={setAssistantOpen}
+        activeLessonId={route === 'lesson' ? activeLessonId : null}
+        onOpenLesson={openLesson}
+      />
+
       <NewBlueprintDialog open={newBpOpen} onOpenChange={setNewBpOpen} />
 
       <Toaster
@@ -98,9 +176,11 @@ export function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider>
-        <WorkbenchProvider>
-          <WorkbenchShell />
-        </WorkbenchProvider>
+        <LearningProvider>
+          <WorkbenchProvider>
+            <PlatformShell />
+          </WorkbenchProvider>
+        </LearningProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );
