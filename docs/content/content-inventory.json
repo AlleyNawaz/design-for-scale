@@ -3,21 +3,21 @@
   "approvedCurriculumLessons": 160,
   "legacyLevel4Lessons": 13,
   "statusCounts": {
-    "not_started": 160,
+    "not_started": 153,
     "draft": 0,
     "in_review": 0,
     "approved": 0,
-    "published": 0,
+    "published": 7,
     "needs_revision": 0,
     "archived": 0
   },
   "totalsWritten": {
-    "lessons": 0,
-    "codeExamples": 0,
-    "verifiedCodeExamples": 0,
-    "diagrams": 0,
-    "exercises": 0,
-    "quizQuestions": 0
+    "lessons": 7,
+    "codeExamples": 7,
+    "verifiedCodeExamples": 7,
+    "diagrams": 8,
+    "exercises": 7,
+    "quizQuestions": 16
   },
   "lessons": [
     {
@@ -26,14 +26,14 @@
       "courseId": "CRS-01",
       "domainId": "DOM-01",
       "difficulty": "Beginner",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": true,
       "legacyLessonId": "cpu-memory-storage",
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 2,
+      "exercises": 1,
+      "quizQuestions": 3
     },
     {
       "id": "LES-002",
@@ -41,14 +41,14 @@
       "courseId": "CRS-01",
       "domainId": "DOM-01",
       "difficulty": "Beginner",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 3
     },
     {
       "id": "LES-003",
@@ -56,14 +56,14 @@
       "courseId": "CRS-01",
       "domainId": "DOM-01",
       "difficulty": "Beginner",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-004",
@@ -71,14 +71,14 @@
       "courseId": "CRS-01",
       "domainId": "DOM-01",
       "difficulty": "Beginner",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-005",
@@ -86,14 +86,14 @@
       "courseId": "CRS-01",
       "domainId": "DOM-01",
       "difficulty": "Beginner",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-006",
@@ -101,14 +101,14 @@
       "courseId": "CRS-01",
       "domainId": "DOM-01",
       "difficulty": "Beginner",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-007",
@@ -116,14 +116,14 @@
       "courseId": "CRS-02",
       "domainId": "DOM-02",
       "difficulty": "Intermediate",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": true,
       "legacyLessonId": "cpu-memory-storage",
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-008",
