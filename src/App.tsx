@@ -6,6 +6,7 @@ import { DataModeToggle } from '@/components/shell/data-mode-toggle';
 import { MobileTabBar } from '@/components/shell/mobile-tab-bar';
 import { NewBlueprintDialog } from '@/components/shell/new-blueprint-dialog';
 import { WorkbenchHeader } from '@/components/shell/workbench-header';
+import { TopologyView } from '@/components/topology/topology-view';
 import { WorkbenchProvider, useWorkbench } from '@/state/workbench-store';
 
 function WorkbenchShell() {
@@ -22,16 +23,20 @@ function WorkbenchShell() {
       />
 
       <main className="relative flex min-h-0 flex-1 overflow-hidden">
-        <div className="scroll-pane flex-1 p-4 md:p-6">
-          <div className="mx-auto max-w-5xl">
-            <h1 className="text-lg font-semibold tracking-[-0.02em]">
-              {activeBlueprint.name}
-            </h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Active section: {activeView}
-            </p>
+        {activeView === 'topology' ? (
+          <TopologyView />
+        ) : (
+          <div className="scroll-pane flex-1 p-4 md:p-6">
+            <div className="mx-auto max-w-5xl">
+              <h1 className="text-lg font-semibold tracking-[-0.02em]">
+                {activeBlueprint.name}
+              </h1>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                Active section: {activeView}
+              </p>
+            </div>
           </div>
-        </div>
+        )}
       </main>
 
       <MobileTabBar />
