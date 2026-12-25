@@ -1,0 +1,183 @@
+import type { NodeKind, Protocol } from './schema';
+
+export interface NodeCatalogEntry {
+  kind: NodeKind;
+  name: string;
+  category: 'Edge' | 'Compute' | 'Data' | 'Messaging';
+  shortDescription: string;
+  defaultProtocol: Protocol;
+  defaultReplicas: number;
+  defaultMaxRpsPerReplica: number;
+  defaultLatencyMs: number;
+  defaultAvailability: number;
+  defaultMultiAz: boolean;
+  monthlyCostPerReplica: number;
+}
+
+export const NODE_CATALOG: Record<NodeKind, NodeCatalogEntry> = {
+  client: {
+    kind: 'client',
+    name: 'Client Apps',
+    category: 'Edge',
+    shortDescription: 'Web, mobile, or API consumers generating ingress load.',
+    defaultProtocol: 'HTTPS',
+    defaultReplicas: 1,
+    defaultMaxRpsPerReplica: 10_000_000,
+    defaultLatencyMs: 0,
+    defaultAvailability: 0.99999,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 0,
+  },
+  cdn: {
+    kind: 'cdn',
+    name: 'Edge CDN',
+    category: 'Edge',
+    shortDescription: 'Terminates TLS close to users and caches static/read payloads.',
+    defaultProtocol: 'HTTPS',
+    defaultReplicas: 3,
+    defaultMaxRpsPerReplica: 250_000,
+    defaultLatencyMs: 12,
+    defaultAvailability: 0.9999,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 95,
+  },
+  load_balancer: {
+    kind: 'load_balancer',
+    name: 'Load Balancer',
+    category: 'Edge',
+    shortDescription: 'L4/L7 routing, health checks, and traffic distribution across zones.',
+    defaultProtocol: 'HTTPS',
+    defaultReplicas: 2,
+    defaultMaxRpsPerReplica: 60_000,
+    defaultLatencyMs: 3,
+    defaultAvailability: 0.9999,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 45,
+  },
+  api_gateway: {
+    kind: 'api_gateway',
+    name: 'API Gateway',
+    category: 'Edge',
+    shortDescription: 'Authentication, rate limiting, request shaping, and routing.',
+    defaultProtocol: 'HTTPS',
+    defaultReplicas: 3,
+    defaultMaxRpsPerReplica: 18_000,
+    defaultLatencyMs: 8,
+    defaultAvailability: 0.9995,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 110,
+  },
+  service: {
+    kind: 'service',
+    name: 'Stateless Service',
+    category: 'Compute',
+    shortDescription: 'Horizontally scalable application or domain microservice.',
+    defaultProtocol: 'gRPC',
+    defaultReplicas: 4,
+    defaultMaxRpsPerReplica: 2_500,
+    defaultLatencyMs: 18,
+    defaultAvailability: 0.9995,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 140,
+  },
+  worker: {
+    kind: 'worker',
+    name: 'Async Worker',
+    category: 'Compute',
+    shortDescription: 'Background consumer for jobs, fan-out, and heavy processing.',
+    defaultProtocol: 'AMQP',
+    defaultReplicas: 3,
+    defaultMaxRpsPerReplica: 1_200,
+    defaultLatencyMs: 45,
+    defaultAvailability: 0.999,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 120,
+  },
+  cache: {
+    kind: 'cache',
+    name: 'In-Memory Cache',
+    category: 'Data',
+    shortDescription: 'Low-latency Redis/Valkey tier absorbing hot read keys.',
+    defaultProtocol: 'TCP',
+    defaultReplicas: 2,
+    defaultMaxRpsPerReplica: 80_000,
+    defaultLatencyMs: 1.5,
+    defaultAvailability: 0.9995,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 210,
+  },
+  queue: {
+    kind: 'queue',
+    name: 'Message Queue',
+    category: 'Messaging',
+    shortDescription: 'Durable event log or work queue decoupling producers from consumers.',
+    defaultProtocol: 'AMQP',
+    defaultReplicas: 3,
+    defaultMaxRpsPerReplica: 35_000,
+    defaultLatencyMs: 6,
+    defaultAvailability: 0.9999,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 165,
+  },
+  database: {
+    kind: 'database',
+    name: 'Primary Database',
+    category: 'Data',
+    shortDescription: 'Authoritative transactional store handling writes and strong reads.',
+    defaultProtocol: 'SQL',
+    defaultReplicas: 2,
+    defaultMaxRpsPerReplica: 4_500,
+    defaultLatencyMs: 12,
+    defaultAvailability: 0.9995,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 480,
+  },
+  replica: {
+    kind: 'replica',
+    name: 'Read Replica',
+    category: 'Data',
+    shortDescription: 'Asynchronous follower scaling read-heavy query traffic.',
+    defaultProtocol: 'SQL',
+    defaultReplicas: 2,
+    defaultMaxRpsPerReplica: 8_000,
+    defaultLatencyMs: 10,
+    defaultAvailability: 0.999,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 340,
+  },
+  object_store: {
+    kind: 'object_store',
+    name: 'Object Storage',
+    category: 'Data',
+    shortDescription: 'Blob storage for media, backups, logs, and immutable artifacts.',
+    defaultProtocol: 'S3',
+    defaultReplicas: 3,
+    defaultMaxRpsPerReplica: 120_000,
+    defaultLatencyMs: 35,
+    defaultAvailability: 0.9999,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 40,
+  },
+  search: {
+    kind: 'search',
+    name: 'Search Index',
+    category: 'Data',
+    shortDescription: 'Inverted index engine for full-text, faceted, and fuzzy queries.',
+    defaultProtocol: 'HTTPS',
+    defaultReplicas: 3,
+    defaultMaxRpsPerReplica: 3_200,
+    defaultLatencyMs: 28,
+    defaultAvailability: 0.999,
+    defaultMultiAz: true,
+    monthlyCostPerReplica: 290,
+  },
+};
+
+export const NODE_CATALOG_LIST = Object.values(NODE_CATALOG);
+
+export const NODE_CATEGORIES: Array<NodeCatalogEntry['category']> = [
+  'Edge',
+  'Compute',
+  'Data',
+  'Messaging',
+];
