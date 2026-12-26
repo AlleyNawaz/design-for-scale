@@ -120,7 +120,7 @@ describe('Design for Scale platform integration', () => {
     expect(await screen.findByRole('heading', { name: 'Interview preparation' })).toBeInTheDocument();
 
     // Default tab: Question Bank lazy loads all 19 shards
-    expect(await screen.findByText(/119 \/ 10,200/i)).toBeInTheDocument();
+    expect(await screen.findByText(/131 \/ 10,200/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Why RAM Is Much Faster Than SSD Storage/i }));
     expect(await screen.findByRole('heading', { name: 'Detailed technical explanation' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Follow-up questions and answers' })).toBeInTheDocument();
