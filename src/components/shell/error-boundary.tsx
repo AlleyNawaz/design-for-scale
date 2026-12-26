@@ -31,7 +31,15 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private handleResetWorkspace = () => {
     try {
-      localStorage.removeItem('dfs-workbench-v1');
+      for (const key of [
+        'dfs-workbench-v1',
+        'dfs-learning-v2',
+        'dfs-projects-portfolio-v1',
+        'dfs-career-prep-v1',
+        'dfs-leadership-growth-v1',
+      ]) {
+        localStorage.removeItem(key);
+      }
     } catch {
       // Storage unavailable
     }
@@ -63,7 +71,7 @@ export class ErrorBoundary extends Component<Props, State> {
               Reload workbench
             </Button>
             <Button variant="secondary" size="sm" onClick={this.handleResetWorkspace}>
-              Reset saved workspace
+              Clear all local data &amp; reload
             </Button>
           </div>
         </div>

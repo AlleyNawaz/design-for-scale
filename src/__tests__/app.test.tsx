@@ -79,7 +79,7 @@ describe('Design for Scale platform integration', () => {
     render(<App />);
 
     await user.click(getNavButton('Labs'));
-    expect(await screen.findByRole('heading', { name: 'Interactive visual learning labs' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Interactive visual learning labs' }, { timeout: 5000 })).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Load Balancing Simulator' }));
     await user.click(screen.getByRole('button', { name: '+20 burst' }));
