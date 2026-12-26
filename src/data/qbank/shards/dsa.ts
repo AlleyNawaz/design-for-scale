@@ -510,4 +510,188 @@ console.log('n=5:', climbStairs(5), 'n=10:', climbStairs(10));`,
       references: [],
     },
   },
+  {
+    id: 'dsa-0007',
+    slug: 'two-pointer-sorted-postings-intersection',
+    title: 'Two-Pointer Sorted Postings List Intersection',
+    prompt: 'How do search engines intersect two sorted document ID postings lists in O(|A| + |B|) time, and how do skip pointers speed up skewed lists?',
+    subject: 'dsa',
+    topic: 'Two Pointers',
+    subtopic: 'Sorted Merge',
+    difficulty: 'beginner',
+    questionType: 'algorithm',
+    language: 'typescript',
+    requiredKnowledge: ['Sorted arrays', 'Two pointers'],
+    companies: ['google', 'amazon', 'meta', 'microsoft'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Maintain pointer `i` on list A and pointer `j` on list B. If `A[i] === B[j]`, emit the match and advance both pointers; otherwise advance whichever pointer points to the smaller ID. When one list is massively shorter (say 100 vs 5 million), add skip pointers or binary search (`galloping`) into the longer list to achieve O(|A| log |B|).',
+      simpleExplanation: 'Imagine checking which names appear on two alphabetized attendance sheets. Put one finger at the top of each page. When they match, write down the name and move both fingers down. Otherwise, slide only the finger sitting on the earlier letter.',
+      technicalExplanation: 'Because inverted index postings lists store doc IDs in strictly ascending order, moving the smaller pointer can never skip a valid match. Standard two-pointer merge takes O(|A| + |B|) comparisons and zero extra hash-table memory. In real Lucene segments, postings are split into compressed blocks accompanied by skip tables holding max docID per block so `advance(target)` jumps straight past irrelevant blocks during `rare AND common` queries.',
+      realWorldExample: 'Intersecting `"kubernetes"` (5,000 docs) with `"the"` (2,000,000 docs) finishes in microseconds via skip pointers rather than decoding all 2 million integers.',
+      codeExample: {
+        language: 'typescript',
+        title: 'Linear two-pointer sorted postings intersection',
+        code: `function intersectPostings(a: number[], b: number[]): number[] {
+  const out: number[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      out.push(a[i]);
+      i += 1;
+      j += 1;
+    } else if (a[i] < b[j]) {
+      i += 1;
+    } else {
+      j += 1;
+    }
+  }
+  return out;
+}
+
+console.log(intersectPostings([1, 4, 9, 15], [4, 7, 15, 22]));`,
+        expectedOutput: '[ 4, 15 ]',
+        explanation: 'Because both postings lists are strictly ascending, advancing the smaller pointer never skips any shared document ID.',
+        complexity: 'Time: O(|A| + |B|). Space: O(1) auxiliary beyond output array.',
+        edgeCases: ['Empty postings list returns [] immediately in O(1).'],
+      },
+      commonMistakes: [
+        'Converting a 5M-entry postings list into a HashSet on every query, wasting heap and GC.',
+        'Intersecting longest lists first instead of sorting query terms ascending by document frequency.',
+      ],
+      edgeCases: [
+        'Duplicate doc IDs inside an uncompacted postings list would emit duplicates unless deduplicated during segment write or merge.',
+      ],
+      interviewReadyAnswer: 'Use a two-pointer scan advancing whichever sorted list holds the smaller docID in O(|A| + |B|) time and O(1) extra space. For heavily skewed lists (`rare AND common`), always sort terms rarest-first and use skip pointers or binary search to skip blocks in the long list.',
+      followUps: [
+        {
+          question: 'Why start multi-term boolean AND intersections with the rarest term?',
+          answer: 'The smallest postings list immediately caps the maximum possible result count and lets you leap ahead rapidly in every longer list.',
+        },
+        {
+          question: 'How does delta encoding shrink sorted postings lists?',
+          answer: 'Instead of storing full 32-bit docIDs `[1000, 1003, 1009]`, store tiny gaps `[1000, 3, 6]`, which pack tightly into variable-byte or bit-packed blocks.',
+        },
+      ],
+      relatedLessonIds: ['LES-124'],
+      relatedQuestionIds: ['dsa-0005'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0008',
+    slug: 'geohash-boundary-seam-neighbor-expansion',
+    title: 'Fixing the Geohash Boundary-Edge Miss Bug',
+    prompt: 'Two coffee shops sit 50 meters apart yet fail to match using Geohash prefix filtering. Why does that happen and what exact lookup fixes it?',
+    subject: 'dsa',
+    topic: 'Hashing',
+    subtopic: 'Spatial Hashing',
+    difficulty: 'intermediate',
+    questionType: 'debugging',
+    requiredKnowledge: ['Geohash', 'Z-order curves', 'Haversine'],
+    companies: ['uber', 'airbnb', 'google', 'amazon'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Geohash maps 2D space onto a 1D Z-order curve string. Two points sitting inches apart on opposite sides of a grid cell boundary (such as the equator or prime meridian) can have completely different prefixes. Fix it by expanding the lookup to the target cell plus all 8 surrounding neighbor cells, then refining candidates with exact spherical Haversine distance.',
+      simpleExplanation: 'Think of ZIP codes or street borders. Two houses right across the road from each other belong to different ZIP codes. If you only search inside your own ZIP code, you miss your neighbor directly across the street. Checking your cell plus all 8 touching border cells fixes it completely.',
+      technicalExplanation: 'Geohash interleaves longitude and latitude bisection bits into a Base32 string. Prefix truncation works great for grouping inside one rectangle, yet fails sharply across recursive split lines (worst case at `0 deg` latitude or `0 deg` longitude where the very first characters diverge completely). Every proximity query must therefore compute the 9-cell neighborhood (center + N/S/E/W/NE/NW/SE/SW) at the precision matching the desired radius, deduplicate fetched candidates, and discard corner false positives using Haversine or PostGIS geography distance.',
+      realWorldExample: 'Nearby clinic search across Greenwich (`lon 0.000`) failed silently until neighbor-cell expansion replaced single-prefix SQL `LIKE "u10%"` queries.',
+      commonMistakes: [
+        'Querying only `WHERE geohash LIKE :prefix%` without checking the 8 neighboring cells.',
+        'Skipping final Haversine filtering and returning diagonal corner points outside the requested radius.',
+      ],
+      edgeCases: [
+        'Near the poles or the 180-degree antimeridian, longitude wraps around and cell widths distort sharply; consider S2 or H3 spherical grids instead.',
+      ],
+      interviewReadyAnswer: 'Adjacent points across a Z-order seam diverge completely in Geohash prefix characters. Always fetch the target cell plus all 8 neighboring cells at an appropriate precision, then apply exact Haversine distance filtering to drop corner false positives.',
+      followUps: [
+        {
+          question: 'How does Uber H3 improve over Geohash for radius rings?',
+          answer: 'Hexagons have 6 equidistant neighbors rather than 4 edge + 4 farther diagonal square neighbors, making k-ring expansion more uniform.',
+        },
+        {
+          question: 'Why avoid raw Euclidean distance on latitude/longitude degrees?',
+          answer: 'Degrees of longitude shrink toward the poles proportionally to `cos(latitude)`, causing large east-west errors at mid and high latitudes.',
+        },
+      ],
+      relatedLessonIds: ['LES-125'],
+      relatedQuestionIds: ['hld-0003'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0009',
+    slug: 'levenshtein-edit-distance-fuzzy-search',
+    title: 'Fuzzy Search and Levenshtein Edit Distance Optimization',
+    prompt: 'How do search engines compute edit distance for typo tolerance, and why is naive O(N * L * M) Levenshtein scanning across an entire dictionary too slow?',
+    subject: 'dsa',
+    topic: 'Dynamic Programming',
+    subtopic: 'String Matching',
+    difficulty: 'intermediate',
+    questionType: 'algorithm',
+    requiredKnowledge: ['Dynamic programming', 'Tries / FST'],
+    companies: ['google', 'amazon', 'meta', 'shopify'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Levenshtein distance counts minimum single-character insertions, deletions, or substitutions via dynamic programming in O(L * M) time (O(min(L, M)) space with two rows). Running it against millions of vocabulary terms per keystroke is far too slow; Lucene compiles a Levenshtein automaton and intersects it directly with a compact Finite State Transducer (FST) term dictionary in sub-millisecond time.',
+      simpleExplanation: 'Instead of comparing a misspelled word against every single word in a giant dictionary one by one, the search engine turns the typo rule into a tiny maze and walks only the matching letter paths inside its alphabetical index tree, ignoring 99.9 percent of unrelated words immediately.',
+      technicalExplanation: 'With bounded edit distance `d` (typically 1 or 2), naive DP skips length differences exceeding `d` trivially, yet scanning 5 million distinct dictionary terms still burns milliseconds per query. Modern search engines (Lucene, Elasticsearch, OpenSearch) build a deterministic Levenshtein automaton for `(query, maxEdits)` and traverse the sorted term dictionary FST in lockstep, pruning entire prefixes instantly whenever the automaton enters a rejecting dead state. Adding `prefix_length >= 1` (requiring exact first letter) reduces branching exponentially while still catching most real typos.',
+      realWorldExample: 'E-commerce autocomplete combines edge n-grams for clean prefix typing with Damerau-Levenshtein fuzziness (counting adjacent transpositions like `"serach"` -> `"search"` as distance 1).',
+      codeExample: {
+        language: 'typescript',
+        title: 'Space-optimized Levenshtein edit distance',
+        code: `function editDistance(a: string, b: string): number {
+  const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const temp = dp[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      prev = temp;
+    }
+  }
+  return dp[b.length];
+}
+
+console.log(editDistance('serch', 'search'));`,
+        expectedOutput: '1',
+        explanation: 'Keeps only one rolling DP row representing deletions, insertions, and substitutions to compute minimum edit count.',
+        complexity: 'Time: O(L * M). Space: O(M).',
+        edgeCases: ['Early exit immediately when |L - M| exceeds maxEdits.'],
+      },
+      commonMistakes: [
+        'Allowing `editDistance = 2` on short 2- or 3-letter acronyms, returning wildly unrelated matches.',
+        'Forgetting adjacent character transpositions (Damerau-Levenshtein vs plain Levenshtein).',
+      ],
+      edgeCases: [
+        'High fuzziness with Unicode scripts or large dictionaries can expand to thousands of terms; cap `max_expansions` strictly (for example 50).',
+      ],
+      interviewReadyAnswer: 'Compute pairwise edit distance with space-optimized DP (`O(min(L, M))` space). In production search dictionaries, intersect a Levenshtein automaton directly against the sorted FST term index with small `maxEdits` (1 or 2), `prefix_length`, and `max_expansions` to avoid scanning unrelated terms.',
+      followUps: [
+        {
+          question: 'How does Damerau-Levenshtein differ from standard Levenshtein?',
+          answer: 'Damerau-Levenshtein treats swapping two adjacent characters (for example `"hte"` -> `"the"`) as 1 edit instead of 2, matching common keyboard typos better.',
+        },
+        {
+          question: 'Why enforce `prefix_length >= 1` on fuzzy queries?',
+          answer: 'Users rarely mistype the very first character, and fixing it cuts the search automaton branch factor dramatically on the first dictionary level.',
+        },
+      ],
+      relatedLessonIds: ['LES-124'],
+      relatedQuestionIds: ['dsa-0007'],
+      references: [],
+    },
+  },
 ];
