@@ -241,3 +241,13 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Store the 20-course Cybersecurity Engineering programme under `src/data/cybersecurity/` split into a dedicated Vite manual chunk (`cybersecurity-data`, `166.44 kB`), keeping `src/data/lessons-v2/shards/` strictly canonical with Step 03 (`126 / 160` published, `0` errors). Expose all 30 interactive labs inside `CyberLabsSuite` via a track switcher inside `LabsView` (`44` core + `30` cybersecurity) and expose the 20 courses, 15 projects, 20 case studies, 34 diagrams, and 31 glossary entries inside a lazy `Cybersecurity` tab in `CurriculumView`. Keep 15 runnable zero-dependency security projects in `examples/security-projects/` (`86 / 86` total tests passing) and expand `src/data/qbank/shards/security.ts` from `3 -> 21` validated 15-section answers (`119` total).
 - **Alternatives considered:** Appending `CYB-*` entries directly into `curriculum-data.json` (rejected: alters Step 03 canonical DAG baseline). Cramming 30 additional pills into the existing 44-item `LAB_CATALOG` tablist (rejected: hurts mobile/desktop navigation clarity).
 - **Consequences:** Zero Step 03 schema drift, `index` chunk stays at `420.35 kB`, all 111 Vitest tests and 86 standalone example project tests pass, and local commits remain unpushed awaiting user authorization.
+
+---
+
+## ADR-025: Dedicated Lazy-Loaded SRE Programme Chunk (`src/data/sre/`)
+
+- **Status:** Accepted (Step 15)
+- **Context:** Step 15 adds 20 SRE courses (`SRE-01..20`), 30 interactive reliability labs, 15 standalone modules, 20 case studies, 33 diagrams, 27 glossary terms, and expanded SRE QBank answers without duplicating Step 03 `CRS-28` (`LES-110..113`) or inflating the startup bundle.
+- **Decision:** Mirror `ADR-024` by storing the SRE programme under `src/data/sre/` split into its own Vite manual chunk (`sre-data`, `110.46 kB`). Add pure math/simulation engine `src/domain/sre-sim-engines.ts`, expose all 30 labs inside `SreLabsSuite` via a track switcher inside `LabsView` (`44 core + 30 cyber + 30 SRE = 104`), expose the curriculum inside a lazy `SRE (20 Courses)` tab in `CurriculumView`, add 15 modules in `examples/sre-projects/`, and expand `src/data/qbank/shards/sre.ts` from `3 -> 15` validated answers (`131` total).
+- **Alternatives considered:** Appending `SRE-*` courses into `curriculum-data.json` (rejected: violates Step 03 canonical DAG baseline).
+- **Consequences:** Zero schema drift, `index` stays at `421.43 kB`, `119 / 119` Vitest tests (`29 / 29` files) and `89 / 89` standalone node tests (`101` modules) pass, clean Vite build in `2.56 s`. Local commits only (not pushed).
