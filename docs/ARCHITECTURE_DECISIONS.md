@@ -181,3 +181,13 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Extend canonical Step 03 IDs with **4 newly completed courses** (`CRS-18`, `CRS-19`, `CRS-20`, `CRS-29` -> `14` new 16-section lessons) alongside Step 05 `CRS-16..17`. Keep 8 zero-dependency tested backend reference services in `examples/backend-projects/` (`npm run test:examples` -> `20 / 20`). Add `http-dns-lab` and `auth-browser-lab` browser labs (`LAB_CATALOG` `16 -> 18`).
 - **Alternatives considered:** Duplicating `CRS-16`/`CRS-17` courses (rejected: violates `ADR-015`).
 - **Consequences:** Clean `26 / 39` completed courses (`106 / 160` published lessons), `102 / 106` runtime-verified code examples, and `18` interactive labs.
+
+---
+
+## ADR-019: Canonical Step 09 Scalability, Cloud Multi-Region & SRE Programme
+
+- **Status:** Accepted (Step 09)
+- **Context:** Step 09 spans scalability, capacity estimation, Little/Amdahl/tail latency, Redis/caching/stampedes, CDNs, load balancing, traffic control, multi-region cloud architecture, observability, SLOs, postmortems, and chaos engineering. Earlier pillars (`CRS-05`, `CRS-17`, `CRS-19`, `CRS-21`, `CRS-22`) were already complete.
+- **Decision:** Extend canonical Step 03 IDs with **3 newly completed courses** (`CRS-23`, `CRS-25`, `CRS-28` -> `10` new 16-section lessons) plus pure tested math engine `src/domain/scalability-math.ts`, 8 tested scalability projects (`examples/scalability-projects/`), and 2 interactive browser labs (`capacity-tail-lab`, `stampede-cdn-lab` -> `20` total).
+- **Alternatives considered:** Half-completing `CRS-37`/`CRS-38` case study courses (rejected: keep courses cleanly `100%` complete or honestly `not_started`).
+- **Consequences:** Clean `29 / 39` completed courses (`116 / 160` published lessons), `44` honestly `not_started`, `20` interactive labs, and `28 / 28` standalone tested projects.
