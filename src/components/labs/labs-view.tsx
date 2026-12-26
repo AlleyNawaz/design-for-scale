@@ -24,13 +24,18 @@ import { DsPartitionReplicationLab } from './ds-partition-replication-lab';
 import { DsRaftElectionLab } from './ds-raft-election-lab';
 import { DsRetryDeliveryLogLab } from './ds-retry-delivery-log-lab';
 import { DsTwoPcSagaLab } from './ds-2pc-saga-lab';
+import { DockerLayersCgroupsLab } from './docker-layers-cgroups-lab';
 import { DsaHashingLab } from './dsa-hashing-lab';
 import { EdaEcommerceFlowLab } from './eda-ecommerce-flow-lab';
 import { EventSourcingCqrsLab } from './event-sourcing-cqrs-lab';
+import { GitHistoryCicdLab } from './git-history-cicd-lab';
 import { GitRefactoringLab } from './git-refactoring-lab';
 import { HttpDnsLab } from './http-dns-lab';
+import { IacAnsibleGitopsLab } from './iac-ansible-gitops-lab';
+import { K8sOpsRbacLab } from './k8s-ops-rbac-lab';
 import { KafkaPartitionsGroupsLab } from './kafka-partitions-groups-lab';
 import { KafkaProducerReplicationLab } from './kafka-producer-replication-lab';
+import { LinuxPermsSystemdLab } from './linux-perms-systemd-lab';
 import { LoadBalancingLab } from './load-balancing-lab';
 import { MessageQueueLab } from './message-queue-lab';
 import { MqPubSubDlqLab } from './mq-pubsub-dlq-lab';
@@ -43,6 +48,7 @@ import { SqlMvccLab } from './sql-mvcc-lab';
 import { StampedeCdnLab } from './stampede-cdn-lab';
 import { StorageShardingLab } from './storage-sharding-lab';
 import { StreamWindowsOutboxLab } from './stream-windows-outbox-lab';
+import { SupplyChainDoraLab } from './supply-chain-dora-lab';
 
 export function LabsView({
   activeLabId,
@@ -169,6 +175,12 @@ export function LabsView({
           {meta.id === 'cloud-storage-db' ? <CloudStorageDbLab /> : null}
           {meta.id === 'cloud-iac-finops' ? <CloudIacFinopsLab /> : null}
           {meta.id === 'cloud-dr-multicloud' ? <CloudDrMulticloudLab /> : null}
+          {meta.id === 'linux-perms-systemd' ? <LinuxPermsSystemdLab /> : null}
+          {meta.id === 'git-history-cicd' ? <GitHistoryCicdLab /> : null}
+          {meta.id === 'docker-layers-cgroups' ? <DockerLayersCgroupsLab /> : null}
+          {meta.id === 'k8s-ops-rbac' ? <K8sOpsRbacLab /> : null}
+          {meta.id === 'iac-ansible-gitops' ? <IacAnsibleGitopsLab /> : null}
+          {meta.id === 'supply-chain-dora' ? <SupplyChainDoraLab /> : null}
         </section>
       </div>
     </div>

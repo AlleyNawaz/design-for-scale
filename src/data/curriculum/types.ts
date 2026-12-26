@@ -55,7 +55,13 @@ export type LabId =
   | 'cloud-az-autoscale'
   | 'cloud-storage-db'
   | 'cloud-iac-finops'
-  | 'cloud-dr-multicloud';
+  | 'cloud-dr-multicloud'
+  | 'linux-perms-systemd'
+  | 'git-history-cicd'
+  | 'docker-layers-cgroups'
+  | 'k8s-ops-rbac'
+  | 'iac-ansible-gitops'
+  | 'supply-chain-dora';
 
 export interface MisconceptionItem {
   myth: string;

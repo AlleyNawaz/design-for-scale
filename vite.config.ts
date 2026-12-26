@@ -18,6 +18,14 @@ export default defineConfig({
           if (id.includes('/src/data/roadmap/')) return 'roadmap-data';
           if (id.includes('/src/data/curriculum/')) return 'curriculum-data';
           if (
+            id.includes('/src/data/distributed-systems/') ||
+            id.includes('/src/data/messaging/') ||
+            id.includes('/src/data/cloud/') ||
+            id.includes('/src/data/devops/')
+          ) {
+            return 'reference-libraries';
+          }
+          if (
             id.includes('node_modules/@base-ui/react') ||
             id.includes('node_modules/cmdk') ||
             id.includes('node_modules/sonner') ||
