@@ -1,3 +1,7 @@
+import { AI_CASE_STUDIES_20 } from '@/data/ai-ml/case-studies';
+import { AI_GLOSSARY_40 } from '@/data/ai-ml/glossary';
+import { AI_ML_LAB_SPECS } from '@/data/ai-ml/labs';
+import { AI_PROJECTS_29 } from '@/data/ai-ml/projects';
 import { DEEP_CASE_STUDIES } from '@/data/case-studies-deep';
 import { CLOUD_CASE_STUDIES_20, CLOUD_CERT_PATHS, CLOUD_CONCEPTS_35, CLOUD_GLOSSARY_53 } from '@/data/cloud/reference';
 import { CYBER_CASE_STUDIES_20 } from '@/data/cybersecurity/case-studies';
@@ -611,6 +615,34 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
     if (score > 0) {
       results.push({ id: `sirglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `Search & Geo Glossary · ${g.definition}`, score, targetId: g.lessonRef });
+    }
+  }
+
+  for (const lab of AI_ML_LAB_SPECS) {
+    const score = scoreField(lab.title, tokens, 5.8) + scoreField(lab.objective, tokens, 2.2);
+    if (score > 0) {
+      results.push({ id: `ailab:${lab.id}`, kind: 'lab', title: `${lab.title} (AI/ML)`, subtitle: `AI/ML lab · ${lab.courseId}`, score, targetId: 'capacity-tail-lab' });
+    }
+  }
+
+  for (const proj of AI_PROJECTS_29) {
+    const score = scoreField(proj.title, tokens, 5.2) + scoreField(proj.problemStatement, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `aiproj:${proj.id}`, kind: 'case-study', title: `${proj.title} (AI Project)`, subtitle: `AI/ML project · ${proj.courseId}`, score, targetId: 'LES-127' });
+    }
+  }
+
+  for (const cs of AI_CASE_STUDIES_20) {
+    const score = scoreField(cs.title, tokens, 5.4) + scoreField(cs.problem, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `aics:${cs.id}`, kind: 'case-study', title: cs.title, subtitle: `${cs.sourceType === 'publicly_documented_architecture' ? 'Public architecture' : 'Simulation'} · ${cs.problem}`, score, targetId: 'LES-128' });
+    }
+  }
+
+  for (const g of AI_GLOSSARY_40) {
+    const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `aiglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `AI/ML Glossary · ${g.definition}`, score, targetId: g.lessonRef });
     }
   }
 

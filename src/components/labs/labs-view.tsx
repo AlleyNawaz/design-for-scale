@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import clsx from 'clsx';
-import { ArrowRight, Activity, BookOpen, CheckCircle2, Database, Search, Shield } from 'lucide-react';
+import { ArrowRight, Activity, BookOpen, CheckCircle2, Cpu, Database, Search, Shield } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LAB_CATALOG } from '@/data/curriculum/paths';
+import { AI_ML_LAB_SPECS } from '@/data/ai-ml/labs';
 import { CYBER_LAB_SPECS } from '@/data/cybersecurity/labs';
 import { DE_LAB_SPECS } from '@/data/data-engineering/labs';
 import { SEARCH_IR_LAB_SPECS } from '@/data/search-ir/labs';
 import { SRE_LAB_SPECS } from '@/data/sre/labs';
 import type { LabId } from '@/data/curriculum/types';
 import { useLearning } from '@/state/learning-store';
+import { AiMlLabsSuite } from './ai-ml-labs-suite';
 import { AuthBrowserLab } from './auth-browser-lab';
 import { BTreeAcidLab } from './btree-acid-lab';
 import { CachingLab } from './caching-lab';
@@ -69,7 +71,7 @@ export function LabsView({
   onOpenLesson: (lessonId: string) => void;
 }) {
   const { completedLabs, toggleLabCompleted } = useLearning();
-  const [track, setTrack] = useState<'core' | 'cyber' | 'sre' | 'de' | 'sir'>('core');
+  const [track, setTrack] = useState<'core' | 'cyber' | 'sre' | 'de' | 'sir' | 'ai'>('core');
   const meta = LAB_CATALOG.find((l) => l.id === activeLabId) ?? LAB_CATALOG[0];
   const isDone = completedLabs.includes(meta.id);
 
@@ -82,7 +84,7 @@ export function LabsView({
               Interactive visual learning labs
             </h1>
             <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[68ch]">
-              {LAB_CATALOG.length} core systems, {CYBER_LAB_SPECS.length} cybersecurity, {SRE_LAB_SPECS.length} SRE, {DE_LAB_SPECS.length} data engineering, and {SEARCH_IR_LAB_SPECS.length} search &amp; geo labs ({LAB_CATALOG.length + CYBER_LAB_SPECS.length + SRE_LAB_SPECS.length + DE_LAB_SPECS.length + SEARCH_IR_LAB_SPECS.length} interactive simulations total).
+              {LAB_CATALOG.length} core, {CYBER_LAB_SPECS.length} cyber, {SRE_LAB_SPECS.length} SRE, {DE_LAB_SPECS.length} data, {SEARCH_IR_LAB_SPECS.length} search &amp; geo, and {AI_ML_LAB_SPECS.length} AI/ML labs ({LAB_CATALOG.length + CYBER_LAB_SPECS.length + SRE_LAB_SPECS.length + DE_LAB_SPECS.length + SEARCH_IR_LAB_SPECS.length + AI_ML_LAB_SPECS.length} interactive simulations total).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
@@ -105,6 +107,10 @@ export function LabsView({
               <Search className="h-3.5 w-3.5" />
               <span>Search ({SEARCH_IR_LAB_SPECS.length})</span>
             </Button>
+            <Button size="sm" variant={track === 'ai' ? 'primary' : 'secondary'} onClick={() => setTrack('ai')}>
+              <Cpu className="h-3.5 w-3.5" />
+              <span>AI/ML ({AI_ML_LAB_SPECS.length})</span>
+            </Button>
             <Badge tone="ok" className="font-mono-tabular">
               {completedLabs.length} / {LAB_CATALOG.length} core done
             </Badge>
@@ -119,6 +125,8 @@ export function LabsView({
           <DeLabsSuite onOpenLesson={onOpenLesson} />
         ) : track === 'sir' ? (
           <SearchIrLabsSuite onOpenLesson={onOpenLesson} />
+        ) : track === 'ai' ? (
+          <AiMlLabsSuite onOpenLesson={onOpenLesson} />
         ) : (
           <>
         {/* Lab selector strip */}
