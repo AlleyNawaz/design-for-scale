@@ -21,6 +21,10 @@ import { SRE_CASE_STUDIES_20 } from '@/data/sre/case-studies';
 import { SRE_GLOSSARY } from '@/data/sre/glossary';
 import { SRE_LAB_SPECS } from '@/data/sre/labs';
 import { SRE_PROJECTS_15 } from '@/data/sre/projects';
+import { TESTING_CASE_STUDIES_20 } from '@/data/testing/case-studies';
+import { TESTING_GLOSSARY_45 } from '@/data/testing/glossary';
+import { TESTING_LAB_SPECS } from '@/data/testing/labs';
+import { TESTING_PROJECTS_27 } from '@/data/testing/projects';
 import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } from '@/data/messaging/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
@@ -643,6 +647,34 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
     if (score > 0) {
       results.push({ id: `aiglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `AI/ML Glossary · ${g.definition}`, score, targetId: g.lessonRef });
+    }
+  }
+
+  for (const lab of TESTING_LAB_SPECS) {
+    const score = scoreField(lab.title, tokens, 5.8) + scoreField(lab.objective, tokens, 2.2);
+    if (score > 0) {
+      results.push({ id: `qalab:${lab.id}`, kind: 'lab', title: `${lab.title} (Testing)`, subtitle: `Testing & QE lab · ${lab.courseId}`, score, targetId: 'git-history-cicd' });
+    }
+  }
+
+  for (const proj of TESTING_PROJECTS_27) {
+    const score = scoreField(proj.title, tokens, 5.2) + scoreField(proj.problemStatement, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `qaproj:${proj.id}`, kind: 'case-study', title: `${proj.title} (QA Project)`, subtitle: `Testing & QE project · ${proj.courseId}`, score, targetId: 'LES-053' });
+    }
+  }
+
+  for (const cs of TESTING_CASE_STUDIES_20) {
+    const score = scoreField(cs.title, tokens, 5.4) + scoreField(cs.problem, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `qacs:${cs.id}`, kind: 'case-study', title: cs.title, subtitle: `${cs.sourceType === 'publicly_documented_practice' ? 'Public practice' : 'Simulation'} · ${cs.problem}`, score, targetId: 'LES-053' });
+    }
+  }
+
+  for (const g of TESTING_GLOSSARY_45) {
+    const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `qaglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `Testing Glossary · ${g.definition}`, score, targetId: g.lessonRef });
     }
   }
 

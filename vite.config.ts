@@ -40,6 +40,9 @@ export default defineConfig({
           if (id.includes('/src/data/ai-ml/')) {
             return 'ai-ml-data';
           }
+          if (id.includes('/src/data/testing/')) {
+            return 'testing-data';
+          }
           if (
             id.includes('node_modules/@base-ui/react') ||
             id.includes('node_modules/cmdk') ||

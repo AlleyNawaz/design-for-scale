@@ -1,0 +1,42 @@
+import type { TestingProject } from './types';
+
+const PROJ: Array<[number, string, string, string, TestingProject['difficulty'], string, string]> = [
+  [1, 'Core Testing', 'Complete Web App Test Plan', 'QA-04', 'Beginner', 'Validate testable requirements, entry/exit criteria, and risk score.', 'examples/testing-projects/01-test-plan-scorer.mjs'],
+  [2, 'Core Testing', 'Manual Defect Reporting Suite', 'QA-07', 'Beginner', 'Validate bug reports for required repro, env, severity, and redaction.', 'examples/testing-projects/02-bug-report-validator.mjs'],
+  [3, 'Core Testing', 'Minimal Unit Testing Runner', 'QA-08', 'Beginner', 'Run AAA test cases with structured pass/fail assertion summary.', 'examples/testing-projects/03-mini-test-runner.mjs'],
+  [4, 'Core Testing', 'TDD Cart Pricing Engine', 'QA-08', 'Beginner', 'Apply Red-Green-Refactor rules to cart discounts and tax.', 'examples/testing-projects/04-tdd-cart.mjs'],
+  [5, 'Core Testing', 'REST API Integration Verifier', 'QA-10', 'Intermediate', 'Verify happy and negative status codes across simulated routes.', 'examples/testing-projects/05-api-integration.mjs'],
+  [6, 'Core Testing', 'Database Constraint Tester', 'QA-12', 'Intermediate', 'Check NOT NULL, UNIQUE, and FK integrity rules.', 'examples/testing-projects/06-db-constraints.mjs'],
+  [7, 'Automation', 'Automated API Schema Checker', 'QA-11', 'Intermediate', 'Validate API JSON responses against required field contracts.', 'examples/testing-projects/07-api-schema-check.mjs'],
+  [8, 'Automation', 'Accessible Locator Helper', 'QA-13', 'Beginner', 'Prefer role/label selectors and flag brittle XPath/nth-child.', 'examples/testing-projects/08-locator-auditor.mjs'],
+  [9, 'Automation', 'E2E E-Commerce Journey Harness', 'QA-14', 'Intermediate', 'Verify multi-step search -> cart -> checkout state machine.', 'examples/testing-projects/09-e2e-checkout-flow.mjs'],
+  [10, 'Automation', 'Cross-Browser Matrix Planner', 'QA-23', 'Beginner', 'Build risk-weighted engine x viewport test matrix.', 'examples/testing-projects/10-browser-matrix.mjs'],
+  [11, 'Automation', 'Visual Diff Masking Helper', 'QA-24', 'Intermediate', 'Mask dynamic timestamps before computing pixel match ratio.', 'examples/testing-projects/11-visual-diff-mask.mjs'],
+  [12, 'Automation', 'Microservice Contract Verifier', 'QA-15', 'Intermediate', 'Verify consumer required fields exist in provider payload.', 'examples/testing-projects/12-contract-verify.mjs'],
+  [13, 'Automation', 'Property-Based Sort Checker', 'QA-16', 'Intermediate', 'Assert length, multiset, and ordering across random arrays.', 'examples/testing-projects/13-property-sort.mjs'],
+  [14, 'Automation', 'Mutation Score Evaluator', 'QA-17', 'Advanced', 'Run mutant operators against test suite asserting score.', 'examples/testing-projects/14-mutation-score.mjs'],
+  [15, 'Advanced QE', 'Workload Load Model Calculator', 'QA-19', 'Intermediate', 'Compute expected RPS and cycle time from VUs and think time.', 'examples/testing-projects/15-load-model.mjs'],
+  [16, 'Advanced QE', 'Latency Percentile Aggregator', 'QA-19', 'Intermediate', 'Calculate exact p50, p95, p99, and max latency metrics.', 'examples/testing-projects/16-latency-percentiles.mjs'],
+  [17, 'Advanced QE', 'WCAG Contrast Accessibility Gate', 'QA-22', 'Beginner', 'Verify foreground/background RGB pairs pass AA (>=4.5:1).', 'examples/testing-projects/17-wcag-contrast.mjs'],
+  [18, 'Advanced QE', 'Authorized Security Control Check', 'QA-21', 'Intermediate', 'Validate cross-tenant 403 and CSP/HSTS headers safely.', 'examples/testing-projects/18-authz-header-check.mjs'],
+  [19, 'Advanced QE', 'Data Pipeline Quality Gate', 'QA-31', 'Intermediate', 'Assert uniqueness, freshness, and positive revenue amounts.', 'examples/testing-projects/19-data-quality-gate.mjs'],
+  [20, 'Advanced QE', 'CI/CD Quality Gate Runner', 'QA-27', 'Intermediate', 'Block merges failing coverage, mutation, vuln, or p95 SLAs.', 'examples/testing-projects/20-cicd-quality-gate.mjs'],
+  [21, 'Production QE', 'Flaky Test Detector', 'QA-28', 'Intermediate', 'Compute flaky percentages and flag >=2% quarantine candidates.', 'examples/testing-projects/21-flaky-detector.mjs'],
+  [22, 'Production QE', 'Distributed Event Idempotency Test', 'QA-29', 'Advanced', 'Deliver duplicate/out-of-order events asserting single ledger write.', 'examples/testing-projects/22-event-idempotency.mjs'],
+  [23, 'Production QE', 'Chaos Experiment Safety Validator', 'QA-30', 'Advanced', 'Require hypothesis, blast radius, and abort metric before run.', 'examples/testing-projects/23-chaos-validator.mjs'],
+  [24, 'Production QE', 'ML Leakage & Drift Checker', 'QA-32', 'Intermediate', 'Verify train/test IDs do not overlap and flag PSI >= 0.25.', 'examples/testing-projects/24-ml-leakage-check.mjs'],
+  [25, 'Production QE', 'RAG Evaluation Assertion Suite', 'QA-32', 'Intermediate', 'Check chunk Recall@K and citation presence independently.', 'examples/testing-projects/25-rag-eval-suite.mjs'],
+  [26, 'Production QE', 'AI Agent Tool Guardrail Tester', 'QA-32', 'Advanced', 'Verify allowlist blocks bash and step cap halts loops.', 'examples/testing-projects/26-agent-guard-test.mjs'],
+  [27, 'Production QE', 'Enterprise QE Scorecard', 'QA-35', 'Advanced', 'Compute defect escape rate and overall release readiness.', 'examples/testing-projects/27-qe-scorecard.mjs'],
+];
+
+export const TESTING_PROJECTS_27: TestingProject[] = PROJ.map(([number, category, title, courseId, difficulty, problemStatement, testedExampleFile]) => ({
+  id: `qa-proj-${String(number).padStart(2, '0')}`,
+  number,
+  category,
+  title,
+  courseId,
+  difficulty,
+  problemStatement,
+  testedExampleFile,
+}));
