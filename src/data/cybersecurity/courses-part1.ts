@@ -1,0 +1,382 @@
+import type { CyberCourse } from './types';
+
+export const CYBER_COURSES_PART1: CyberCourse[] = [
+  {
+    id: 'CYB-01',
+    number: 1,
+    title: 'Cybersecurity Foundations and Security Engineering',
+    level: 'Beginner',
+    estimatedHours: 10,
+    summary: 'Establishes core security engineering principles, CIA triad, authenticity, non-repudiation, controls, Zero Trust, defense in depth, and governance lifecycle.',
+    prerequisites: ['Basic computing and HTTP awareness'],
+    pairedCoreLessons: ['LES-114'],
+    pairedLabIds: ['cyb-lab-01'],
+    standardsReferenced: ['NIST CSF 2.0', 'NIST SP 800-160'],
+    dedupNote: 'Extends LES-114 quick STRIDE intro into full information security taxonomy, control families, and engineering lifecycle.',
+    modules: [
+      {
+        id: 'CYB-01-M1',
+        title: 'Security Properties and Risk Concepts',
+        lessons: [
+          {
+            id: 'CYB-01-L01',
+            title: 'Information Security, CIA Triad, Authenticity and Non-Repudiation',
+            minutes: 45,
+            summary: 'Distinguishes information security from cybersecurity and defines confidentiality, integrity, availability, authenticity, accountability, and non-repudiation.',
+            whyItMatters: 'Equating security solely with encryption leaves systems wide open to silent tampering, fraud, and denial-of-service outages.',
+            objectives: [
+              'Classify any real engineering control by Confidentiality, Integrity, or Availability impact.',
+              'Explain why non-repudiation relies on immutable audit trails and digital signatures.',
+            ],
+            keyTerms: [
+              { term: 'Information Security', meaning: 'Protection of data in all forms including paper, processes, and digital assets.' },
+              { term: 'Cybersecurity', meaning: 'Subset focused on protecting digital systems, networks, applications, and electronic data.' },
+              { term: 'Non-repudiation', meaning: 'Proof linking an action to a verified actor so it cannot credibly be denied later.' },
+            ],
+            explanation: [
+              'Confidentiality ensures only authorized actors read data. Integrity ensures data and code are not altered without authorization. Availability ensures authorized users can access services reliably.',
+              'Threats represent potential harmful events, vulnerabilities are weaknesses, exploits are methods abusing weaknesses, and risk combines likelihood with business impact.',
+            ],
+            mechanisms: [
+              'Encrypt data at rest/transit for confidentiality; verify HMACs/AEAD tags/signatures for integrity; add redundancy, rate limits, and tested backups for availability.',
+              'Bind every privileged mutation to an authenticated actor inside append-only audit logs for accountability and non-repudiation.',
+            ],
+            unsafeVsSafe: {
+              label: 'Balancing CIA on an order API',
+              unsafe: 'Encrypt database columns but allow unauthenticated DELETE and keep zero backups.',
+              safe: 'Combine TLS + least-privilege authz + HMAC/integrity checks + immutable audit logs + tested backups.',
+              whySafeWorks: 'Covers Confidentiality, Integrity, Availability, and Accountability together instead of relying on one control.',
+            },
+            preventionAndTesting: ['Map every critical endpoint to at least one control per CIA pillar.', 'Verify backup restoration regularly, not just backup creation.'],
+            exercise: {
+              prompt: 'Classify MFA, checksums, and multi-AZ failover across CIA pillars and control types (preventive/detective/recovery).',
+              solution: 'MFA: Confidentiality/Integrity (preventive technical). Checksums: Integrity (detective technical). Multi-AZ failover: Availability (corrective/recovery technical).',
+            },
+            quiz: {
+              question: 'Which property ensures an administrator cannot plausibly deny deleting a production ledger record?',
+              options: ['Availability', 'Non-repudiation', 'Compression', 'Caching'],
+              correctIndex: 1,
+              explanation: 'Non-repudiation binds verified identity to tamper-evident audit records.',
+            },
+            interviewPrompt: 'Give one real failure mode each for Confidentiality, Integrity, and Availability in a banking platform.',
+            references: [{ title: 'NIST Cybersecurity Framework 2.0', url: 'https://www.nist.gov/cyberframework', }],
+          },
+          {
+            id: 'CYB-01-L02',
+            title: 'Security Controls, Defense in Depth, Least Privilege and Zero Trust',
+            minutes: 50,
+            summary: 'Applies administrative, technical, and physical controls plus preventive, detective, corrective, and recovery layers around security boundaries.',
+            whyItMatters: 'Single-layer perimeter defenses fail immediately when one credential leaks or one internet-facing service has a bug.',
+            objectives: [
+              'Combine preventive, detective, corrective, and recovery controls across administrative, technical, and physical layers.',
+              'Apply secure defaults, fail-safe defaults, separation of duties, and Zero Trust assumptions.',
+            ],
+            keyTerms: [
+              { term: 'Fail-safe defaults', meaning: 'Deny access whenever identity, policy lookup, or error state is uncertain.' },
+              { term: 'Separation of duties', meaning: 'Split sensitive workflows across multiple roles so no single actor can abuse end-to-end.' },
+              { term: 'Zero Trust', meaning: 'Never trust network location alone; verify identity, device, and policy on every request.' },
+            ],
+            explanation: [
+              'Security boundaries separate domains with different trust levels (internet, DMZ, app, database, admin). Attack surfaces equal the sum of all reachable inputs, APIs, ports, dependencies, and identities.',
+              'Policies define mandatory intent, standards define required technical baselines, and governance ensures ownership, metrics, and risk-based prioritization throughout the security engineering lifecycle.',
+            ],
+            mechanisms: [
+              'Stack independent layers (WAF/rate limit, authn/authz, parameterized queries, RLS, audit logs, alerting) so bypassing one layer does not yield total compromise.',
+              'Fail closed on authorization errors (`catch { return 403; }`) instead of accidentally failing open.',
+            ],
+            unsafeVsSafe: {
+              label: 'Error-handling default on authz check',
+              unsafe: 'try { allow = checkPolicy(user); } catch { allow = true; }',
+              safe: 'try { allow = checkPolicy(user); } catch { allow = false; logAlert(); }',
+              whySafeWorks: 'Fail-safe default prevents policy-service outages from opening every endpoint.',
+            },
+            preventionAndTesting: ['Unit-test failure paths of authz middleware to confirm HTTP 403/503 deny behavior.'],
+            exercise: {
+              prompt: 'Design separation of duties for a corporate payroll transfer workflow.',
+              solution: 'Initiator drafts transfer, approver validates amount/recipient independently, and immutable audit service logs both identities with MFA.',
+            },
+            quiz: {
+              question: 'What does failing closed mean when an authorization service times out?',
+              options: ['Grant temporary admin access', 'Deny the request safely until policy can be verified', 'Bypass TLS', 'Disable audit logs'],
+              correctIndex: 1,
+              explanation: 'Fail-safe defaults always choose deny when verification cannot complete.',
+            },
+            interviewPrompt: 'Explain how Defense in Depth and Zero Trust complement each other in a microservices backend.',
+            references: [{ title: 'NIST SP 800-207 Zero Trust Architecture', url: 'https://csrc.nist.gov/publications/detail/sp/800-207/final' }],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'CYB-02',
+    number: 2,
+    title: 'Threat Modelling and Security Risk Assessment',
+    level: 'Intermediate',
+    estimatedHours: 14,
+    summary: 'Teaches structured risk discovery via DFDs, trust boundaries, STRIDE, PASTA, attack trees, abuse cases, risk treatment, and 6 domain walkthroughs.',
+    prerequisites: ['CYB-01'],
+    pairedCoreLessons: ['LES-114'],
+    pairedLabIds: ['cyb-lab-02', 'cyb-lab-03', 'cyb-lab-04', 'cyb-lab-05'],
+    standardsReferenced: ['OWASP Threat Modeling Process', 'NIST SP 800-30'],
+    dedupNote: 'Deepens LES-114 with PASTA, attack trees, abuse/misuse cases, risk scoring, maintenance, and 6 full domain walkthroughs.',
+    walkthroughs: [
+      { title: '1. Banking Application', summary: 'Double-entry ledger, transfer limits, step-up MFA, anti-replay idempotency keys.', keyControls: ['Dual control', 'Immutable audit', 'Strong tenant/account authz'] },
+      { title: '2. E-Commerce Platform', summary: 'Cart/checkout price integrity, promo abuse, inventory races, PSP webhook HMAC.', keyControls: ['Server-side pricing', 'Atomic DB updates', 'Webhook signature verification'] },
+      { title: '3. Multi-Tenant SaaS', summary: 'Tenant isolation across API, cache keys, queues, object storage, and SQL RLS.', keyControls: ['Tenant-scoped keys', 'PostgreSQL RLS', 'Cross-tenant negative tests'] },
+      { title: '4. Healthcare Information System', summary: 'Sensitive PHI confidentiality, break-glass emergency access, consent tracking.', keyControls: ['Encryption + KMS', 'Field-level audit', 'Strict retention & purpose limits'] },
+      { title: '5. Distributed Payment System', summary: 'PSP retries, outbox consistency, key rotation, PCI DSS scope minimization.', keyControls: ['Tokenization', 'Idempotency keys', 'mTLS internal links'] },
+      { title: '6. AI-Powered Application', summary: 'Direct/indirect prompt injection, RAG cross-tenant leakage, excessive tool agency.', keyControls: ['ACL-filtered RAG', 'Deterministic tool gates', 'Output encoding & token caps'] },
+    ],
+    modules: [
+      {
+        id: 'CYB-02-M1',
+        title: 'Structured Methodologies: DFD, STRIDE, PASTA and Attack Trees',
+        lessons: [
+          {
+            id: 'CYB-02-L01',
+            title: 'Threat Modelling Lifecycle, DFDs, STRIDE, PASTA and Abuse Cases',
+            minutes: 55,
+            summary: 'Runs the four-question threat modelling lifecycle (what are we building, what can go wrong, what will we do, did we do a good job).',
+            whyItMatters: 'Design flaws such as missing tenant boundaries or client-trusted prices cannot be patched cleanly by static code scanners.',
+            objectives: [
+              'Draw data flow diagrams with explicit external entities, processes, data stores, and trust boundaries.',
+              'Compare STRIDE (component threat checklist) with PASTA (risk-centric 7-stage business alignment).',
+            ],
+            keyTerms: [
+              { term: 'Abuse / Misuse Case', meaning: 'Story describing how an actor tries to subvert a legitimate feature goal.' },
+              { term: 'PASTA', meaning: 'Process for Attack Simulation and Threat Analysis aligning technical threats with business impact.' },
+              { term: 'Residual Risk', meaning: 'Risk remaining after planned mitigations are deployed.' },
+            ],
+            explanation: [
+              'Start threat modeling early during RFC/design review, enumerate assumptions openly, score likelihood and impact qualitatively, assign owners to mitigations, and revisit whenever endpoints, dependencies, or AI tools change.',
+              'Attack trees model a root undesired outcome broken down with OR gates (any single path suffices) and AND gates (all sub-conditions required), revealing the cheapest defensive wins.',
+            ],
+            mechanisms: [
+              'Every trust-boundary crossing inherits mandatory review questions for authn, authz, schema validation, encryption, logging, and rate limiting.',
+              'Document risk treatment explicitly: mitigate, avoid, transfer, or accept with named owner and review date.',
+            ],
+            unsafeVsSafe: {
+              label: 'Threat modeling cadence',
+              unsafe: 'Write a 40-page PDF once before launch and never update it again.',
+              safe: 'Keep lightweight living Markdown threat notes inside the repo updated on every architectural PR.',
+              whySafeWorks: 'Prevents silent drift when new webhooks, third-party APIs, or RAG tools ship.',
+            },
+            preventionAndTesting: ['Convert every high-risk threat finding into an automated negative test or security requirement in CI.'],
+            exercise: {
+              prompt: 'Name two trust boundaries and two STRIDE threats for an API importing user-provided avatar URLs.',
+              solution: 'Boundaries: User->API and API->Outbound Internet/VPC. Threats: Info Disclosure/SSRF (internal metadata fetch) and DoS (oversized download). Controls: HTTPS allowlist, DNS IP pinning blocking RFC1918/169.254, byte/timeout caps.',
+            },
+            quiz: {
+              question: 'In an attack tree, why does adding MFA convert a password branch into an AND gate?',
+              options: ['It hides the login page', 'Compromising the password alone is insufficient without the second factor', 'It lowers encryption strength', 'It replaces TLS'],
+              correctIndex: 1,
+              explanation: 'AND gates force every independent prerequisite to succeed.',
+            },
+            interviewPrompt: 'Walk through a complete threat model for a multi-tenant SaaS billing webhook endpoint.',
+            references: [{ title: 'OWASP Threat Modeling Process', url: 'https://owasp.org/www-community/Threat_Modeling_Process' }],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'CYB-03',
+    number: 3,
+    title: 'Cryptography Fundamentals and Mathematical Foundations',
+    level: 'Intermediate',
+    estimatedHours: 16,
+    summary: 'Covers symmetric/asymmetric encryption, Kerckhoffs principle, entropy, CSPRNGs, AEAD (AES-GCM, ChaCha20-Poly1305), RSA, ECC, ECDH, Ed25519, SHA-2/3, HMAC, HKDF, Argon2id, scrypt, bcrypt, PBKDF2, and key lifecycle.',
+    prerequisites: ['Binary arithmetic and basic discrete math'],
+    pairedCoreLessons: ['LES-115'],
+    pairedLabIds: ['cyb-lab-06', 'cyb-lab-07', 'cyb-lab-08'],
+    standardsReferenced: ['NIST SP 800-175B', 'NIST FIPS 197', 'RFC 9106 (Argon2)'],
+    dedupNote: 'Goes deeper than LES-115 overview into confusion/diffusion, CSPRNG entropy, HKDF, Ed25519, SHA-3, and cryptographic agility.',
+    modules: [
+      {
+        id: 'CYB-03-M1',
+        title: 'Symmetric, Asymmetric, Hashing and KDF Primitives',
+        lessons: [
+          {
+            id: 'CYB-03-L01',
+            title: 'Encryption, AEAD, Entropy, Hashes, HMAC and Password KDFs',
+            minutes: 60,
+            summary: 'Teaches mathematical goals (confusion, diffusion, Kerckhoffs principle), primitive selection, and why engineers must never roll custom crypto.',
+            whyItMatters: 'Subtle mistakes such as Math.random() tokens, AES-ECB, or plain SHA-256 password storage break systems completely.',
+            objectives: [
+              'Choose correctly between AES-256-GCM / ChaCha20-Poly1305, SHA-2/SHA-3, HMAC, HKDF, Argon2id, RSA, ECC/ECDH, and Ed25519.',
+              'Explain why cryptographic agility allows upgrading algorithms without rewriting business logic.',
+            ],
+            keyTerms: [
+              { term: 'Kerckhoffs principle', meaning: 'Security must depend strictly on key secrecy, never algorithm secrecy.' },
+              { term: 'Confusion & Diffusion', meaning: 'Obscure relationship between key and ciphertext; spread plaintext bit changes across output.' },
+              { term: 'HKDF', meaning: 'HMAC-based Key Derivation Function expanding high-entropy input keying material into subkeys.' },
+            ],
+            explanation: [
+              'Use AES-256-GCM (fast with hardware AES-NI) or ChaCha20-Poly1305 (fast in pure software) for authenticated symmetric encryption. Both guarantee confidentiality and tamper detection when nonces are never reused.',
+              'Use RSA (>= 2048/3072-bit) only where legacy compatibility requires it; prefer modern Elliptic Curve Cryptography (X25519 for ECDH key agreement, Ed25519 for compact fast signatures).',
+              'Use SHA-256/SHA-3 for integrity digests, HMAC for keyed integrity, HKDF for deriving distinct encryption/MAC keys from a shared secret, and Argon2id (preferred), scrypt, bcrypt (beware 72-byte cap), or PBKDF2 (FIPS contexts) for passwords.',
+            ],
+            mechanisms: [
+              'Always generate keys, salts, nonces, and reset tokens from an OS-backed CSPRNG (e.g., Node crypto.randomBytes, Web Crypto getRandomValues).',
+              'Design algorithm identifiers/version prefixes on stored hashes and ciphertexts for painless cryptographic agility and rotation.',
+            ],
+            unsafeVsSafe: {
+              label: 'Token generation randomness',
+              unsafe: 'const resetToken = Math.random().toString(36).slice(2);',
+              safe: 'const resetToken = crypto.randomBytes(32).toString("base64url");',
+              whySafeWorks: 'CSPRNG draws unpredictable OS entropy instead of a predictable PRNG.',
+            },
+            preventionAndTesting: ['Never write custom ciphers, never reuse GCM nonces, and verify auth tags before reading plaintext.'],
+            exercise: {
+              prompt: 'Pick primitives for (a) session token generation, (b) deriving separate enc/mac keys, (c) user passwords.',
+              solution: '(a) 256-bit CSPRNG random bytes. (b) HKDF-SHA256 with distinct info labels. (c) Argon2id with unique 16-byte random salt.',
+            },
+            quiz: {
+              question: 'Which property distinguishes AEAD (AES-GCM, ChaCha20-Poly1305) from unauthenticated CBC encryption?',
+              options: ['Uses no key', 'Provides both confidentiality and built-in tamper detection via an auth tag', 'Compresses files', 'Works for passwords'],
+              correctIndex: 1,
+              explanation: 'AEAD verifies integrity before releasing plaintext, eliminating malleability and padding-oracle classes.',
+            },
+            interviewPrompt: 'Explain the difference between HKDF (key derivation for high-entropy secrets) and Argon2id (password hashing for low-entropy humans).',
+            references: [
+              { title: 'RFC 9106 Argon2 Memory-Hard Function', url: 'https://www.rfc-editor.org/rfc/rfc9106.html' },
+              { title: 'OWASP Cryptographic Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'CYB-04',
+    number: 4,
+    title: 'Applied Cryptography and Secure Protocols',
+    level: 'Advanced',
+    estimatedHours: 14,
+    summary: 'Examines PKI, X.509 certificates, revocation, Certificate Transparency, TLS 1.2 vs 1.3, HTTPS, mTLS, SSH, key rotation, forward secrecy, and protocol failure modes.',
+    prerequisites: ['CYB-03'],
+    pairedCoreLessons: ['LES-072', 'LES-115', 'LES-117'],
+    pairedLabIds: ['cyb-lab-09', 'cyb-lab-10', 'cyb-lab-11'],
+    standardsReferenced: ['RFC 8446 (TLS 1.3)', 'RFC 5280 (X.509)', 'RFC 9162 (CT v2)'],
+    dedupNote: 'Expands LES-072/115 protocol summary with CT logs, revocation trade-offs, SSH host keys, downgrade/replay/padding-oracle/timing concepts.',
+    modules: [
+      {
+        id: 'CYB-04-M1',
+        title: 'PKI, TLS 1.3, mTLS and Protocol Failures',
+        lessons: [
+          {
+            id: 'CYB-04-L01',
+            title: 'Certificates, Revocation, CT, TLS 1.2/1.3 and Failure Modes',
+            minutes: 55,
+            summary: 'Traces X.509 certificate chain validation, TLS 1.3 1-RTT forward secrecy, SSH trust-on-first-use vs CA signing, and classic protocol flaws.',
+            whyItMatters: 'Strong ciphers fail if certificates are unchecked, downgraded, replayed, or leaked via timing side channels.',
+            objectives: [
+              'Validate certificate SAN, validity window, CA chain, and revocation status conceptually.',
+              'Identify replay, downgrade, nonce-reuse, padding-oracle, and timing attack risks.',
+            ],
+            keyTerms: [
+              { term: 'Certificate Transparency (CT)', meaning: 'Public append-only logs making mis-issued CA certificates detectable.' },
+              { term: 'Forward Secrecy (PFS)', meaning: 'Ephemeral session keys prevent later key theft from decrypting archived traffic.' },
+              { term: 'Constant-time comparison', meaning: 'Compare secrets/MACs in time independent of mismatch index to prevent timing leaks.' },
+            ],
+            explanation: [
+              'TLS 1.3 (RFC 8446) dropped obsolete static RSA key transport, CBC ciphers, and compression, completing most handshakes in 1-RTT with mandatory ephemeral ECDHE forward secrecy.',
+              'SSH protects admin sessions using host-key verification and asymmetric user keys or short-lived SSH certificates. Never ignore host-key mismatch warnings.',
+            ],
+            mechanisms: [
+              'Compare HMACs using crypto.timingSafeEqual instead of === string equality.',
+              'Include unique timestamps/nonces inside signed API requests/webhooks to defeat replay attacks.',
+            ],
+            unsafeVsSafe: {
+              label: 'Signature equality check',
+              unsafe: 'if (expectedSig === headerSig) allow();',
+              safe: 'if (expected.length === got.length && crypto.timingSafeEqual(expected, got)) allow();',
+              whySafeWorks: 'Eliminates early-exit timing oracle differences across bytes.',
+            },
+            preventionAndTesting: ['Enforce TLS 1.2+ (prefer TLS 1.3), automated certificate renewal, HSTS, and strict verification enabled.'],
+            exercise: {
+              prompt: 'Why is short-lived certificate rotation often more reliable than CRL/OCSP checks alone?',
+              solution: 'Soft-fail OCSP breaks silently during outages and leaks browsing metadata; short-lived certs expire rapidly without depending on real-time revocation reachability.',
+            },
+            quiz: {
+              question: 'Which TLS improvement did TLS 1.3 standardize by removing static RSA key exchange?',
+              options: ['Plaintext headers', 'Mandatory ephemeral key exchange for forward secrecy', 'Longer 4-RTT handshakes', 'Disabled cert checks'],
+              correctIndex: 1,
+              explanation: 'Every standard TLS 1.3 handshake uses ephemeral Diffie-Hellman.',
+            },
+            interviewPrompt: 'Explain downgrade attacks, nonce reuse, and why rejectUnauthorized: false breaks HTTPS trust completely.',
+            references: [{ title: 'RFC 8446 TLS 1.3', url: 'https://www.rfc-editor.org/rfc/rfc8446.html' }],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'CYB-05',
+    number: 5,
+    title: 'Authentication Engineering',
+    level: 'Intermediate',
+    estimatedHours: 14,
+    summary: 'Covers identification, identity proofing, password policies (NIST SP 800-63B-4), resets, recovery, email verification, TOTP, WebAuthn/Passkeys/FIDO2, sessions, tokens, device/service auth, and abuse defenses.',
+    prerequisites: ['CYB-03', 'HTTP basics'],
+    pairedCoreLessons: ['LES-081', 'LES-082'],
+    pairedLabIds: ['cyb-lab-12', 'cyb-lab-13', 'cyb-lab-16'],
+    standardsReferenced: ['NIST SP 800-63B-4 (2025)', 'W3C WebAuthn', 'FIDO2'],
+    dedupNote: 'Extends LES-081/082 HTTP overview into complete NIST SP 800-63B-4 lifecycle, passkey origin binding, recovery, and anti-enumeration.',
+    modules: [
+      {
+        id: 'CYB-05-M1',
+        title: 'Passwords, Recovery, MFA, Passkeys and Sessions',
+        lessons: [
+          {
+            id: 'CYB-05-L01',
+            title: 'Password Lifecycle, NIST 800-63B-4, MFA and FIDO2 Passkeys',
+            minutes: 55,
+            summary: 'Designs secure login, recovery, phishing-resistant MFA, opaque/token sessions, and credential-stuffing defenses.',
+            whyItMatters: 'Broken recovery flows or phishable SMS codes bypass even the strongest password hashing.',
+            objectives: [
+              'Apply NIST SP 800-63B-4 password rules (length, breach blocklist, no periodic forced rotation or rigid composition rules).',
+              'Distinguish phishing-resistant FIDO2/WebAuthn passkeys from TOTP and SMS OTP.',
+            ],
+            keyTerms: [
+              { term: 'AAL1 / AAL2 / AAL3', meaning: 'NIST Authentication Assurance Levels defining basic, multi-factor + phishing-resistant option, and hardware non-exportable key tiers.' },
+              { term: 'WebAuthn Origin Binding', meaning: 'Authenticator signs the RP origin so lookalike phishing sites fail cryptographically.' },
+              { term: 'Credential Stuffing', meaning: 'Automated login attempts reusing password pairs leaked from unrelated third-party breaches.' },
+            ],
+            explanation: [
+              'NIST SP 800-63B-4 (released July 2025) mandates minimum 15-character standalone passwords (8+ with MFA), bans forced periodic expiration and arbitrary symbol rules, requires screening against breached password blocklists, and requires AAL2 systems to offer at least one phishing-resistant authenticator.',
+              'Account recovery must never be weaker than primary login; store hashed single-use reset tokens with short TTLs (15 min), invalidate sessions after reset, and return generic responses to block enumeration.',
+            ],
+            mechanisms: [
+              'Store session cookies as opaque random IDs with HttpOnly, Secure, SameSite=Lax/Strict, rotating IDs on privilege change or login.',
+              'Rate limit by both IP and target account using progressive backoff + breached-credential checks without permanently locking legitimate owners trivially.',
+            ],
+            unsafeVsSafe: {
+              label: 'Password reset token storage',
+              unsafe: 'Store raw resetToken in SQL and email reusable 24h link.',
+              safe: 'Store SHA-256 hash of 256-bit random token, expire in 15 min, delete atomically on first use.',
+              whySafeWorks: 'Even a DB read leak cannot replay active reset links.',
+            },
+            preventionAndTesting: ['Test identical status/timing for valid vs nonexistent accounts on signup and reset endpoints.'],
+            exercise: {
+              prompt: 'Design an upgrade path from password+SMS to WebAuthn passkeys while avoiding user lockouts.',
+              solution: 'Allow registering 2+ passkeys or hardware key + single-use printed recovery codes stored hashed; keep audited fallback step-up flow during transition.',
+            },
+            quiz: {
+              question: 'Under NIST SP 800-63B-4, which password policy is recommended?',
+              options: ['Force 90-day resets', 'Require uppercase + symbol + digit only', 'Minimum 15 chars standalone + breach blocklist check + no arbitrary forced expiration', 'Store plaintext encrypted with AES'],
+              correctIndex: 2,
+              explanation: 'Modern guidance favors length, compromised-password checks, and phishing-resistant MFA over frustrating churn rules.',
+            },
+            interviewPrompt: 'Walk through the complete WebAuthn registration and assertion flow and explain how it defeats adversary-in-the-middle phishing.',
+            references: [
+              { title: 'NIST SP 800-63B-4 Digital Identity Guidelines', url: 'https://pages.nist.gov/800-63-4/sp800-63b.html' },
+              { title: 'W3C WebAuthn Specification', url: 'https://www.w3.org/TR/webauthn-3/' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];

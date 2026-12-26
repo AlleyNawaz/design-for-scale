@@ -11,7 +11,7 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
@@ -24,7 +24,6 @@ import {
   STRUCTURED_LESSON_IDS,
 } from '@/data/lessons-v2';
 import type { LessonV2Meta } from '@/domain/lesson-v2-schema';
-import { useEffect } from 'react';
 import {
   ALL_ROADMAP_SECTIONS,
   ALL_ROADMAP_TOPICS,
@@ -39,7 +38,11 @@ import {
 import type { RoadmapLevel, TopicProgressStatus } from '@/data/roadmap/types';
 import { useLearning } from '@/state/learning-store';
 
-type SubTab = 'roadmap' | 'tracker' | 'courses' | 'lessons' | 'guides';
+const CybersecurityView = lazy(() =>
+  import('./cybersecurity-view').then((m) => ({ default: m.CybersecurityView })),
+);
+
+type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'lessons' | 'guides';
 
 export function CurriculumView({
   onOpenLesson,
@@ -151,6 +154,7 @@ export function CurriculumView({
           {([
             ['roadmap', `Full Roadmap (27 Sections · ${totalTopics} Topics)`],
             ['courses', `Structured Courses (${STRUCTURED_LESSON_IDS.length} Live)`],
+            ['cybersecurity', 'Cybersecurity (20 Courses)'],
             ['tracker', `Master Tracker (${masterChecklist.length}/${totalMasterItems})`],
             ['lessons', `Deep Lessons (${ALL_LESSONS.length} Live)`],
             ['guides', 'Tech Ecosystem & Level Guides'],
@@ -685,6 +689,15 @@ export function CurriculumView({
               </div>
             </section>
           </div>
+        ) : null}
+
+        {tab === 'cybersecurity' ? (
+          <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading cybersecurity programme...</div>}>
+            <CybersecurityView
+              onOpenLesson={onOpenLesson}
+              onOpenCyberLabs={() => onOpenLab('supply-chain-dora')}
+            />
+          </Suspense>
         ) : null}
       </div>
     </div>

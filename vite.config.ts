@@ -25,6 +25,9 @@ export default defineConfig({
           ) {
             return 'reference-libraries';
           }
+          if (id.includes('/src/data/cybersecurity/')) {
+            return 'cybersecurity-data';
+          }
           if (
             id.includes('node_modules/@base-ui/react') ||
             id.includes('node_modules/cmdk') ||
