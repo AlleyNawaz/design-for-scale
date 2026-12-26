@@ -38,6 +38,8 @@ import { RWE_IMPLEMENTATION_LABS_24 } from '@/data/real-world-projects/implement
 import { RWE_PROJECTS_PART1 } from '@/data/real-world-projects/projects-part1';
 import { RWE_PROJECTS_PART2 } from '@/data/real-world-projects/projects-part2';
 import { RWE_SCENARIOS_12 } from '@/data/real-world-projects/scenarios';
+import { CODING_PROBLEMS_60 } from '@/data/career-prep/coding-problems';
+import { ROLE_PREP_PATHS_20 } from '@/data/career-prep/tracks-roles-plans';
 import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } from '@/data/messaging/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
@@ -772,6 +774,20 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     const score = scoreField(sc.title, tokens, 5.2) + scoreField(sc.startingState, tokens, 2.0);
     if (score > 0) {
       results.push({ id: `rwesc:${sc.id}`, kind: 'case-study', title: `${sc.title} (Scenario)`, subtitle: `Engineering Scenario · ${sc.domains.join(', ')}`, score, targetId: 'writing-rfcs-and-adrs' });
+    }
+  }
+
+  for (const cp of CODING_PROBLEMS_60) {
+    const score = scoreField(cp.title, tokens, 5.5) + scoreField(`${cp.topic} ${cp.pattern}`, tokens, 2.5);
+    if (score > 0) {
+      results.push({ id: `cp:${cp.id}`, kind: 'interview', title: `${cp.title} (${cp.difficulty})`, subtitle: `Coding Interview · ${cp.pattern}`, score, targetId: cp.id });
+    }
+  }
+
+  for (const role of ROLE_PREP_PATHS_20) {
+    const score = scoreField(role.title, tokens, 4.8) + scoreField(role.coreSkills.join(' '), tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `role:${role.number}`, kind: 'concept', title: `${role.title} Prep Path`, subtitle: `Career Role · ${role.coreSkills.join(', ')}`, score, targetId: 'writing-rfcs-and-adrs' });
     }
   }
 

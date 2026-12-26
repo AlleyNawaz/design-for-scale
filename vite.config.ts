@@ -52,6 +52,9 @@ export default defineConfig({
           if (id.includes('/src/data/real-world-projects/')) {
             return 'rwe-projects-data';
           }
+          if (id.includes('/src/data/career-prep/')) {
+            return 'career-prep-data';
+          }
           if (
             id.includes('node_modules/@base-ui/react') ||
             id.includes('node_modules/cmdk') ||

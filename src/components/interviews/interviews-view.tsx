@@ -10,7 +10,7 @@ import {
   Play,
   RotateCcw,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { QBankBrowser } from '@/components/qbank/qbank-browser';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,13 @@ import {
 } from '@/data/roadmap/sections-part3';
 import { useLearning } from '@/state/learning-store';
 
-type PrepTab = 'qbank' | 'companies' | 'mock' | 'behavioral' | 'sections' | 'framework';
+const CareerPrepView = lazy(() =>
+  import('@/components/interviews/career-prep-view').then((m) => ({
+    default: m.CareerPrepView,
+  })),
+);
+
+type PrepTab = 'qbank' | 'companies' | 'mock' | 'behavioral' | 'sections' | 'framework' | 'career';
 type PracticeMode = 'study' | 'practice' | 'mock' | 'timed' | 'revision';
 
 const CATEGORIES = [
@@ -183,6 +189,7 @@ export function InterviewsView({
             ['sections', 'Roadmap Questions'],
             ['behavioral', 'Behavioral & Senior (STAR)'],
             ['framework', '8-Step HLD Framework'],
+            ['career', 'Career & Prep (Step 23)'],
           ] as Array<[PrepTab, string]>).map(([id, label]) => (
             <button
               key={id}
@@ -205,6 +212,17 @@ export function InterviewsView({
         {/* Scalable Answer-Complete Question Bank & 27 Company Tracks */}
         {prepTab === 'qbank' ? <QBankBrowser mode="questions" onOpenLesson={onOpenLesson} /> : null}
         {prepTab === 'companies' ? <QBankBrowser mode="companies" onOpenLesson={onOpenLesson} /> : null}
+        {prepTab === 'career' ? (
+          <Suspense
+            fallback={
+              <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-[13px] text-[var(--text-secondary)]">
+                Loading Career &amp; Interview Prep Hub...
+              </div>
+            }
+          >
+            <CareerPrepView onOpenLesson={onOpenLesson} />
+          </Suspense>
+        ) : null}
 
         {/* Mock / Study / Practice / Timed / Revision Studio */}
         {prepTab === 'mock' ? (

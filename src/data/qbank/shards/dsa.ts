@@ -694,4 +694,226 @@ console.log(editDistance('serch', 'search'));`,
       references: [],
     },
   },
+  {
+    id: 'dsa-0010',
+    slug: 'dijkstra-negative-weights-bellman-ford',
+    title: 'Why Dijkstra Fails on Negative Edge Weights vs Bellman-Ford',
+    prompt: 'Explain with a counterexample why Dijkstra shortest-path algorithm breaks on negative edge weights, and when to switch to Bellman-Ford.',
+    subject: 'dsa',
+    topic: 'Graph Algorithms',
+    subtopic: 'Shortest Paths',
+    difficulty: 'intermediate',
+    questionType: 'algorithm',
+    requiredKnowledge: ['Greedy algorithms', 'Graphs', 'Heaps'],
+    companies: ['google', 'meta', 'amazon', 'uber'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Dijkstra assumes popping the smallest tentative distance finalizes that vertex forever because future non-negative edges can only keep paths equal or longer. A negative edge later discovered along another route can reduce an already finalized vertex distance, violating the greedy invariant. Use Bellman-Ford (O(VE)) when negative weights exist; it relaxes every edge V-1 times and also detects negative-weight cycles on a Vth pass.',
+      simpleExplanation: 'Imagine choosing the cheapest taxi fare into town and immediately locking the ticket permanently. If a second route charges a tiny bit more up front and then hands you a $100 cashback coupon at the end, locking the first route early misses the real bargain.',
+      technicalExplanation: 'Counterexample: edges `S -> A (4)`, `S -> B (5)`, `B -> A (-3)`. Dijkstra pops `A` at cost 4 first and marks it settled. Later `B` pops at cost 5 and discovers `B -> A` giving total cost `5 + (-3) = 2 < 4`. Re-opening nodes turns Dijkstra exponential on crafted graphs. Bellman-Ford iterates all edges `V-1` times guaranteeing shortest simple paths across up to `V-1` edges even with negative weights, and detects reachable negative cycles if any edge relaxes further on iteration `V`.',
+      realWorldExample: 'Road routing uses non-negative distances (Dijkstra/A*); currency arbitrage and constraint systems allow negative log-rates (Bellman-Ford).',
+      codeExample: {
+        language: 'typescript',
+        title: 'Bellman-Ford relaxation with negative cycle check',
+        code: `export function bellmanFord(n: number, edges: Array<[number, number, number]>, src: number) {
+  const dist = Array(n).fill(Infinity);
+  dist[src] = 0;
+  for (let i = 0; i < n - 1; i += 1) {
+    for (const [u, v, w] of edges) {
+      if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;
+    }
+  }
+  const hasNegCycle = edges.some(([u, v, w]) => dist[u] + w < dist[v]);
+  return { dist, hasNegCycle };
+}`,
+        explanation: 'Relaxes all edges V-1 times; a further relaxation on pass V proves a reachable negative cycle exists.',
+        expectedOutput: 'Returns dist=[0,2,5] for S->A(4), S->B(5), B->A(-3) with hasNegCycle=false.',
+      },
+      commonMistakes: [
+        'Assuming simply shifting all edge weights by +C fixes Dijkstra (wrong: paths with fewer edges get boosted unequally).',
+        'Ignoring unreachable `Infinity` checks when relaxing edges.',
+      ],
+      edgeCases: [
+        'Graphs with a negative-weight cycle have no finite shortest path for reachable nodes downstream.',
+      ],
+      interviewReadyAnswer: 'Dijkstra finalizes vertices greedily assuming edges never shrink distances; a negative edge later invalidates settled distances (`S->A:4, S->B:5, B->A:-3`). Use Bellman-Ford (O(VE)) for negative weights and negative-cycle detection.',
+      followUps: [
+        { question: 'Why does adding +K to every edge NOT preserve shortest paths?', answer: 'A 10-edge path gains +10K while a 2-edge path gains only +2K, distorting route choices.' },
+        { question: 'Which shortest-path algorithm works in O(V+E) on unweighted graphs?', answer: 'Plain Breadth-First Search (BFS).' },
+      ],
+      relatedLessonIds: ['LES-053'],
+      relatedQuestionIds: ['dsa-0011'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0011',
+    slug: 'sliding-window-longest-unique-substring',
+    title: 'Sliding Window Pattern: Longest Substring Without Repeating Characters',
+    prompt: 'Solve Longest Substring Without Repeating Characters in O(N) time and explain why sliding window fails when negative numbers break monotonicity.',
+    subject: 'dsa',
+    topic: 'Arrays & Strings',
+    subtopic: 'Sliding Window',
+    difficulty: 'intermediate',
+    questionType: 'algorithm',
+    requiredKnowledge: ['Sliding window', 'Hash maps', 'Strings'],
+    companies: ['meta', 'amazon', 'microsoft', 'bloomberg'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Maintain a window `[left, right]` plus a Map storing each character most-recent index. Advance `right` across the string; if `s[right]` was seen at index `>= left`, jump `left` directly to `lastSeen + 1` so the window stays duplicate-free in O(N) total time and O(min(N, alphabet)) space.',
+      simpleExplanation: 'Move a stretching rubber frame across the letters. Whenever the right edge bumps into a letter already sitting inside the frame, snap the left edge just past the older twin instead of starting over from scratch.',
+      technicalExplanation: 'Note the subtle bug guarding `seen.get(ch) >= left`: characters last seen BEFORE `left` already exited the window and must NEVER drag `left` backward! Sliding windows work whenever expanding monotonically grows some constraint (unique count, positive sum) and shrinking monotonically relieves it. When negative numbers enter a target-sum subarray problem, shrinking can raise the sum, breaking sliding window guarantees; switch to Prefix Sum + Hash Map instead.',
+      realWorldExample: 'Network tokenizers and log-window deduplicators maintain bounded O(1)-amortized sliding frames.',
+      codeExample: {
+        language: 'typescript',
+        title: 'O(N) sliding window with last-seen jump',
+        code: `export function longestUnique(s: string): number {
+  const seen = new Map<string, number>();
+  let left = 0;
+  let best = 0;
+  for (let r = 0; r < s.length; r += 1) {
+    if (seen.has(s[r]) && seen.get(s[r])! >= left) left = seen.get(s[r])! + 1;
+    seen.set(s[r], r);
+    best = Math.max(best, r - left + 1);
+  }
+  return best;
+}`,
+        explanation: 'Checking >= left prevents stale indices outside the current window from dragging left backward.',
+        expectedOutput: 'longestUnique("abcabcbb") === 3, longestUnique("abba") === 2.',
+      },
+      commonMistakes: [
+        'Forgetting `&& seen.get(ch) >= left` (fails on `"abba"` returning 3 instead of 2).',
+        'Attempting sliding window on subarray sum = K with negative integers.',
+      ],
+      edgeCases: [
+        'Empty string (`"" -> 0`), all identical chars (`"aaaa" -> 1`), Unicode surrogate pairs.',
+      ],
+      interviewReadyAnswer: 'Track `left` and a last-seen character index map, jumping `left = last + 1` only when `last >= left`. Runs in O(N) time and O(min(N,K)) space; switch to Prefix Sum maps when negatives break window monotonicity.',
+      followUps: [
+        { question: 'Test your code quickly on `"abba"` mentally.', answer: 'At index 3 (`a`), seen[a]=0 < left=2, so `left` stays 2 yielding length 2.' },
+        { question: 'How would you handle multi-GB streaming characters?', answer: 'Bounded alphabet map keeps state tiny while discarding outdated positions.' },
+      ],
+      relatedLessonIds: ['LES-053'],
+      relatedQuestionIds: ['dsa-0010', 'dsa-0012'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0012',
+    slug: 'kahn-topological-sort-cycle-detection',
+    title: 'Detecting Cycles & Ordering Dependencies with Kahn Topological Sort',
+    prompt: 'Given course prerequisites `[course, prereq]`, how do you return a valid study order and detect impossible circular dependencies in O(V + E)?',
+    subject: 'dsa',
+    topic: 'Graph Algorithms',
+    subtopic: 'Topological Sort',
+    difficulty: 'intermediate',
+    questionType: 'algorithm',
+    requiredKnowledge: ['BFS', 'DAGs', 'Indegrees'],
+    companies: ['google', 'amazon', 'meta', 'linkedin'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Compute each node `indegree` (count of unmet prerequisites), push every zero-indegree node into a BFS queue, and repeatedly pop a node, append it to the output order, and decrement neighbors indegrees (enqueueing any hitting zero). If output length equals `V`, it is a valid topological order; if shorter, a cycle trapped the remaining nodes.',
+      simpleExplanation: 'Take classes with zero remaining prerequisites first. Each time you finish one, cross it off every follow-up class checklist. If leftover classes still wait on each other at the end, you discovered a circular dependency.',
+      technicalExplanation: 'Kahn BFS naturally runs iteratively (zero Python/JS recursion-depth overflow on deep 100k-node DAGs!) and emits one exact cycle-free execution order usable in build systems, package managers, and Airflow/ETL DAG schedulers. Time and space are both O(V + E). Note edge direction carefully: for prerequisite `[a, b]` ("take `b` before `a`"), direct the edge `b -> a` so `indegree[a]` increments.',
+      realWorldExample: 'CI build graphs, Terraform resource dependency plans, and dbt model DAGs all run topological ordering with cycle detection.',
+      codeExample: {
+        language: 'typescript',
+        title: 'Kahn BFS topological sort with cycle check',
+        code: `export function topoOrder(n: number, prereqs: Array<[number, number]>): number[] {
+  const adj: number[][] = Array.from({ length: n }, () => []);
+  const deg = Array<number>(n).fill(0);
+  for (const [a, b] of prereqs) { adj[b].push(a); deg[a] += 1; }
+  const q: number[] = [];
+  for (let i = 0; i < n; i += 1) if (deg[i] === 0) q.push(i);
+  const out: number[] = [];
+  while (q.length > 0) {
+    const u = q.shift()!;
+    out.push(u);
+    for (const v of adj[u]) if (--deg[v] === 0) q.push(v);
+  }
+  return out.length === n ? out : [];
+}`,
+        explanation: 'Nodes trapped in a cycle never reach indegree 0, so out.length < n cleanly exposes cyclic graphs.',
+        expectedOutput: 'topoOrder(2, [[1,0]]) => [0,1]; cyclic [[1,0],[0,1]] => [].',
+      },
+      commonMistakes: [
+        'Reversing edge direction and outputting prerequisites AFTER dependent courses.',
+        'Forgetting isolated nodes with 0 edges.',
+      ],
+      edgeCases: [
+        'Disconnected graphs, self-loops `[0, 0]`, duplicate prerequisite pairs.',
+      ],
+      interviewReadyAnswer: 'Run Kahn BFS over directed edges `prereq -> course`, queue zero-indegree nodes, decrement dependents, and compare `out.length === n` to detect cycles cleanly in O(V+E) without recursion-limit risks.',
+      followUps: [
+        { question: 'How do you output the lexicographically smallest valid order?', answer: 'Swap the FIFO queue for a min-heap (priority queue) picking the smallest ready vertex first.' },
+        { question: 'How does DFS 3-color cycle detection compare?', answer: 'DFS uses 0/1/2 visiting states (unvisited/on-stack/done) and reverses post-order, though deep chains can overflow call stacks.' },
+      ],
+      relatedLessonIds: ['LES-053'],
+      relatedQuestionIds: ['dsa-0010', 'dsa-0013'],
+      references: [],
+    },
+  },
+  {
+    id: 'dsa-0013',
+    slug: 'coin-change-dp-vs-greedy-counterexample',
+    title: 'Dynamic Programming: Coin Change & Why Greedy Fails',
+    prompt: 'Explain why greedy coin selection fails for minimum coins on arbitrary denominations, define the DP state and transition, and implement bottom-up tabulation.',
+    subject: 'dsa',
+    topic: 'Dynamic Programming',
+    subtopic: '1D Tabulation',
+    difficulty: 'intermediate',
+    questionType: 'algorithm',
+    requiredKnowledge: ['Dynamic programming', 'Greedy proofs', 'Tabulation'],
+    companies: ['amazon', 'google', 'microsoft', 'adobe'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Greedy fails because picking the largest coin does not preserve global optimality for non-canonical coin sets: with coins `[1, 3, 4]` and target `6`, greedy picks `4 + 1 + 1` (3 coins) instead of `3 + 3` (2 coins). Define `dp[a]` as the minimum coins needed to form exact amount `a`, initialize `dp[0] = 0` and rest `Infinity`, and compute `dp[a] = min(dp[a], dp[a - c] + 1)` across every coin `c <= a` in O(amount * coins) time.',
+      simpleExplanation: 'Always grabbing the biggest bill works cleanly for standard US money, yet fails on odd coin sets. Dynamic programming builds the cheapest answer for $1, $2, $3 up to your target so every bigger step simply adds one coin to an already proven best smaller step.',
+      technicalExplanation: 'Bottom-up tabulation avoids recursive memoization stack overhead when `amount` is large. Returning `dp[amount] === Infinity ? -1 : dp[amount]` cleanly handles impossible targets (like coins `[2]` targeting `3`). Contrast the loop order against Coin Change II (number of combinations): counting combinations puts the `coin` loop OUTSIDE `amount` so `[1,2]` and `[2,1]` count once, whereas minimum-coin minimization permits either order safely.',
+      realWorldExample: 'Resource pack sizing, postage optimization, and vending change dispensing rely on DP when coin supplies are irregular.',
+      codeExample: {
+        language: 'typescript',
+        title: 'Bottom-up minimum coins DP',
+        code: `export function coinChange(coins: number[], amount: number): number {
+  const dp = Array<number>(amount + 1).fill(Infinity);
+  dp[0] = 0;
+  for (let a = 1; a <= amount; a += 1) {
+    for (const c of coins) {
+      if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+    }
+  }
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}`,
+        explanation: 'Computes optimal substructure bottom-up from 0 to amount, avoiding recursive overhead and greedy traps.',
+        expectedOutput: 'coinChange([1,3,4], 6) === 2, coinChange([2], 3) === -1.',
+      },
+      commonMistakes: [
+        'Proposing greedy largest-first without testing a small counterexample.',
+        'Returning `Infinity` instead of `-1` on unreachable amounts.',
+      ],
+      edgeCases: [
+        '`amount === 0` returns `0`; unsorted coin lists; impossible sums.',
+      ],
+      interviewReadyAnswer: 'Show greedy fails (`[1,3,4]` target `6`: `4+1+1` vs optimal `3+3`), then define `dp[a]` = min coins for sum `a` with `dp[0]=0` and transition `min(dp[a-c]+1)` in O(A*C) time and O(A) space.',
+      followUps: [
+        { question: 'How do you reconstruct the actual coins chosen?', answer: 'Maintain a parallel `parentCoin[a]` array recording which coin achieved the minimum, then walk backward from `amount`.' },
+        { question: 'When does US coin greedy work?', answer: 'Canonical coin systems satisfy mathematical dominance properties guaranteeing largest-first optimality.' },
+      ],
+      relatedLessonIds: ['LES-053'],
+      relatedQuestionIds: ['dsa-0012'],
+      references: [],
+    },
+  },
 ];
