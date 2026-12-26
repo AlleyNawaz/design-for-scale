@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import clsx from 'clsx';
-import { ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Shield } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LAB_CATALOG } from '@/data/curriculum/paths';
+import { CYBER_LAB_SPECS } from '@/data/cybersecurity/labs';
 import type { LabId } from '@/data/curriculum/types';
 import { useLearning } from '@/state/learning-store';
 import { AuthBrowserLab } from './auth-browser-lab';
@@ -18,6 +20,7 @@ import { CloudStorageDbLab } from './cloud-storage-db-lab';
 import { CloudVpcRoutingLab } from './cloud-vpc-routing-lab';
 import { ConsistentHashingLab } from './consistent-hashing-lab';
 import { CpuArchitectureLab } from './cpu-architecture-lab';
+import { CyberLabsSuite } from './cyber-labs-suite';
 import { DsClocksLab } from './ds-clocks-lab';
 import { DsLockFencingLab } from './ds-lock-fencing-lab';
 import { DsPartitionReplicationLab } from './ds-partition-replication-lab';
@@ -60,6 +63,7 @@ export function LabsView({
   onOpenLesson: (lessonId: string) => void;
 }) {
   const { completedLabs, toggleLabCompleted } = useLearning();
+  const [track, setTrack] = useState<'core' | 'cyber'>('core');
   const meta = LAB_CATALOG.find((l) => l.id === activeLabId) ?? LAB_CATALOG[0];
   const isDone = completedLabs.includes(meta.id);
 
@@ -72,14 +76,27 @@ export function LabsView({
               Interactive visual learning labs
             </h1>
             <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[68ch]">
-              {LAB_CATALOG.length} interactive simulations spanning silicon, OS scheduling, DSA, networking, resilience, caching, databases, and distributed consensus.
+              {LAB_CATALOG.length} core systems simulations plus {CYBER_LAB_SPECS.length} isolated cybersecurity engineering laboratories spanning cryptography, TLS, auth, OWASP, networks, forensics, and AI security.
             </p>
           </div>
-          <Badge tone="ok" className="font-mono-tabular self-start sm:self-auto shrink-0">
-            {completedLabs.length} / {LAB_CATALOG.length} completed
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+            <Button size="sm" variant={track === 'core' ? 'primary' : 'secondary'} onClick={() => setTrack('core')}>
+              Core Systems ({LAB_CATALOG.length})
+            </Button>
+            <Button size="sm" variant={track === 'cyber' ? 'primary' : 'secondary'} onClick={() => setTrack('cyber')}>
+              <Shield className="h-3.5 w-3.5" />
+              <span>Cybersecurity ({CYBER_LAB_SPECS.length})</span>
+            </Button>
+            <Badge tone="ok" className="font-mono-tabular">
+              {completedLabs.length} / {LAB_CATALOG.length} core done
+            </Badge>
+          </div>
         </header>
 
+        {track === 'cyber' ? (
+          <CyberLabsSuite onOpenLesson={onOpenLesson} />
+        ) : (
+          <>
         {/* Lab selector strip */}
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Interactive labs">
           {LAB_CATALOG.map((lab) => {
@@ -182,6 +199,8 @@ export function LabsView({
           {meta.id === 'iac-ansible-gitops' ? <IacAnsibleGitopsLab /> : null}
           {meta.id === 'supply-chain-dora' ? <SupplyChainDoraLab /> : null}
         </section>
+          </>
+        )}
       </div>
     </div>
   );
