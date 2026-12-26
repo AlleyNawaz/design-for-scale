@@ -152,6 +152,22 @@ export const LAB_CATALOG: Array<{
     difficulty: 'intermediate',
     lessonId: 'LES-083',
   },
+  {
+    id: 'capacity-tail-lab',
+    title: 'Capacity, Amdahl & Tail Latency Lab',
+    domain: 'Scalability',
+    summary: 'Calculate live RPS, Little Law concurrency, Amdahl speedup, fan-out p99 breach probability, and bottleneck ceilings.',
+    difficulty: 'intermediate',
+    lessonId: 'LES-097',
+  },
+  {
+    id: 'stampede-cdn-lab',
+    title: 'Cache Stampede, CDN & Queue Lab',
+    domain: 'Scalability',
+    summary: 'Simulate thundering-herd DB storms vs Singleflight, CDN PoP hits/purges, and bounded-queue load shedding.',
+    difficulty: 'advanced',
+    lessonId: 'LES-098',
+  },
 ];
 
 export const LEARNING_PATHS: LearningPath[] = [

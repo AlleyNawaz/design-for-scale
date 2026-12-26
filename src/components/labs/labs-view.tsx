@@ -8,6 +8,7 @@ import { useLearning } from '@/state/learning-store';
 import { AuthBrowserLab } from './auth-browser-lab';
 import { BTreeAcidLab } from './btree-acid-lab';
 import { CachingLab } from './caching-lab';
+import { CapacityTailLab } from './capacity-tail-lab';
 import { CidrTcpLab } from './cidr-tcp-lab';
 import { ConsistentHashingLab } from './consistent-hashing-lab';
 import { CpuArchitectureLab } from './cpu-architecture-lab';
@@ -22,6 +23,7 @@ import { QuorumCapLab } from './quorum-cap-lab';
 import { RateLimiterLab } from './rate-limiter-lab';
 import { SolidPatternsLab } from './solid-patterns-lab';
 import { SqlMvccLab } from './sql-mvcc-lab';
+import { StampedeCdnLab } from './stampede-cdn-lab';
 import { StorageShardingLab } from './storage-sharding-lab';
 
 export function LabsView({
@@ -129,6 +131,8 @@ export function LabsView({
           {meta.id === 'storage-sharding-lab' ? <StorageShardingLab /> : null}
           {meta.id === 'http-dns-lab' ? <HttpDnsLab /> : null}
           {meta.id === 'auth-browser-lab' ? <AuthBrowserLab /> : null}
+          {meta.id === 'capacity-tail-lab' ? <CapacityTailLab /> : null}
+          {meta.id === 'stampede-cdn-lab' ? <StampedeCdnLab /> : null}
         </section>
       </div>
     </div>

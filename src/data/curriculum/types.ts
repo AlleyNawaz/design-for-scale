@@ -35,7 +35,9 @@ export type LabId =
   | 'sql-mvcc-lab'
   | 'storage-sharding-lab'
   | 'http-dns-lab'
-  | 'auth-browser-lab';
+  | 'auth-browser-lab'
+  | 'capacity-tail-lab'
+  | 'stampede-cdn-lab';
 
 export interface MisconceptionItem {
   myth: string;

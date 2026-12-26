@@ -519,6 +519,7 @@ console.log(JSON.stringify(checkDoc('## Impact\\nBob forgot a flag.')));`,
       ],
       mechanics: [
         'Start small: automated backup restore verification -> staging latency injection -> AZ drain drill -> only then tiny bounded prod experiments.',
+        'Pair every injected fault with an automated abort predicate that halts the drill and reverts traffic or rules the instant a steady-state SLI crosses its safety threshold.',
       ],
       internalSteps: [
         'Verify dashboards, alerts, and abort button work first.',
