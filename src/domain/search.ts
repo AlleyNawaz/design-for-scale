@@ -1,5 +1,6 @@
 import { DEEP_CASE_STUDIES } from '@/data/case-studies-deep';
 import { CLOUD_CASE_STUDIES_20, CLOUD_CERT_PATHS, CLOUD_CONCEPTS_35, CLOUD_GLOSSARY_53 } from '@/data/cloud/reference';
+import { DEVOPS_CASE_STUDIES_18, DEVOPS_GLOSSARY_30 } from '@/data/devops/reference';
 import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } from '@/data/messaging/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
@@ -374,6 +375,39 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
         subtitle: `Glossary · ${g.definition}`,
         score,
         targetId: g.lessonId,
+      });
+    }
+  }
+
+  for (const cs of DEVOPS_CASE_STUDIES_18) {
+    const score =
+      scoreField(cs.title, tokens, 5.2) +
+      scoreField(`${cs.symptoms} ${cs.rootCause}`, tokens, 2.2);
+    if (score > 0) {
+      results.push({
+        id: `docs:${cs.id}`,
+        kind: 'case-study',
+        title: cs.title,
+        subtitle: `Educational simulation · ${cs.rootCause}`,
+        score,
+        targetId: cs.lessonId,
+      });
+    }
+  }
+
+  for (const d of DEVOPS_GLOSSARY_30) {
+    const score =
+      scoreField(d.term, tokens, 5.5) +
+      scoreField(d.synonyms.join(' '), tokens, 4.0) +
+      scoreField(d.definition, tokens, 1.8);
+    if (score > 0) {
+      results.push({
+        id: `doglossary:${d.term}`,
+        kind: 'glossary',
+        title: d.term,
+        subtitle: `DevOps Glossary · ${d.definition}`,
+        score,
+        targetId: d.lessonId,
       });
     }
   }
