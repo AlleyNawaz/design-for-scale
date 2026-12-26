@@ -41,8 +41,11 @@ import { useLearning } from '@/state/learning-store';
 const CybersecurityView = lazy(() =>
   import('./cybersecurity-view').then((m) => ({ default: m.CybersecurityView })),
 );
+const SreView = lazy(() =>
+  import('./sre-view').then((m) => ({ default: m.SreView })),
+);
 
-type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'lessons' | 'guides';
+type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'lessons' | 'guides';
 
 export function CurriculumView({
   onOpenLesson,
@@ -155,6 +158,7 @@ export function CurriculumView({
             ['roadmap', `Full Roadmap (27 Sections · ${totalTopics} Topics)`],
             ['courses', `Structured Courses (${STRUCTURED_LESSON_IDS.length} Live)`],
             ['cybersecurity', 'Cybersecurity (20 Courses)'],
+            ['sre', 'SRE (20 Courses)'],
             ['tracker', `Master Tracker (${masterChecklist.length}/${totalMasterItems})`],
             ['lessons', `Deep Lessons (${ALL_LESSONS.length} Live)`],
             ['guides', 'Tech Ecosystem & Level Guides'],
@@ -696,6 +700,15 @@ export function CurriculumView({
             <CybersecurityView
               onOpenLesson={onOpenLesson}
               onOpenCyberLabs={() => onOpenLab('supply-chain-dora')}
+            />
+          </Suspense>
+        ) : null}
+
+        {tab === 'sre' ? (
+          <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading SRE programme...</div>}>
+            <SreView
+              onOpenLesson={onOpenLesson}
+              onOpenSreLabs={() => onOpenLab('capacity-tail-lab')}
             />
           </Suspense>
         ) : null}
