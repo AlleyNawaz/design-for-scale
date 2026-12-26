@@ -29,7 +29,13 @@ const CareerPrepView = lazy(() =>
   })),
 );
 
-type PrepTab = 'qbank' | 'companies' | 'mock' | 'behavioral' | 'sections' | 'framework' | 'career';
+const EngineeringLeadershipView = lazy(() =>
+  import('@/components/interviews/engineering-leadership-view').then((m) => ({
+    default: m.EngineeringLeadershipView,
+  })),
+);
+
+type PrepTab = 'qbank' | 'companies' | 'mock' | 'behavioral' | 'sections' | 'framework' | 'career' | 'leadership';
 type PracticeMode = 'study' | 'practice' | 'mock' | 'timed' | 'revision';
 
 const CATEGORIES = [
@@ -190,6 +196,7 @@ export function InterviewsView({
             ['behavioral', 'Behavioral & Senior (STAR)'],
             ['framework', '8-Step HLD Framework'],
             ['career', 'Career & Prep (Step 23)'],
+            ['leadership', 'Leadership & Growth (Step 24)'],
           ] as Array<[PrepTab, string]>).map(([id, label]) => (
             <button
               key={id}
@@ -221,6 +228,17 @@ export function InterviewsView({
             }
           >
             <CareerPrepView onOpenLesson={onOpenLesson} />
+          </Suspense>
+        ) : null}
+        {prepTab === 'leadership' ? (
+          <Suspense
+            fallback={
+              <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-[13px] text-[var(--text-secondary)]">
+                Loading Engineering Leadership &amp; Professional Growth...
+              </div>
+            }
+          >
+            <EngineeringLeadershipView onOpenLesson={onOpenLesson} />
           </Suspense>
         ) : null}
 

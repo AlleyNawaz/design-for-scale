@@ -40,6 +40,8 @@ import { RWE_PROJECTS_PART2 } from '@/data/real-world-projects/projects-part2';
 import { RWE_SCENARIOS_12 } from '@/data/real-world-projects/scenarios';
 import { CODING_PROBLEMS_60 } from '@/data/career-prep/coding-problems';
 import { ROLE_PREP_PATHS_20 } from '@/data/career-prep/tracks-roles-plans';
+import { PROFESSIONAL_COURSES_18 } from '@/data/engineering-leadership/stages-and-courses';
+import { LEADERSHIP_LABS_30 } from '@/data/engineering-leadership/labs-cases-templates';
 import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } from '@/data/messaging/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
@@ -788,6 +790,20 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     const score = scoreField(role.title, tokens, 4.8) + scoreField(role.coreSkills.join(' '), tokens, 2.0);
     if (score > 0) {
       results.push({ id: `role:${role.number}`, kind: 'concept', title: `${role.title} Prep Path`, subtitle: `Career Role · ${role.coreSkills.join(', ')}`, score, targetId: 'writing-rfcs-and-adrs' });
+    }
+  }
+
+  for (const c of PROFESSIONAL_COURSES_18) {
+    const score = scoreField(c.title, tokens, 5.2) + scoreField(`${c.domain} ${c.modules.join(' ')}`, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `elc:${c.id}`, kind: 'concept', title: c.title, subtitle: `Engineering Leadership · ${c.domain}`, score, targetId: c.pairedLesson });
+    }
+  }
+
+  for (const lab of LEADERSHIP_LABS_30) {
+    const score = scoreField(lab.title, tokens, 5.0) + scoreField(`${lab.category} ${lab.scenario}`, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `ellab:${lab.id}`, kind: 'lab', title: lab.title, subtitle: `Leadership Lab · ${lab.category}`, score, targetId: 'writing-rfcs-and-adrs' });
     }
   }
 

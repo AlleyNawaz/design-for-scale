@@ -55,6 +55,9 @@ export default defineConfig({
           if (id.includes('/src/data/career-prep/')) {
             return 'career-prep-data';
           }
+          if (id.includes('/src/data/engineering-leadership/')) {
+            return 'leadership-growth-data';
+          }
           if (
             id.includes('node_modules/@base-ui/react') ||
             id.includes('node_modules/cmdk') ||
