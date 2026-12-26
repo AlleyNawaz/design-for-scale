@@ -117,8 +117,8 @@ console.log('4 frames (fits!):  ', lruFaults(seq, 4), 'faults');`,
       { mistake: 'Running Redis at 90% RAM with BGSAVE enabled.', whyItHappens: 'Heavy writes trigger COW page copies during fork, pushing RAM past 100% -> OOM kill.', howToAvoid: 'Keep headroom proportional to write mutation rate during snapshots.' },
     ],
     quiz: [
-      { id: 'q1', question: 'What hardware structure caches recent virtual-to-physical page translations?', options: ['ALU', 'TLB (Translation Lookaside Buffer)', 'HDD controller', 'DNS cache'], correctIndex: 1, explanation: 'The TLB accelerates VPN->PFN lookup to ~1 ns, avoiding slow RAM page-table walks.' },
-      { id: 'q2', question: 'Why is Linux fork() nearly instant even for a 2 GB process?', options: ['Disks run fast', 'Copy-on-Write shares read-only physical frames until either process modifies a page', 'Child gets 0 memory', 'RAM compresses 100x'], correctIndex: 1, explanation: 'Only the page tables copy initially; modified 4 KB pages duplicate lazily on write.' },
+      { id: 'q1', question: 'What hardware structure caches recent virtual-to-physical page translations?', options: ['ALU', 'TLB (Translation Lookaside Buffer)', 'HDD controller', 'Instruction decoder'], correctIndex: 1, explanation: 'The TLB caches recent virtual-to-physical translations so most lookups avoid a slower page-table walk in RAM.' },
+      { id: 'q2', question: 'Why is Linux fork() nearly instant even for a 2 GB process?', options: ['The kernel copies the entire 2 GB address space before the child runs', 'Copy-on-Write shares read-only physical frames until either process modifies a page', 'The child starts with an empty page table and faults every page in from disk', 'fork only duplicates the first stack frame and leaves the rest unmapped'], correctIndex: 1, explanation: 'Only the page tables copy initially; modified 4 KB pages duplicate lazily on write.' },
     ],
     exercises: [
       {
@@ -253,8 +253,8 @@ fs.rmSync(dir, { recursive: true, force: true });`,
       { mistake: 'Assuming fs.writeFileSync() guarantees durability across sudden power loss.', whyItHappens: 'Bytes stop in RAM page cache until fsync runs.', howToAvoid: 'Flush with fsync before renaming/acking durable commits.' },
     ],
     quiz: [
-      { id: 'q1', question: 'Why might df report 100% disk full even after you delete a 50 GB log file?', options: ['SSD caches deletes forever', 'A running process still holds an open file descriptor to the deleted inode', 'df only counts RAM', 'Hard links block SSH'], correctIndex: 1, explanation: 'Blocks are reclaimed only when BOTH link count and open FD count drop to 0.' },
-      { id: 'q2', question: 'What does fsync() guarantee?', options: ['Encrypts the file', 'Flushes modified file pages from RAM page cache to persistent storage', 'Deletes temp files', 'Raises ulimit'], correctIndex: 1, explanation: 'Without fsync, power loss can discard recently written RAM page-cache buffers.' },
+      { id: 'q1', question: 'Why might df report 100% disk full even after you delete a 50 GB log file?', options: ['unlink always waits for the next reboot before freeing blocks', 'A running process still holds an open file descriptor to the deleted inode', 'df reports free space only after a filesystem check', 'Deleting a file moves its blocks into swap until the disk is remounted'], correctIndex: 1, explanation: 'Blocks are reclaimed only when BOTH link count and open FD count drop to 0.' },
+      { id: 'q2', question: 'What does fsync() guarantee?', options: ['The write is visible to other processes, which already happens after write()', 'Flushes modified file pages from RAM page cache to persistent storage', 'The file is copied to a replica before the call returns', 'Future writes skip the page cache and go only to disk'], correctIndex: 1, explanation: 'Without fsync, power loss can discard recently written RAM page-cache buffers.' },
     ],
     exercises: [
       {

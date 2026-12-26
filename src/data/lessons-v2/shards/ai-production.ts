@@ -118,8 +118,8 @@ console.log('70B INT4 b=8:', JSON.stringify(estimateVramGb({ paramsB: 70, bytesP
       { mistake: 'Omitting dynamic activation/CUDA overhead when sizing GPU VRAM.', whyItHappens: 'Counting only bare weight bytes.', howToAvoid: 'Budget ~12% overhead plus peak concurrent KV cache headroom.' },
     ],
     quiz: [
-      { id: 'q1', question: 'Which hardware resource primarily limits single-token autoregressive decode?', options: ['HBM memory bandwidth', 'DNS cache', 'Disk RPM', 'HTML parser'], correctIndex: 0, explanation: 'Each token step loads billions of weights and KV states.' },
-      { id: 'q2', question: 'What problem does PagedAttention solve?', options: ['Stops SQL injection', 'Eliminates contiguous KV-cache VRAM fragmentation', 'Compresses PNGs', 'Speeds TLS'], correctIndex: 1, explanation: 'Virtual non-contiguous pages lift concurrent batch capacity dramatically.' },
+      { id: 'q1', question: 'Which hardware resource primarily limits single-token autoregressive decode?', options: ['HBM memory bandwidth', 'GPU tensor-core peak FLOPS', 'PCIe link generation', 'Host CPU clock speed'], correctIndex: 0, explanation: 'Each decode step reloads model weights and KV state from HBM, so memory bandwidth, not peak FLOPS, usually limits single-token generation.' },
+      { id: 'q2', question: 'What problem does PagedAttention solve?', options: ['Tokenizer vocabulary growth', 'Eliminates contiguous KV-cache VRAM fragmentation', 'Cross-region replica lag', 'Prompt injection filtering'], correctIndex: 1, explanation: 'PagedAttention stores KV cache in non-contiguous pages so concurrent sequences do not require large unused contiguous VRAM blocks.' },
     ],
     exercises: [
       { id: 'ex-les128-1', title: 'Compare 70B FP16 vs INT4 capacity', prompt: 'Explain why 70B FP16 cannot run on a single 80 GB GPU while 70B INT4 fits easily.', requirements: ['Cite weight bytes + headroom.'], hints: ['2 B vs 0.5 B per param.'], evaluationCriteria: ['Correct VRAM math'], solution: '70B * 2B = 140 GB > 80 GB. 70B * 0.5B = 35 GB, leaving ~45 GB for KV cache and CUDA runtime overhead.' },
@@ -252,8 +252,8 @@ console.log(JSON.stringify(rrf(['docA', 'docB', 'docC'], ['docB', 'docD', 'docA'
       { mistake: 'Applying tenant ACL filtering after global ANN top-K search.', whyItHappens: 'App-layer shortcut.', howToAvoid: 'Enforce mandatory tenant_id pre-filters inside retrieval queries.' },
     ],
     quiz: [
-      { id: 'q1', question: 'Why combine BM25 with dense vector search?', options: ['Disables indexes', 'BM25 nails exact IDs/SKUs while vectors capture semantic meaning', 'Removes ACLs', 'Doubles RAM only'], correctIndex: 1, explanation: 'Hybrid search covers both failure modes.' },
-      { id: 'q2', question: 'When must tenant ACL filtering run in RAG?', options: ['Never', 'Inside retrieval pre-filtering before returning top-K', 'Only in CSS', 'After emailing user'], correctIndex: 1, explanation: 'Pre-filtering prevents cross-tenant leakage and starved results.' },
+      { id: 'q1', question: 'Why combine BM25 with dense vector search?', options: ['BM25 replaces the need for any ranking', 'BM25 nails exact IDs/SKUs while vectors capture semantic meaning', 'Dense vectors cannot retrieve documents', 'Hybrid search removes authorization checks'], correctIndex: 1, explanation: 'Lexical search catches exact identifiers that embeddings often miss, while vectors recover paraphrases. Hybrid retrieval covers both failure modes.' },
+      { id: 'q2', question: 'When must tenant ACL filtering run in RAG?', options: ['After the answer is generated', 'Inside retrieval pre-filtering before returning top-K', 'Only in the browser stylesheet', 'After the result is emailed to an operator'], correctIndex: 1, explanation: 'ACL checks must run before top-K results leave retrieval. Filtering later can leak other tenants or return too few authorized documents.' },
     ],
     exercises: [
       { id: 'ex-les129-1', title: 'Audit an ACL-unsafe RAG flow', prompt: 'An app runs vector top-10 globally then filters `doc.tenant === req.tenant` in Node.js. List two failures.', requirements: ['Security + empty result issue.'], hints: ['What if 0 of top-10 match?'], evaluationCriteria: ['Names both risks'], solution: '1) Starves legitimate tenants (0 hits returned when top-10 belong to other tenants). 2) Leaks existence/side-channels and violates least-privilege defense-in-depth.' },
@@ -391,7 +391,7 @@ console.log(JSON.stringify(authorizeToolCall({ tool: 'exec_shell' }, 1)));`,
       { mistake: 'Running unbounded agent loops without maxSteps or dollar spend limits.', whyItHappens: 'Prototyping optimism.', howToAvoid: 'Cap loop iterations, timeouts, and cost budgets deterministically.' },
     ],
     quiz: [
-      { id: 'q1', question: 'What is OWASP LLM03:2026 Excessive Agency?', options: ['Slow CSS', 'Granting LLMs overly broad tools/permissions without human approval or bounds', 'Low GPU RAM', 'Large JPEG'], correctIndex: 1, explanation: 'Unbounded tool access magnifies prompt injection into real-world damage.' },
+      { id: 'q1', question: 'What is OWASP LLM03:2026 Excessive Agency?', options: ['Using a smaller context window than the model supports', 'Granting LLMs overly broad tools/permissions without human approval or bounds', 'Storing embeddings in a vector database', 'Running inference on a CPU instead of a GPU'], correctIndex: 1, explanation: 'Excessive agency means a model can take high-impact actions without tight tool scopes or human approval. Prompt injection then becomes an operational incident, not just a bad completion.' },
       { id: 'q2', question: 'Where must tool authorization rules be enforced?', options: ['Inside the system prompt only', 'Inside deterministic host application code outside the model', 'Inside model temperature', 'Inside embeddings'], correctIndex: 1, explanation: 'Prompts are probabilistic inputs, never security gates.' },
     ],
     exercises: [

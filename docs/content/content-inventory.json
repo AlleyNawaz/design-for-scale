@@ -14,10 +14,10 @@
   "totalsWritten": {
     "lessons": 135,
     "codeExamples": 135,
-    "verifiedCodeExamples": 128,
+    "verifiedCodeExamples": 129,
     "diagrams": 149,
-    "exercises": 135,
-    "quizQuestions": 272
+    "exercises": 137,
+    "quizQuestions": 274
   },
   "lessons": [
     {
@@ -782,7 +782,7 @@
       "codeExamples": 1,
       "verifiedCodeExamples": 1,
       "diagrams": 1,
-      "exercises": 1,
+      "exercises": 2,
       "quizQuestions": 2
     },
     {
@@ -797,8 +797,8 @@
       "codeExamples": 1,
       "verifiedCodeExamples": 0,
       "diagrams": 1,
-      "exercises": 1,
-      "quizQuestions": 2
+      "exercises": 2,
+      "quizQuestions": 4
     },
     {
       "id": "LES-053",
@@ -1080,7 +1080,7 @@
       "hasLegacyLesson": false,
       "legacyLessonId": null,
       "codeExamples": 1,
-      "verifiedCodeExamples": 0,
+      "verifiedCodeExamples": 1,
       "diagrams": 1,
       "exercises": 1,
       "quizQuestions": 2

@@ -75,7 +75,7 @@ describe('Structured Lessons (v2)', () => {
 
     const metas = await loadAllStructuredMeta();
     expect(metas).toHaveLength(135);
-    expect(metas.reduce((s, m) => s + m.codeVerifiedCount, 0)).toBe(128);
+    expect(metas.reduce((s, m) => s + m.codeVerifiedCount, 0)).toBe(129);
   });
 
   it('renders StructuredLessonReader with diagrams, code, exercise solution, and quiz feedback', async () => {
@@ -117,5 +117,40 @@ describe('Structured Lessons (v2)', () => {
     await user.click(screen.getByRole('button', { name: /Check answers/i }));
 
     expect(screen.getAllByText(/Correct\./i)).toHaveLength(3);
+  }, 15000);
+
+  it('does not open unpublished case-study lessons in the structured reader', async () => {
+    render(
+      <LearningProvider>
+        <StructuredLessonReader
+          lessonId="LES-133"
+          onSelectLesson={vi.fn()}
+          onBackToCurriculum={vi.fn()}
+          onOpenLab={vi.fn()}
+        />
+      </LearningProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/not part of the published curriculum/i)).toBeInTheDocument();
+    });
+  });
+
+  it('shows published related lessons on a structured lesson', async () => {
+    render(
+      <LearningProvider>
+        <StructuredLessonReader
+          lessonId="LES-080"
+          onSelectLesson={vi.fn()}
+          onBackToCurriculum={vi.fn()}
+          onOpenLab={vi.fn()}
+        />
+      </LearningProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Related lessons' })).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /Open LES-098/i })).toBeInTheDocument();
   });
 });

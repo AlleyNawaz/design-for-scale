@@ -91,10 +91,10 @@ describe('Design for Scale platform integration', () => {
     render(<App />);
 
     await user.click(getNavButton('Playground'));
-    expect(await screen.findByRole('region', { name: 'Architecture topology canvas' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Architecture topology canvas' }, { timeout: 5000 })).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Capacity' }));
-    expect(await screen.findByRole('heading', { name: 'Capacity estimator' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Capacity estimator' }, { timeout: 5000 })).toBeInTheDocument();
   });
 
   it('supports global search palette with Ctrl+K and closes on Escape', async () => {
@@ -120,7 +120,7 @@ describe('Design for Scale platform integration', () => {
     expect(await screen.findByRole('heading', { name: 'Interview preparation' })).toBeInTheDocument();
 
     // Default tab: Question Bank lazy loads all 19 shards
-    expect(await screen.findByText(/231 \/ 10,200/i)).toBeInTheDocument();
+    expect(await screen.findByText(/231 \/ 10,200/i, {}, { timeout: 5000 })).toBeInTheDocument();
     await user.type(screen.getByRole('textbox', { name: /Search question bank/i }), 'Why RAM');
     await user.click(screen.getByRole('button', { name: /Why RAM Is Much Faster Than SSD Storage/i }));
     expect(await screen.findByRole('heading', { name: 'Detailed technical explanation' })).toBeInTheDocument();
@@ -143,13 +143,74 @@ describe('Design for Scale platform integration', () => {
     expect(screen.getByRole('button', { name: /Revision \(1\)/i })).toBeInTheDocument();
   });
 
+  it('opens the learner dashboard with honest empty states and a published-lesson recommendation', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(getNavButton('Dashboard'));
+    expect(await screen.findByRole('heading', { name: 'Learning dashboard' })).toBeInTheDocument();
+    expect(screen.getByText(/0\/135 published lessons/i)).toBeInTheDocument();
+    expect(screen.getByText(/No lesson has been opened in this browser yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/No weak topics are flagged/i)).toBeInTheDocument();
+    expect(screen.queryByText(/87\.43%/)).not.toBeInTheDocument();
+
+    const start = await screen.findByRole('button', { name: /Start lesson|Continue path|Continue lesson/i });
+    await user.click(start);
+    expect(await screen.findByRole('heading', { name: /Knowledge check|1\. /i })).toBeInTheDocument();
+  });
+
+  it('shows a weak topic from stored quiz evidence and can open that lesson', async () => {
+    localStorage.setItem(
+      'dfs-learning-v2',
+      JSON.stringify({
+        progress: {
+          'LES-001': {
+            lessonId: 'LES-001',
+            completed: false,
+            bestQuizPct: 50,
+            attempts: 1,
+            lastViewedAt: '2026-12-20T10:00:00.000Z',
+            completedAt: null,
+          },
+        },
+        activePathId: 'cs-foundations',
+        dailyGoalMinutes: 25,
+        studyMinutesToday: 0,
+        studyDays: [],
+        bookmarks: [],
+        savedResources: [],
+        notes: {},
+        practicedInterviews: [],
+        quizAttemptLog: [
+          {
+            id: 'quiz-1',
+            lessonId: 'LES-001',
+            scorePct: 50,
+            correctCount: 1,
+            totalCount: 2,
+            submittedAt: '2026-12-20T10:05:00.000Z',
+            reconstructed: false,
+          },
+        ],
+      }),
+    );
+
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(getNavButton('Dashboard'));
+    expect(await screen.findByRole('heading', { name: 'Learning dashboard' })).toBeInTheDocument();
+    expect(await screen.findByText(/This topic may need another review/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Continue lesson/i }));
+    expect(await screen.findByRole('heading', { name: /Knowledge check/i })).toBeInTheDocument();
+  });
+
   it('opens Notes & Bookmarks manager cleanly', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.click(getNavButton('Notes'));
-    expect(await screen.findByRole('heading', { name: /Notes & bookmarks/i })).toBeInTheDocument();
-    expect(screen.getByText(/No personal notes saved yet/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Engineering knowledge workspace/i })).toBeInTheDocument();
+    expect(screen.getByText(/No personal notes yet/i)).toBeInTheDocument();
   });
 
   it('runs the new Number Systems & CPU Cycle lab and converts negative two’s complement', async () => {

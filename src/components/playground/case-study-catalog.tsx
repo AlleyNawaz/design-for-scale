@@ -37,6 +37,13 @@ export function CaseStudyCatalog({
   }
 
   const items = CASE_STUDY_CATALOG_40.filter((c) => level === 'all' || c.level === level);
+  const playgroundCompletedCount = CASE_STUDY_CATALOG_40.filter((item) => {
+    const deepStudy = getDeepCaseByCatalogNumber(item.number);
+    return (
+      completedCaseStudies.includes(item.id) ||
+      (deepStudy ? completedCaseStudies.includes(deepStudy.id) : false)
+    );
+  }).length;
 
   return (
     <div className="scroll-pane flex-1">
@@ -51,7 +58,7 @@ export function CaseStudyCatalog({
             </p>
           </div>
           <Badge tone="ok" className="font-mono-tabular self-start sm:self-auto">
-            {completedCaseStudies.length} / {CASE_STUDY_CATALOG_40.length} completed
+            {playgroundCompletedCount} / {CASE_STUDY_CATALOG_40.length} completed
           </Badge>
         </div>
 

@@ -622,7 +622,7 @@ shippingCents: 2000 | events observed: DRAFT->PAID,PAID->SHIPPED`,
       {
         id: 'q1',
         question: 'Which statement correctly separates CQRS and Repository from GoF patterns?',
-        options: ['Both were published in the 1994 Gang of Four book', 'They are modern application/architectural patterns, not classic GoF patterns', 'Both are strictly frontend CSS patterns', 'They replace HTTP'],
+        options: ['Both were published in the 1994 Gang of Four book', 'They are modern application/architectural patterns, not classic GoF patterns', 'Both exist only as language keywords', 'They replace HTTP'],
         correctIndex: 1,
         explanation: 'Repository, UoW, DTO, MVC, CQRS, and Event Sourcing belong to enterprise application architecture, not the original 23 GoF patterns.',
       },

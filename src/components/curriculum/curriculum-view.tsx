@@ -75,10 +75,18 @@ export function CurriculumView({
   onOpenLesson,
   onOpenLab,
   onOpenTopic,
+  onOpenCases,
+  onOpenStudio,
+  onOpenPractices,
+  onOpenCollaboration,
 }: {
   onOpenLesson: (lessonId: string) => void;
   onOpenLab: (labId: LabId) => void;
   onOpenTopic?: (topicId: string) => void;
+  onOpenCases?: () => void;
+  onOpenStudio?: () => void;
+  onOpenPractices?: () => void;
+  onOpenCollaboration?: () => void;
 }) {
   const {
     progress,
@@ -173,6 +181,26 @@ export function CurriculumView({
             <Badge tone="ok" className="font-mono-tabular">
               Checklist {masterChecklist.length}/{totalMasterItems} ({masterPct}%)
             </Badge>
+            {onOpenCases ? (
+              <Button variant="secondary" size="sm" onClick={onOpenCases}>
+                Open case studies
+              </Button>
+            ) : null}
+            {onOpenStudio ? (
+              <Button variant="secondary" size="sm" onClick={onOpenStudio}>
+                Open Project Studio
+              </Button>
+            ) : null}
+            {onOpenPractices ? (
+              <Button variant="secondary" size="sm" onClick={onOpenPractices}>
+                Open professional practices
+              </Button>
+            ) : null}
+            {onOpenCollaboration ? (
+              <Button variant="secondary" size="sm" onClick={onOpenCollaboration}>
+                Open collaborative learning
+              </Button>
+            ) : null}
           </div>
         </header>
 
@@ -432,7 +460,7 @@ export function CurriculumView({
         {tab === 'courses' ? (
           <div className="flex flex-col gap-4">
             <p className="text-xs leading-relaxed text-[var(--text-secondary)] max-w-[72ch]">
-              {STRUCTURED_COURSES.length} completed approved courses ({STRUCTURED_LESSON_IDS.length} full 16-section lessons with verified code outputs, safe diagrams, exercises, and knowledge checks). The remaining {160 - STRUCTURED_LESSON_IDS.length} approved Step 03 lessons remain honestly tracked as planned inside docs/curriculum and content-inventory.json.
+              {STRUCTURED_COURSES.length} published courses with {STRUCTURED_LESSON_IDS.length} structured lessons, diagrams, exercises, and knowledge checks. Code examples marked verified were executed. The remaining {160 - STRUCTURED_LESSON_IDS.length} approved Step 03 case-study lessons stay unpublished.
             </p>
             <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
               <span className="font-semibold text-[var(--text-primary)]">

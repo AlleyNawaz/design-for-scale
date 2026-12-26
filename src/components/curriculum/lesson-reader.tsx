@@ -13,26 +13,40 @@ import { useEffect, useState } from 'react';
 import { Callout } from '@/components/edu/callout';
 import { ExerciseCard } from '@/components/edu/exercise-card';
 import { TechnicalDiagram } from '@/components/edu/technical-diagram';
+import { LessonCollaborationNote } from '@/components/collaboration/lesson-collaboration-note';
+import { recordBookmarkSaved, removeBookmarkMeta } from '@/domain/knowledge/store';
+import { LessonPracticeNext } from '@/components/practice/lesson-practice-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/ui/code-block';
 import { Textarea } from '@/components/ui/field';
 import { ALL_LESSONS, getLessonById } from '@/data/curriculum/lessons';
 import type { LabId } from '@/data/curriculum/types';
+import { lessonQuizToQuestion, scoreAssessment } from '@/domain/assessment';
+import {
+  answersFromChoiceIndexes,
+  choiceIndexesFromSession,
+  lessonCheckAssessmentId,
+} from '@/domain/assessment/lesson-bridge';
+import { createQuizSession, setSessionAnswer } from '@/domain/assessment/quiz-session';
 import { useLearning } from '@/state/learning-store';
 
 export function LessonReader({
   lessonId,
   onSelectLesson,
   onBackToCurriculum,
+  backLabel = 'Back to curriculum',
   onOpenLab,
   onOpenAssistant,
+  onOpenPractice,
 }: {
   lessonId: string;
   onSelectLesson: (id: string) => void;
   onBackToCurriculum: () => void;
+  backLabel?: string;
   onOpenLab: (labId: LabId) => void;
   onOpenAssistant: () => void;
+  onOpenPractice?: (lessonId: string) => void;
 }) {
   const lesson = getLessonById(lessonId) ?? ALL_LESSONS[0];
   const {
@@ -43,6 +57,9 @@ export function LessonReader({
     visitLesson,
     markLessonCompleted,
     recordQuizAttempt,
+    recordAssessmentResult,
+    saveQuizSession,
+    quizSessions,
     toggleBookmark,
     toggleExerciseCompleted,
     saveNote,
@@ -54,8 +71,26 @@ export function LessonReader({
 
   useEffect(() => {
     visitLesson(lesson.id);
-    setAnswers({});
     setSubmitted(false);
+    const saved = quizSessions[lessonCheckAssessmentId(lesson.id)];
+    if (saved) {
+      const questions = lesson.quiz.map((item) =>
+        lessonQuizToQuestion({
+          lessonId: lesson.id,
+          lessonTitle: lesson.title,
+          topic: lesson.title,
+          difficulty: lesson.difficulty === 'beginner' ? 'beginner' : lesson.difficulty === 'advanced' ? 'advanced' : 'intermediate',
+          item,
+          source: 'legacy_quiz',
+        }),
+      );
+      setAnswers(choiceIndexesFromSession(questions, saved.answers, lesson.quiz.map((item) => item.id)));
+      setSubmitted(Boolean(saved.submittedAt));
+    } else {
+      setAnswers({});
+    }
+    // Restore once per lesson. quizSessions is read from the current store snapshot.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson.id, visitLesson]);
 
   const lessonProg = progress[lesson.id];
@@ -63,15 +98,74 @@ export function LessonReader({
   const noteValue = notes[lesson.id] ?? '';
   const nextLesson = getLessonById(lesson.nextLessonId);
 
+  const persistLessonAnswers = (nextAnswers: Record<string, number>) => {
+    const questions = lesson.quiz.map((item) =>
+      lessonQuizToQuestion({
+        lessonId: lesson.id,
+        lessonTitle: lesson.title,
+        topic: lesson.title,
+        difficulty: lesson.difficulty === 'beginner' ? 'beginner' : lesson.difficulty === 'advanced' ? 'advanced' : 'intermediate',
+        item,
+        source: 'legacy_quiz',
+      }),
+    );
+    let session = createQuizSession({
+      assessmentId: lessonCheckAssessmentId(lesson.id),
+      kind: 'lesson_check',
+      title: `${lesson.title} knowledge check`,
+      questionIds: questions.map((question) => question.id),
+      startedAt: quizSessions[lessonCheckAssessmentId(lesson.id)]?.startedAt,
+    });
+    const mapped = answersFromChoiceIndexes(questions, nextAnswers, lesson.quiz.map((item) => item.id));
+    for (const question of questions) {
+      session = setSessionAnswer(session, question.id, mapped[question.id] ?? { kind: 'empty' });
+    }
+    saveQuizSession(session);
+  };
+
   const handleSubmitQuiz = () => {
-    if (lesson.quiz.length === 0) return;
+    if (lesson.quiz.length === 0 || submitted) return;
     const correct = lesson.quiz.reduce(
       (sum, q) => sum + (answers[q.id] === q.correctIndex ? 1 : 0),
       0,
     );
     const pct = (correct / lesson.quiz.length) * 100;
     setSubmitted(true);
-    recordQuizAttempt(lesson.id, pct);
+    recordQuizAttempt(lesson.id, pct, {
+      correctCount: correct,
+      totalCount: lesson.quiz.length,
+    });
+    const questions = lesson.quiz.map((item) =>
+      lessonQuizToQuestion({
+        lessonId: lesson.id,
+        lessonTitle: lesson.title,
+        topic: lesson.title,
+        difficulty: lesson.difficulty === 'beginner' ? 'beginner' : lesson.difficulty === 'advanced' ? 'advanced' : 'intermediate',
+        item,
+        source: 'legacy_quiz',
+      }),
+    );
+    const mapped = answersFromChoiceIndexes(questions, answers, lesson.quiz.map((item) => item.id));
+    const startedAt = quizSessions[lessonCheckAssessmentId(lesson.id)]?.startedAt ?? new Date().toISOString();
+    recordAssessmentResult({
+      assessmentId: lessonCheckAssessmentId(lesson.id),
+      kind: 'lesson_check',
+      title: `${lesson.title} knowledge check`,
+      score: scoreAssessment(questions, mapped),
+      questions,
+      startedAt,
+    });
+    let session = createQuizSession({
+      assessmentId: lessonCheckAssessmentId(lesson.id),
+      kind: 'lesson_check',
+      title: `${lesson.title} knowledge check`,
+      questionIds: questions.map((question) => question.id),
+      startedAt,
+    });
+    for (const question of questions) {
+      session = setSessionAnswer(session, question.id, mapped[question.id] ?? { kind: 'empty' });
+    }
+    saveQuizSession({ ...session, submittedAt: new Date().toISOString() });
   };
 
   return (
@@ -88,7 +182,7 @@ export function LessonReader({
             className="pressable inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer hover-text"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to curriculum</span>
+            <span>{backLabel}</span>
           </button>
         </div>
         <div className="scroll-pane flex-1 p-2 flex flex-col gap-0.5">
@@ -183,7 +277,20 @@ export function LessonReader({
                   <span>Open interactive lab</span>
                 </Button>
               ) : null}
-              <Button variant="secondary" size="sm" onClick={() => toggleBookmark(lesson.id)}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  const bookmarked = bookmarks.includes(lesson.id);
+                  if (bookmarked) {
+                    toggleBookmark(lesson.id);
+                    removeBookmarkMeta(lesson.id);
+                    return;
+                  }
+                  toggleBookmark(lesson.id);
+                  recordBookmarkSaved(lesson.id);
+                }}
+              >
                 <Bookmark className={clsx('h-3.5 w-3.5', isBookmarked && 'fill-current text-[var(--accent)]')} />
                 <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
               </Button>
@@ -441,7 +548,9 @@ export function LessonReader({
                             name={`${lesson.id}-${q.id}`}
                             checked={picked === oi}
                             onChange={() => {
-                              setAnswers((prev) => ({ ...prev, [q.id]: oi }));
+                              const next = { ...answers, [q.id]: oi };
+                              setAnswers(next);
+                              persistLessonAnswers(next);
                               if (submitted) setSubmitted(false);
                             }}
                             className="accent-[var(--accent)]"
@@ -467,9 +576,9 @@ export function LessonReader({
                   variant="primary"
                   size="sm"
                   onClick={handleSubmitQuiz}
-                  disabled={Object.keys(answers).length < lesson.quiz.length}
+                  disabled={submitted || Object.keys(answers).length < lesson.quiz.length}
                 >
-                  Check answers
+                  {submitted ? 'Answers checked' : 'Check answers'}
                 </Button>
                 {lessonProg?.bestQuizPct !== null && lessonProg?.bestQuizPct !== undefined ? (
                   <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
@@ -479,6 +588,15 @@ export function LessonReader({
               </div>
             </div>
           </section>
+
+          <LessonPracticeNext
+            lessonId={lesson.id}
+            labId={lesson.labId}
+            onOpenPractice={onOpenPractice}
+            onOpenLab={onOpenLab}
+          />
+
+          <LessonCollaborationNote lessonId={lesson.id} />
 
           {/* 12. Summary */}
           <section id="sec-summary" className="flex flex-col gap-2">

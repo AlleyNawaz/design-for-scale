@@ -22,12 +22,20 @@ export function HomeView({
   onOpenLesson,
   onOpenLab,
   onOpenCaseStudy,
+  onOpenEngineeringLibrary,
+  onOpenStudio,
+  onOpenPractices,
+  onOpenCollaboration,
   onOpenAssistant,
 }: {
-  onNavigate: (route: 'dashboard' | 'curriculum' | 'labs' | 'playground' | 'interviews' | 'resources' | 'notes') => void;
+  onNavigate: (route: 'dashboard' | 'curriculum' | 'labs' | 'playground' | 'interviews' | 'resources' | 'notes' | 'cases' | 'studio' | 'practices') => void;
   onOpenLesson: (lessonId: string) => void;
   onOpenLab: (labId: LabId) => void;
   onOpenCaseStudy: (presetId: string) => void;
+  onOpenEngineeringLibrary: () => void;
+  onOpenStudio: () => void;
+  onOpenPractices: () => void;
+  onOpenCollaboration: () => void;
   onOpenAssistant: () => void;
 }) {
   return (
@@ -52,6 +60,18 @@ export function HomeView({
               </Button>
               <Button variant="ghost" size="md" onClick={() => onNavigate('playground')}>
                 <span>Open Playground</span>
+              </Button>
+              <Button variant="ghost" size="md" onClick={onOpenEngineeringLibrary}>
+                <span>Study case studies</span>
+              </Button>
+              <Button variant="ghost" size="md" onClick={onOpenStudio}>
+                <span>Open Project Studio</span>
+              </Button>
+              <Button variant="ghost" size="md" onClick={onOpenPractices}>
+                <span>Open professional practices</span>
+              </Button>
+              <Button variant="ghost" size="md" onClick={onOpenCollaboration}>
+                <span>Open collaborative learning</span>
               </Button>
             </div>
           </div>
@@ -170,11 +190,16 @@ export function HomeView({
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                Real-world case studies
+                Playground topology cases
               </h2>
-              <Button variant="ghost" size="sm" onClick={() => onNavigate('playground')}>
-                Open playground
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="sm" onClick={onOpenEngineeringLibrary}>
+                  Open case library
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => onNavigate('playground')}>
+                  Open playground
+                </Button>
+              </div>
             </div>
             <div className="flex flex-col divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
               {CASE_STUDIES.map((cs) => (

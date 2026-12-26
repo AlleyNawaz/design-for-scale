@@ -392,6 +392,10 @@ export function isStructuredLessonId(id: string | null | undefined): boolean {
   return Boolean(id && /^LES-\d{3}$/.test(id));
 }
 
+export function isPublishedStructuredLessonId(id: string | null | undefined): boolean {
+  return Boolean(id && STRUCTURED_LESSON_IDS.includes(id));
+}
+
 function getShardKeyForLesson(id: string): string | undefined {
   if (id === 'LES-007') return 'foundations';
   return STRUCTURED_COURSES.find((c) => c.lessonIds.includes(id))?.shardKey;

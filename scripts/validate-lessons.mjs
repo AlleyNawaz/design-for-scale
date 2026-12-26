@@ -29,6 +29,7 @@ const shardFiles = fs.existsSync(shardsDir)
 
 const lessons = [];
 const errors = [];
+const warnings = [];
 
 for (const file of shardFiles) {
   const fullPath = path.join(shardsDir, file);
@@ -134,6 +135,12 @@ for (const { file, lesson: l } of lessons) {
     if (!cb.title || !cb.language || !cb.runtimeVersion || !cb.dependencies || !cb.code || !cb.expectedOutput || !cb.explanation?.length || typeof cb.executionVerified !== 'boolean') {
       errors.push(`LV-08 ${tag}: incomplete codeExample metadata (${cb.title || 'untitled'})`);
     }
+    if (cb.executionVerified === false) {
+      warnings.push(`LV-08W ${tag}: code example is not execution-verified (${cb.title || 'untitled'})`);
+    }
+    if (cb.executionVerified === false && /\bverified\b/i.test(cb.title || '')) {
+      errors.push(`LV-15 ${tag}: unverified code example title claims verification (${cb.title})`);
+    }
   }
 
   // LV-09
@@ -169,6 +176,13 @@ for (const { file, lesson: l } of lessons) {
       if (!q.options || q.options.length < 3 || q.correctIndex < 0 || q.correctIndex >= q.options.length || !q.explanation) {
         errors.push(`LV-11 ${tag}: invalid quiz item ${q.id}`);
       }
+      if (q.explanation && String(q.explanation).trim().length < 40) {
+        errors.push(`LV-11 ${tag}: quiz ${q.id} explanation is too short to teach the concept`);
+      }
+      const joke = (q.options || []).filter((opt, idx) => idx !== q.correctIndex && /\b(saves css|slow dns|stores rows in css|improves css|only in css|slow css|faster css|html parser|disk rpm|large jpeg|typescript only checks css|network cable speed|cpu cache halves|breaks git|json rejects strings|arm64 cannot read ram|env vars are encrypted)\b/i.test(String(opt)));
+      if (joke.length > 0) {
+        errors.push(`LV-11 ${tag}: quiz ${q.id} has weak distractors: ${joke.join(' | ')}`);
+      }
     }
   }
 
@@ -195,6 +209,76 @@ for (const { file, lesson: l } of lessons) {
       if (!/^https?:\/\//.test(r.url || '')) errors.push(`LV-13 ${tag}: non-http reference URL ${r.url}`);
     }
   }
+
+  if ((l.coreExplanation?.mechanics?.length || 0) < 3) {
+    warnings.push(`LV-16W ${tag}: mechanics has fewer than 3 paragraphs`);
+  }
+}
+
+const publishedIds = new Set(
+  [...writtenById.entries()].filter(([, lesson]) => lesson.status === 'published').map(([id]) => id),
+);
+
+for (const [id, lesson] of writtenById.entries()) {
+  if (lesson.status !== 'published') continue;
+  const tag = `[${id}]`;
+  const refs = [
+    ...(lesson.prerequisites || []),
+    ...(lesson.relatedLessonIds || []),
+    lesson.nextLessonId,
+    lesson.prevLessonId,
+    ...(lesson.furtherLearning || []).map((item) => item.lessonId),
+    ...(lesson.prerequisiteReview || []).map((item) => item.lessonId),
+  ].filter(Boolean);
+  for (const ref of refs) {
+    if (!approvedLessons.has(ref)) {
+      errors.push(`LV-17 ${tag}: relationship points at unknown lesson ${ref}`);
+    } else if (!publishedIds.has(ref)) {
+      errors.push(`LV-17 ${tag}: published lesson points at unpublished lesson ${ref}`);
+    }
+  }
+}
+
+try {
+  const glossaryMod = await import(pathToFileURL(path.join(root, 'src/data/curriculum/glossary.ts')).href);
+  const glossary = glossaryMod.CURRICULUM_GLOSSARY;
+  if (!Array.isArray(glossary) || glossary.length < 20) {
+    errors.push('LV-18: curriculum glossary is missing or too small');
+  } else {
+    const seenTerms = new Set();
+    for (const entry of glossary) {
+      const term = String(entry.term || '').toLowerCase();
+      if (!entry.term || !entry.definition || !entry.explanation || !entry.example) {
+        errors.push(`LV-18: incomplete glossary entry ${entry.term || 'untitled'}`);
+      }
+      if (seenTerms.has(term)) errors.push(`LV-18: duplicate glossary term ${entry.term}`);
+      seenTerms.add(term);
+      for (const lessonId of entry.lessonIds || []) {
+        if (!publishedIds.has(lessonId)) {
+          errors.push(`LV-18: glossary ${entry.term} points at unpublished or missing lesson ${lessonId}`);
+        }
+      }
+    }
+  }
+} catch (error) {
+  errors.push(`LV-18: failed to load curriculum glossary (${error.message})`);
+}
+
+try {
+  const indexMod = await import(pathToFileURL(path.join(root, 'src/data/lessons-v2/published-search-index.ts')).href);
+  const index = indexMod.PUBLISHED_LESSON_SEARCH_INDEX;
+  const indexIds = new Set((index || []).map((row) => row.id));
+  if (!Array.isArray(index) || index.length !== publishedIds.size) {
+    errors.push(`LV-19: published search index has ${index?.length ?? 0} rows, expected ${publishedIds.size}`);
+  }
+  for (const id of publishedIds) {
+    if (!indexIds.has(id)) errors.push(`LV-19: published lesson ${id} missing from search index`);
+  }
+  for (const id of indexIds) {
+    if (!publishedIds.has(id)) errors.push(`LV-19: search index contains unpublished lesson ${id}`);
+  }
+} catch (error) {
+  errors.push(`LV-19: failed to load published search index (${error.message})`);
 }
 
 // Compute complete inventory across all 160 approved Step 03 lessons
@@ -250,7 +334,13 @@ console.log(JSON.stringify({
   totalExercises,
   totalQuizItems,
   errors: errors.length,
+  warnings: warnings.length,
 }, null, 2));
+
+if (warnings.length) {
+  console.warn('\nValidation warnings:');
+  for (const w of warnings) console.warn('  WARNING:', w);
+}
 
 if (errors.length) {
   console.error('\nValidation errors:');

@@ -94,7 +94,7 @@ export const DATA_ENGINEERING_QUESTIONS: QBankQuestion[] = [
           answer: 'Lag is the difference between the latest produced offset and the group committed offset. If one malformed event keeps crashing a consumer, move it after bounded retries to a Dead Letter Queue (DLQ) topic so healthy events behind it are never blocked.',
         },
       ],
-      relatedLessonIds: [],
+      relatedLessonIds: ['LES-120'],
       relatedQuestionIds: ['ds-0004'],
       references: [],
     },

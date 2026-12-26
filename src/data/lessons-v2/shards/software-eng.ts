@@ -4,7 +4,7 @@ export const SOFTWARE_ENG_V2_LESSONS: LessonV2[] = [
   {
     id: 'LES-051', domainId: 'DOM-08', courseId: 'CRS-12', moduleId: 'MOD-12-01',
     lessonType: 'conceptual', difficulty: 'Beginner', estimatedMinutes: 45, status: 'published',
-    contentVersion: '1.0.0', lastReviewedAt: '2026-12-26',
+    contentVersion: '1.1.0', lastReviewedAt: '2026-12-26',
     prerequisites: ['LES-018'], relatedLessonIds: ['LES-052', 'LES-096'],
     prevLessonId: 'LES-043', nextLessonId: 'LES-052',
     tags: ['sdlc', 'requirements', 'fr', 'nfr', 'agile', 'scrum', 'kanban'],
@@ -29,6 +29,8 @@ export const SOFTWARE_ENG_V2_LESSONS: LessonV2[] = [
       mechanics: [
         'Bad NFR: "Must be fast and secure." Good NFR: "p95 < 200 ms at 1,000 RPS; passwords hashed with Argon2id."',
         'Scrum suits planned multi-week product goals; Kanban suits unpredictable bug triage, platform support, and incident queues.',
+        'Before implementing a request in an existing repository, find the entry point, configuration, tests, and data path. A clear requirement still fails if the change lands in the wrong layer or skips a constraint the current system already enforces.',
+        'Map repository structure, dependencies, environment variables, build scripts, API boundaries, database access, and deployment config. Trace one request from the process entry to the response. Identify external services and the tests that cover the path. Editing without that map often patches the wrong layer or breaks a client contract.',
       ],
       internalSteps: [
         'Clarify problem and explicit non-goals.',
@@ -107,6 +109,14 @@ console.log('criteria:', criteria.length, '| NFR count:', criteria.filter((c) =>
     ],
     exercises: [
       {
+        id: 'ex-les051-2', title: 'Investigate a repository before changing a handler',
+        prompt: 'A bug says POST /v1/tasks returns 500 for an empty title. List the investigation steps before you edit the handler, and name one risk of changing code first.',
+        requirements: ['Include entry point, request path, and existing tests.', 'Name a failure caused by skipping investigation.'],
+        hints: ['Read package.json and the route table.', 'Empty-title failures can live in validation or domain rules.'],
+        evaluationCriteria: ['Investigation order is explicit.', 'A concrete skip-investigation risk is named.'],
+        solution: 'Read README and package.json, open the process entry, trace POST /v1/tasks through validation and domain logic, then read the existing empty-title tests. Changing the handler first can patch the wrong layer or miss a rule the current tests already describe.',
+      },
+      {
         id: 'ex-les051-1', title: 'Rewrite 2 vague requirements',
         prompt: 'Convert (1) "export reports reliably" and (2) "keep logins safe" into 1 FR + 1 measurable NFR each.',
         requirements: ['Include numeric thresholds or exact controls.'],
@@ -130,10 +140,10 @@ console.log('criteria:', criteria.length, '| NFR count:', criteria.filter((c) =>
   {
     id: 'LES-052', domainId: 'DOM-08', courseId: 'CRS-12', moduleId: 'MOD-12-01',
     lessonType: 'lab', difficulty: 'Intermediate', estimatedMinutes: 60, status: 'published',
-    contentVersion: '1.0.0', lastReviewedAt: '2026-12-26',
+    contentVersion: '1.1.0', lastReviewedAt: '2026-12-26',
     prerequisites: ['LES-005'], relatedLessonIds: ['LES-053', 'LES-054'],
     prevLessonId: 'LES-051', nextLessonId: 'LES-053',
-    tags: ['git', 'dag', 'merge', 'rebase', 'revert', 'code-review', 'trunk-based'],
+    tags: ['git', 'dag', 'merge', 'rebase', 'revert', 'fetch', 'stash', 'code-review', 'trunk-based'],
     title: 'Git Internals, Branching Strategies, Rebasing, PRs and Code Reviews',
     summary: 'Understand Git as a content-addressed commit DAG (blobs, trees, commits), choose merge vs rebase vs revert safely, and write small reviewable pull requests.',
     outcomePreview: 'You will recover safely from mistakes on shared branches and never force-push over teammates history.',
@@ -151,11 +161,14 @@ console.log('criteria:', criteria.length, '| NFR count:', criteria.filter((c) =>
         { term: 'Merge vs Rebase', meaning: 'Merge joins histories keeping original hashes; rebase replays commits linearly changing hashes.' },
         { term: 'git revert', meaning: 'Adds a NEW inverse commit undoing changes safely without rewriting shared history.' },
         { term: 'Trunk-Based Development', meaning: 'Short-lived branches merged daily into main behind feature flags/CI checks.' },
+        { term: 'fetch vs pull', meaning: 'fetch updates remote-tracking refs. pull fetches and then integrates. Current Git defaults pull to fast-forward only.' },
+        { term: 'restore vs checkout', meaning: 'git restore recovers file contents. git checkout can also switch branches, which is easy to misuse. git switch is the clearer branch command.' },
       ],
       mechanics: [
-        'Golden Rule of Rebasing: NEVER rebase or force-push commits already shared on `main` (breaks every teammate clone!).',
-        'Use `git bisect` (binary search across commits) to pinpoint exact regression commit in log2(N) runs.',
-        'Small PRs (< 300 changed lines) get caught defects faster than 3,000-line rubber-stamped PRs.',
+        'Golden Rule of Rebasing: never rebase or force-push commits already shared on `main`. Rewritten IDs break every teammate clone. If a personal branch must be updated after a rebase, prefer `--force-with-lease` and only after you understand that the remote branch is yours.',
+        'Use `git bisect` (binary search across commits) to pinpoint the exact regression commit in about log2(N) runs. Use `git stash` to park uncommitted work, and `git cherry-pick` to copy one commit onto the current branch. Tags mark releases; annotated tags store a message and tagger.',
+        'Small PRs get defects caught faster than thousand-line rubber-stamped PRs. `git fetch` lets you inspect `origin/main` before integrating. `git pull` is fetch plus integration. On current Git, including 2.98, pull defaults to fast-forward only and fails if the local branch has diverged, unless merge or rebase is requested or configured. Older Git versions often created a merge commit by default. `git revert` adds a new inverse commit. `git reset` moves the branch pointer and can rewrite history. `git restore file` discards uncommitted edits to that file and is not a shared-history undo.',
+        'A conflict is Git refusing to guess. Edit the file, keep the intended lines, `git add` the path, then `git merge --continue` or `git rebase --continue`. `git merge --abort` or `git rebase --abort` returns to the pre-operation state. Uncommitted work lost to `reset --hard` is not in reflog.',
       ],
       internalSteps: [
         'Create short-lived branch off latest main.',
@@ -176,6 +189,8 @@ console.log('criteria:', criteria.length, '| NFR count:', criteria.filter((c) =>
             ['Sync private local branch w/ main', 'git rebase main', 'Yes (private only)'],
             ['Find exact commit breaking test', 'git bisect', 'No (read-only search)'],
             ['Recover dropped local commit', 'git reflog', 'No (safety log)'],
+            ['Inspect remote commits before combining', 'git fetch', 'No'],
+            ['Discard uncommitted edits in one file', 'git restore <file>', 'No (working tree only)'],
           ],
         },
       },
@@ -221,6 +236,7 @@ git log -n 5 --oneline
       whenNotToUse: ['Never force-push main (`git push --force`).'],
       alternatives: [
         { option: 'Trunk-based dev', strengths: 'Tiny merges, fast CI feedback', weaknesses: 'Needs feature flags & strong tests', bestFor: 'Web/SaaS continuous delivery' },
+        { option: 'GitHub Flow', strengths: 'Simple branch, review, merge, deploy loop', weaknesses: 'Needs a deployable main and working CI', bestFor: 'Small teams shipping from main' },
         { option: 'GitFlow', strengths: 'Supports parallel release lines', weaknesses: 'Heavy merge overhead', bestFor: 'Boxed desktop/firmware releases' },
       ],
     },
@@ -231,6 +247,8 @@ git log -n 5 --oneline
     quiz: [
       { id: 'q1', question: 'Which command safely undoes a bad commit that is ALREADY pushed and shared on main?', options: ['git reset --hard + push --force', 'git revert <sha>', 'Delete .git folder', 'git rebase -i main'], correctIndex: 1, explanation: 'git revert appends a new inverse commit preserving team history cleanly.' },
       { id: 'q2', question: 'What is a Git branch internally?', options: ['Full copy of the folder', 'A lightweight mutable pointer to one commit SHA in the DAG', 'A zip archive', 'A database table'], correctIndex: 1, explanation: 'Creating or switching branches updates tiny hash pointers instantaneously.' },
+      { id: 'q3', question: 'What does `git fetch` do that `git pull` also does as its first step?', options: ['Rewrites main with new commit IDs', 'Downloads remote commits and updates remote-tracking refs without requiring an immediate merge', 'Deletes the working tree', 'Creates a release tag'], correctIndex: 1, explanation: 'fetch updates remote-tracking refs. pull then integrates those commits into the current branch.' },
+      { id: 'q4', question: 'Which command is the clearer modern way to discard uncommitted edits in one file?', options: ['git restore README.md', 'git push --force', 'git revert HEAD', 'git tag v1.0.0'], correctIndex: 0, explanation: 'git restore targets file contents. checkout can also switch branches, which is why restore and switch exist.' },
     ],
     exercises: [
       {
@@ -240,6 +258,14 @@ git log -n 5 --oneline
         hints: ['Binary search = bisect; shared undo = revert; private cleanup = rebase.'],
         evaluationCriteria: ['All 3 exact commands and safety rationale.'],
         solution: '1) git bisect (~8 steps via binary search, read-only).\n2) git revert <sha> (safe, new commit).\n3) git rebase -i HEAD~3 (private unpushed branch only).',
+      },
+      {
+        id: 'ex-les052-2', title: 'Resolve a shared-branch conflict safely',
+        prompt: 'Your feature branch and main both edited timeoutMs. Describe the conflict steps, and say why you must not force-push main after a local reset.',
+        requirements: ['Include edit, add, and continue or abort.', 'Name the shared-branch undo command if main is already broken.'],
+        hints: ['A conflict is an unresolved merge, not a finished commit.', 'Shared undo is revert.'],
+        evaluationCriteria: ['Conflict continuation is explicit.', 'Force-push to shared main is rejected.'],
+        solution: 'Inspect both sides, edit the file to the intended timeout, git add the path, then git merge --continue. Abort if the resolution is wrong. If a bad commit is already on main, use git revert rather than reset plus force-push.',
       },
     ],
     interviewConnection: {
@@ -257,7 +283,7 @@ git log -n 5 --oneline
   {
     id: 'LES-053', domainId: 'DOM-08', courseId: 'CRS-12', moduleId: 'MOD-12-02',
     lessonType: 'programming', difficulty: 'Intermediate', estimatedMinutes: 60, status: 'published',
-    contentVersion: '1.0.0', lastReviewedAt: '2026-12-26',
+    contentVersion: '1.1.0', lastReviewedAt: '2026-12-26',
     prerequisites: ['LES-018'], relatedLessonIds: ['LES-054'],
     prevLessonId: 'LES-052', nextLessonId: 'LES-054',
     tags: ['testing', 'unit-test', 'integration-test', 'e2e', 'tdd', 'mocking'],
@@ -283,6 +309,7 @@ git log -n 5 --oneline
         'Test observable behavior ("returns 409 on duplicate email"), not private helper call counts ("called repo.save twice").',
         'Inject fake clocks/random seeds so expiry/backoff tests finish instantaneously and deterministically.',
         'Keep E2E tests strictly on critical revenue/auth journeys (signup, checkout) so CI finishes fast.',
+        'Choose tests by risk. Smoke checks prove a release can start. Contract tests protect another team API. Load and security tests answer different questions from unit tests. High line coverage with weak assertions is not quality.',
       ],
       internalSteps: [
         'Red: write failing test capturing exact expected behavior.',
@@ -385,7 +412,7 @@ console.log('Deterministic boundary checks passed in <1ms');`,
   {
     id: 'LES-054', domainId: 'DOM-08', courseId: 'CRS-12', moduleId: 'MOD-12-02',
     lessonType: 'conceptual', difficulty: 'Intermediate', estimatedMinutes: 50, status: 'published',
-    contentVersion: '1.0.0', lastReviewedAt: '2026-12-26',
+    contentVersion: '1.1.0', lastReviewedAt: '2026-12-26',
     prerequisites: ['LES-052', 'LES-053'], relatedLessonIds: ['LES-108', 'LES-109'],
     prevLessonId: 'LES-053', nextLessonId: 'LES-055',
     tags: ['ci-cd', 'semver', 'technical-debt', 'releases', 'maintenance'],
@@ -411,6 +438,7 @@ console.log('Deterministic boundary checks passed in <1ms');`,
         'Run cheapest checks first (lint + typecheck < 10 s) to fail fast before expensive E2E or Docker builds.',
         'Build artifact once and promote that exact artifact through staging -> prod (never rebuild per env!).',
         'Removing or renaming a public API field or changing return type = MAJOR breaking bump (or add new field + deprecate old first!).',
+        'Commit the lockfile and install from it in CI so the tested graph is the released graph. Review dependency upgrades, licenses, and advisories. Keep pipeline secrets out of logs. After deploy, verify health and a critical path, and keep a rollback to the previous artifact. A green build is not a verified release.',
       ],
       internalSteps: [
         'PR opened -> CI runs typecheck, lint, validators, unit/integration tests, build.',

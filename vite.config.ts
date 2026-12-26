@@ -52,6 +52,15 @@ export default defineConfig({
           if (id.includes('/src/data/real-world-projects/')) {
             return 'rwe-projects-data';
           }
+          if (id.includes('/src/data/studio-projects/')) {
+            return 'studio-projects-data';
+          }
+          if (id.includes('/src/data/practices/')) {
+            return 'practices-data';
+          }
+          if (id.includes('/src/data/collaboration/')) {
+            return 'collaboration-data';
+          }
           if (id.includes('/src/data/career-prep/')) {
             return 'career-prep-data';
           }

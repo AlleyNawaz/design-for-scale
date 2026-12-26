@@ -126,6 +126,7 @@ export const LessonQuizItemSchema = z.object({
   correctIndex: z.number().int().min(0),
   explanation: z.string().min(15),
 });
+export type LessonQuizItem = z.infer<typeof LessonQuizItemSchema>;
 
 export const LessonExerciseV2Schema = z.object({
   id: z.string().min(3),

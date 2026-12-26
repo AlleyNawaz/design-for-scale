@@ -368,3 +368,78 @@ This log records settled technical and content architecture decisions so future 
 - **Context:** Design for Scale operates as a static SPA with browser-local `localStorage`. Step 28 introduces the multi-user backend foundation without breaking anonymous access, exposing secrets, or claiming live external provisioning that does not exist in this sandbox.
 - **Decision:** Adopt a modular-monolith PostgreSQL + managed auth (Supabase-compatible) schema in `supabase/migrations/0001_multi_user_learning.sql` with strict Row-Level Security (`auth.uid() = user_id`), composite indexes, `UNIQUE (user_id, lesson_id)`, and `ON DELETE CASCADE`. Add `.env.example` separating public `VITE_*` variables from server-only secrets. Isolate client/server access behind `src/services/learning-repository.ts` with Zod validation, deterministic `resolveProgressConflict()` (never downgrades `completed`), server-side `scoreQuizAnswers()`, and `IsolatedMemoryRepository` verified by unit/isolation tests.
 - **Consequences:** Anonymous learners keep full free access with zero account wall; `49 / 49` Vitest files (`183 / 183` tests) pass, `build` `3.08 s`, `smoke:dist` `0` errors, `0` em/en dashes. Verdict is honestly **LOCAL MULTI-USER IMPLEMENTATION COMPLETE** until an external PostgreSQL/auth project is provisioned and wired for live cross-device E2E verification. Local commits only (not pushed).
+
+---
+
+## ADR-039: Local Personalized Learning Engine and Published-Curriculum Dashboard (Step 29)
+
+- **Status:** Accepted (Step 29, local foundation implemented)
+- **Context:** Step 28 left auth, profiles, and database sync unwired. The existing dashboard counted 13 legacy lessons and mixed quiz success with mastery. Step 29 needed useful recommendations without fake analytics or a paid AI service.
+- **Decision:** Keep anonymous `dfs-learning-v2` persistence, extend it with defaulted quiz, activity, goal, revision, preference, and optional session fields, and compute progress, mastery, weak areas, recommendations, paths, streaks, and revision from pure `src/domain/learning/` functions. Use 135 published structured lessons as the curriculum denominator. Treat exercise marks as self-reported. Do not invent accounts or backfill fictional history.
+- **Consequences:** Learners can see published progress, resume work, review weak quiz evidence, and follow published-course paths in this browser. `50 / 50` Vitest files (`206 / 206` tests) pass. Verdict is **FOUNDATION IMPLEMENTED** until live auth, sync, and browser QA exist. Local only (not pushed).
+
+---
+
+## ADR-040: Local Assessment Engine, Practice Hub, and Honest Non-Execution Challenges (Step 30)
+
+- **Status:** Accepted (Step 30, local implementation)
+- **Context:** Practice was split across lessons, labs, interviews, and the dashboard. Lesson quizzes stored only lesson-level scores. Coding already refused to execute untrusted code. Step 28 auth and database remain unwired.
+- **Decision:** Add pure assessment engines for evaluation, quiz sessions, adaptive selection, review, analytics, and validation. Store attempts and question outcomes in `dfs-learning-v2`. Add a Practice hub linked from lessons. Keep coding in Non-Execution Mode and grade only sample traces. Grade system design with a written rubric and self-review, not a single auto-chosen architecture. Do not invent a second backend or claim server scoring.
+- **Consequences:** Learners can practice a lesson, review mistakes, and see explainable adaptive reasons in this browser. `52 / 52` Vitest files (`231 / 231` tests) pass. Answer keys remain client-side. Local only (not pushed).
+
+---
+
+## ADR-041: Published Curriculum Relationships, Glossary, and Search Index (Step 31)
+
+- **Status:** Accepted (Step 31, local implementation)
+- **Context:** The published catalog had 135 structured lessons. Search did not index those titles. Related, next, and further-learning links still pointed at unpublished case studies. There was no central glossary tied to published lesson IDs. `CRS-37` and `CRS-38` remained unwritten.
+- **Decision:** Keep publication at 135 of 160. Repair published relationships instead of publishing incomplete case studies. Add a compact published-lesson search index, a 21-term curriculum glossary, published-only learning-path metadata, related-lesson reader links, and blocking validator checks for unpublished public links. Deepen sampled high-risk lessons. Do not invent a second curriculum or search product.
+- **Consequences:** Learners can find published lessons, follow published relationships, and open glossary terms. `validate:lessons` reports 0 errors and 48 warnings. `53 / 53` Vitest files (`238 / 238` tests) pass. Case studies, thin lessons, and unverified examples remain open. Local only (not pushed).
+
+---
+
+## ADR-042: Engineering Case Library with Source Classes and Local Challenges (Step 32)
+
+- **Status:** Accepted (Step 32, local implementation)
+- **Context:** Case material already existed across playground catalogs, deep guides, satellite cards, and Practice design labs. Those records had uneven depth, mixed source labels, and no dedicated study reader. Canonical case-study lessons `LES-133` through `LES-157` remained unwritten. The SPA still has no authenticated admin path.
+- **Decision:** Keep the older catalogs. Add one typed engineering case library with publication status, evidence class, claim kinds, diagrams, decision records, incident analysis, and written challenges. Cite primary public sources for documented cases. Label hypothetical designs. Reuse `StructuredDiagram`, published lessons, search, Practice labs, and `designLabSubmissions`. Do not publish `LES-133` through `LES-157`. Do not add an insecure admin UI. Validate with `npm run validate:cases`.
+- **Consequences:** Learners can study documented incidents and labeled teaching designs, submit a written decision, and move to a related published lesson. `55 / 55` Vitest files (`250 / 250` tests) pass. Admin publishing, live browser QA, and older catalog rewrites remain open. Local only (not pushed).
+
+---
+
+## ADR-043: Local Project Studio with Starter Scaffolds and Honest Non-Execution (Step 33)
+
+- **Status:** Accepted (Step 33, local implementation)
+- **Context:** Project material already existed as 24 Step 22 specifications, older domain catalogues, a private portfolio store, and Node reference modules. There was no studio reader, no project-phase journey, and no browser IDE. Step 28 auth and sync remain unwired.
+- **Decision:** Keep the RWE catalogue. Add one typed Project Studio with publication status, specifications, architecture notes, phases, rubrics, and links to published lessons and cases. Store studio progress on `dfs-projects-portfolio-v1`. Ship local starter scaffolds and acceptance tests that learners run on their own machine. Do not execute learner code in the app. Do not add an insecure admin UI. Validate with `npm run validate:studio`.
+- **Consequences:** Learners can choose a project, follow project-specific phases, run local tests, and record honest progress in this browser. `57 / 57` Vitest files (`266 / 266` tests) pass. Browser IDE, server evaluation, account sync, and live browser QA remain open. Local only (not pushed).
+
+---
+
+## ADR-044: Professional Practices Hub on Canonical Lessons and Project Studio (Step 34)
+
+- **Status:** Accepted (Step 34, local implementation)
+- **Context:** Professional engineering topics already existed in CRS-12 and related courses, Git labs, QA labs, and Project Studio. CRS-12 was thin, Git command contrasts were incomplete, and practical review, debugging, release, and dependency exercises were missing. Canonical lesson IDs cannot be invented outside the approved catalogue. Step 33 Project Studio is the only long-form project system.
+- **Decision:** Do not add new `LES-` IDs. Deepen published lessons. Add a Practices hub with teaching briefs, exercises, and labeled simulations. Add `path-professional-practices`. Store practices progress in `dfs-practices-v1`. Reuse Project Studio for professional projects. Validate with `npm run validate:practices`. Simulations must say they do not run Git, CI, or production deploys.
+- **Consequences:** Learners can move from repository investigation and Git safety to review, testing, API contracts, documentation, debugging, release, and studio practice without a second project manager. Publication stays 135 of 160. Live browser QA, real Git or CI execution, and account sync remain open. Local only (not pushed).
+
+## ADR-045: Honest Collaborative Learning While Multi-User Backend Remains Unwired (Step 35)
+
+- **Status:** Accepted (Step 35, local implementation)
+- **Context:** Step 35 requires profiles, groups, discussions, peer review, teams, notifications, and moderation. Live inspection confirmed Step 28 auth, database apply, and SPA repository wiring are still absent. Fake users or local-only membership presented as a community would be dishonest.
+- **Decision:** Ship local educational collaboration and private notes in `dfs-collaboration-v1`. Add an unapplied `0002_collaborative_learning.sql` schema and `IsolatedMemoryCollaborationRepository` authorization tests. Keep Join, live discussions, invitations, notifications, and reporting unavailable in the SPA until accounts and a shared database exist. Reuse Project Studio. Do not add a second backend.
+- **Consequences:** Learners can practice collaboration habits without an account wall. Live multi-user journeys remain blocked. Local only (not pushed).
+
+## ADR-046: Local Engineering Knowledge Workspace While Sync Remains Unwired (Step 36)
+
+- **Status:** Accepted (Step 36, local implementation)
+- **Context:** Learners already had lesson notes, topic notes, and bookmarks in `dfs-learning-v2`. They did not have collections, revision cards, saved code examples, personal references, or a scheduler. Live auth and database apply remain unwired.
+- **Decision:** Turn the Notes route into a knowledge workspace. Keep canonical lesson notes and bookmarks in `dfs-learning-v2`. Store new workspace records in `dfs-knowledge-v1`. Use an SM-2 variant for card reviews. Add unapplied `0003_knowledge_workspace.sql` and isolated ownership tests. Do not index private notes in public search. Do not claim cross-device persistence.
+- **Consequences:** Learners can organize and revise personal knowledge in this browser. Live sync and multi-user isolation remain blocked. Local only (not pushed).
+
+## ADR-047: Local Developer API While Hosted Backend Remains Unwired (Step 37)
+
+- **Status:** Accepted (Step 37, local implementation)
+- **Context:** Design for Scale still has no live HTTP backend, accounts, or applied database. A production public API cannot be claimed from the static Vercel deployment.
+- **Decision:** Add a local Node HTTP API on `/api/v1` using built-in Node modules and existing published catalogs. Hash personal access tokens. Enforce scopes and owner checks on a local platform store. Sign local webhooks with HMAC-SHA256. Document the portal as local-only. Leave GitHub OAuth disconnected. Keep the SDK unpublished. Add unapplied `0004_developer_platform.sql`.
+- **Consequences:** Developers can inspect a real local contract and tests. Hosted API access, live learner APIs, and GitHub account linking remain blocked. Local only (not pushed).

@@ -48,12 +48,19 @@ import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } fro
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
 import { INTERVIEW_QUESTIONS } from '@/data/curriculum/interviews';
 import { ALL_LESSONS } from '@/data/curriculum/lessons';
+import { CURRICULUM_GLOSSARY } from '@/data/curriculum/glossary';
 import { LAB_CATALOG } from '@/data/curriculum/paths';
 import { RESOURCE_LIBRARY } from '@/data/curriculum/resources';
+import { PUBLISHED_LESSON_SEARCH_INDEX } from '@/data/lessons-v2/published-search-index';
+import { STRUCTURED_LESSON_IDS } from '@/data/lessons-v2';
 import { ALL_ROADMAP_SECTIONS, ALL_ROADMAP_TOPICS } from '@/data/roadmap';
 import { CASE_STUDY_CATALOG_40, ROADMAP_RESOURCES_PART24 } from '@/data/roadmap/sections-part3';
+import { ENGINEERING_CASE_SEARCH_INDEX } from '@/data/engineering-cases/search-index';
+import { STUDIO_PROJECT_SEARCH_INDEX } from '@/data/studio-projects/search-index';
+import { PRACTICE_SEARCH_INDEX } from '@/data/practices';
+import { COLLABORATION_SEARCH_INDEX } from '@/data/collaboration';
 
-export type SearchResultKind = 'lesson' | 'topic' | 'lab' | 'case-study' | 'interview' | 'resource' | 'concept' | 'glossary';
+export type SearchResultKind = 'lesson' | 'topic' | 'lab' | 'case-study' | 'interview' | 'resource' | 'concept' | 'glossary' | 'practice' | 'collaboration';
 
 export interface SearchResult {
   id: string;
@@ -134,6 +141,43 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     }
   }
 
+  for (const lesson of PUBLISHED_LESSON_SEARCH_INDEX) {
+    const score =
+      scoreField(lesson.title, tokens, 7.2) +
+      scoreField(lesson.tags.join(' '), tokens, 4.6) +
+      scoreField(lesson.summary, tokens, 2.6) +
+      scoreField(lesson.id, tokens, 5) +
+      scoreField(lesson.courseId, tokens, 2);
+    if (score > 0) {
+      results.push({
+        id: `structured:${lesson.id}`,
+        kind: 'lesson',
+        title: lesson.title,
+        subtitle: `${lesson.difficulty} · ${lesson.courseId} · ${lesson.id}`,
+        score,
+        targetId: lesson.id,
+      });
+    }
+  }
+
+  for (const entry of CURRICULUM_GLOSSARY) {
+    const score =
+      scoreField(entry.term, tokens, 6.4) +
+      scoreField(entry.definition, tokens, 3) +
+      scoreField(entry.explanation, tokens, 1.8) +
+      scoreField(entry.related.join(' '), tokens, 1.5);
+    if (score > 0) {
+      results.push({
+        id: `curriculum-glossary:${entry.term}`,
+        kind: 'glossary',
+        title: entry.term,
+        subtitle: `Curriculum glossary · ${entry.definition}`,
+        score,
+        targetId: entry.lessonIds[0],
+      });
+    }
+  }
+
   for (const lab of LAB_CATALOG) {
     const score =
       scoreField(lab.title, tokens, 6) +
@@ -147,6 +191,76 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
         subtitle: `Interactive lab · ${lab.domain}`,
         score,
         targetId: lab.id,
+      });
+    }
+  }
+
+  for (const study of ENGINEERING_CASE_SEARCH_INDEX) {
+    const score =
+      scoreField(study.title, tokens, 7.4) +
+      scoreField(study.shortDescription, tokens, 2.8) +
+      scoreField(`${study.domain} ${study.architectureType} ${study.organization} ${study.concepts}`, tokens, 3.2) +
+      scoreField(study.id, tokens, 5);
+    if (score > 0) {
+      results.push({
+        id: `ecs:${study.id}`,
+        kind: 'case-study',
+        title: study.title,
+        subtitle: `Engineering case · ${study.domain} · ${study.organization}`,
+        score: score + 1,
+        targetId: study.id,
+      });
+    }
+  }
+
+  for (const practice of PRACTICE_SEARCH_INDEX) {
+    const score =
+      scoreField(practice.title, tokens, 7.1) +
+      scoreField(practice.summary, tokens, 2.6) +
+      scoreField(practice.id, tokens, 4.5);
+    if (score > 0) {
+      results.push({
+        id: `prc:${practice.id}`,
+        kind: 'practice',
+        title: practice.title,
+        subtitle: 'Professional practices',
+        score: score + 1,
+        targetId: practice.targetId,
+      });
+    }
+  }
+
+  for (const item of COLLABORATION_SEARCH_INDEX) {
+    const score =
+      scoreField(item.title, tokens, 7.0) +
+      scoreField(item.summary, tokens, 2.5) +
+      scoreField(item.id, tokens, 4.4);
+    if (score > 0) {
+      results.push({
+        id: `col:${item.id}`,
+        kind: 'collaboration',
+        title: item.title,
+        subtitle: 'Collaborative learning · official',
+        score: score + 1,
+        targetId: item.targetId,
+      });
+    }
+  }
+
+  for (const project of STUDIO_PROJECT_SEARCH_INDEX) {
+    const score =
+      scoreField(project.title, tokens, 7.3) +
+      scoreField(project.shortDescription, tokens, 2.8) +
+      scoreField(`${project.category} ${project.difficulty} ${project.technologies} ${project.objectives}`, tokens, 3.1) +
+      scoreField(project.id, tokens, 5);
+    if (score > 0) {
+      results.push({
+        id: `stu:${project.id}`,
+        kind: 'case-study',
+        title: project.title,
+        subtitle: `Project Studio · ${project.category} · ${project.difficulty}`,
+        score: score + 1,
+        targetId: project.id,
       });
     }
   }
@@ -822,6 +936,19 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     }
   }
 
-  results.sort((a, b) => b.score - a.score);
-  return results.slice(0, limit);
+  const publishedStructured = new Set(STRUCTURED_LESSON_IDS);
+  const visible = results.filter((item) => {
+    if (/^LES-\d{3}$/.test(item.targetId) && !publishedStructured.has(item.targetId)) return false;
+    return true;
+  });
+
+  const deduped: SearchResult[] = [];
+  const seen = new Set<string>();
+  for (const item of visible.sort((a, b) => b.score - a.score)) {
+    const key = `${item.kind}:${item.targetId}:${item.title}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(item);
+  }
+  return deduped.slice(0, limit);
 }

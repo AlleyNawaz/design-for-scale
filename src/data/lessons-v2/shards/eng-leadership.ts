@@ -14,7 +14,7 @@ export const ENG_LEADERSHIP_V2_LESSONS: LessonV2[] = [
     lastReviewedAt: '2026-12-26',
     prerequisites: ['LES-051', 'LES-098', 'LES-131'],
     relatedLessonIds: ['LES-159', 'LES-160', 'LES-112'],
-    prevLessonId: 'LES-157',
+    prevLessonId: 'LES-132',
     nextLessonId: 'LES-159',
     tags: ['documentation', 'rfc', 'design-doc', 'adr', 'postmortem', 'readme', 'api-docs', 'communication'],
     title: 'Writing Technical Design Documents, RFCs and Architecture Decision Records',
@@ -142,7 +142,7 @@ bad: {"valid":false,"missing":["## Status","## Context","## Decision","## Altern
       {
         id: 'q1',
         question: 'Why should an older ADR be marked "Superseded by ADR-022" instead of silently overwritten?',
-        options: ['Git forbids editing Markdown', 'Preserves decision history so engineers understand why the old system looks the way it does', 'Reduces build time', 'Improves CSS layout'],
+        options: ['Git forbids editing Markdown', 'Preserves decision history so engineers understand why the old system looks the way it does', 'Reduces build time', 'Makes the ADR repository smaller'],
         correctIndex: 1,
         explanation: 'Immutable ADRs record historical context and prevent repeating already-tested dead ends.',
       },
@@ -488,7 +488,7 @@ buy 3yr TCO: {"totalUsd":105200,"breakdown":{"buildCost":8000,"opsCost":7200,"in
       {
         id: 'q1',
         question: 'Which hidden cost do teams most often miss when choosing "Build" over "Buy" for generic infrastructure?',
-        options: ['JSON parsing speed', 'Ongoing engineering maintenance, security patching, and 3-year on-call burden', 'HTML color contrast', 'Git commit length'],
+        options: ['The first prototype can be finished faster than evaluating vendors', 'Ongoing engineering maintenance, security patching, and 3-year on-call burden', 'Buying always costs more in year one, so build is cheaper overall', 'A custom system removes the need for monitoring and incident response'],
         correctIndex: 1,
         explanation: 'Initial build cost is only part of TCO; ongoing maintenance often dwarfs it over 3 years.',
       },
@@ -521,7 +521,7 @@ buy 3yr TCO: {"totalUsd":105200,"breakdown":{"buildCost":8000,"opsCost":7200,"in
       followUps: ['What revisit trigger would make you flip that decision today?', 'How do you handle disagree-and-commit when your preference loses?'],
     },
     furtherLearning: [
-      { title: 'Case Study 01: URL Shortener', reason: 'Apply your full CS + SE + Architecture toolkit to production system design case studies.', lessonId: 'LES-133' },
+      { title: 'High-Level System Design Methodology', reason: 'Apply architecture and leadership skills to published high-level design lessons. Canonical case-study lessons LES-133 through LES-157 remain unpublished.', lessonId: 'LES-096' },
     ],
     references: [
       { title: 'Dan McKinley: Choose Boring Technology', url: 'https://mcfunley.com/choose-boring-technology', kind: 'guide', note: 'Classic essay on innovation tokens and real operational cost.' },

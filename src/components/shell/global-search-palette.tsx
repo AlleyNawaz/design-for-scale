@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Moon,
   NotebookPen,
+  Scale,
   Search,
   Sparkles,
   Sun,
@@ -19,6 +20,13 @@ import { searchPlatform } from '@/domain/search';
 export type PlatformRoute =
   | 'home'
   | 'dashboard'
+  | 'practice'
+  | 'cases'
+  | 'case'
+  | 'studio'
+  | 'studio-project'
+  | 'practices'
+  | 'collaboration'
   | 'curriculum'
   | 'topic'
   | 'lesson'
@@ -26,7 +34,8 @@ export type PlatformRoute =
   | 'playground'
   | 'interviews'
   | 'resources'
-  | 'notes';
+  | 'notes'
+  | 'developers';
 
 /**
  * Zero-animation keyboard global search & command launcher (⌘K / Ctrl+K).
@@ -39,6 +48,10 @@ export function GlobalSearchPalette({
   onOpenTopic,
   onOpenLab,
   onOpenCaseStudy,
+  onOpenEngineeringCase,
+  onOpenStudioProject,
+  onOpenPracticeTopic,
+  onOpenCollaboration,
   onOpenAssistant,
 }: {
   open: boolean;
@@ -48,6 +61,10 @@ export function GlobalSearchPalette({
   onOpenTopic: (topicId: string) => void;
   onOpenLab: (labId: LabId) => void;
   onOpenCaseStudy: (presetId: string) => void;
+  onOpenEngineeringCase: (caseId: string) => void;
+  onOpenStudioProject: (projectId: string) => void;
+  onOpenPracticeTopic: (topicId: string) => void;
+  onOpenCollaboration: (tab?: string) => void;
   onOpenAssistant: () => void;
 }) {
   const { theme, toggleTheme } = useTheme();
@@ -127,10 +144,14 @@ export function GlobalSearchPalette({
                         else if (item.kind === 'topic') onOpenTopic(item.targetId);
                         else if (item.kind === 'lab') onOpenLab(item.targetId as LabId);
                         else if (item.kind === 'case-study') {
-                          if (item.targetId.startsWith('LES-')) onOpenLesson(item.targetId);
+                          if (item.targetId.startsWith('ecs-')) onOpenEngineeringCase(item.targetId);
+                          else if (item.targetId.startsWith('stu-')) onOpenStudioProject(item.targetId);
+                          else if (item.targetId.startsWith('LES-')) onOpenLesson(item.targetId);
                           else if (item.targetId.startsWith('p-')) onNavigate('playground');
                           else onOpenCaseStudy(item.targetId);
-                        } else if (item.kind === 'interview') onNavigate('interviews');
+                        } else if (item.kind === 'practice') onOpenPracticeTopic(item.targetId);
+                        else if (item.kind === 'collaboration') onOpenCollaboration(item.targetId);
+                        else if (item.kind === 'interview') onNavigate('interviews');
                         else onNavigate('resources');
                       })
                     }
@@ -164,6 +185,18 @@ export function GlobalSearchPalette({
                 <BookOpen className="h-4 w-4 text-[var(--text-muted)]" />
                 <span>Curriculum explorer</span>
               </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('practice'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <Scale className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Practice and review</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('cases'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <BookOpen className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Engineering case studies</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('practices'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <BookOpen className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Professional practices</span>
+              </Command.Item>
               <Command.Item onSelect={() => run(() => onNavigate('labs'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
                 <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
                 <span>Interactive visual labs</span>
@@ -175,6 +208,10 @@ export function GlobalSearchPalette({
               <Command.Item onSelect={() => run(() => onNavigate('notes'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
                 <NotebookPen className="h-4 w-4 text-[var(--text-muted)]" />
                 <span>Notes &amp; bookmarks</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('developers'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <BookOpen className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Developer platform</span>
               </Command.Item>
               <Command.Item onSelect={() => run(onOpenAssistant)} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
                 <Sparkles className="h-4 w-4 text-[var(--accent)]" />

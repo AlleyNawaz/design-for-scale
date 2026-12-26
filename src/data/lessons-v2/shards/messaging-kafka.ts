@@ -10,7 +10,7 @@ export const MESSAGING_KAFKA_V2_LESSONS: LessonV2[] = [
     difficulty: 'Intermediate',
     estimatedMinutes: 60,
     status: 'published',
-    contentVersion: '1.0.0',
+    contentVersion: '1.1.0',
     lastReviewedAt: '2026-12-26',
     prerequisites: ['LES-081', 'LES-088'],
     relatedLessonIds: ['LES-090', 'LES-094', 'LES-095'],
@@ -39,8 +39,10 @@ export const MESSAGING_KAFKA_V2_LESSONS: LessonV2[] = [
         { term: 'KRaft', meaning: 'Modern Kafka Raft metadata quorum replacing the external ZooKeeper cluster (standard since Kafka 3.x/4.0).' },
       ],
       mechanics: [
+        'A queue hands each job to one worker and removes it after acknowledgement. Pub/sub fans one message out to many subscribers. An event log keeps an ordered history so consumers can replay from their own offset.',
         'Kafka appends records sequentially to disk segments backed by the OS page cache and serves consumers via zero-copy sendfile, avoiding extra user-space copies.',
-        'RabbitMQ routes messages through Direct, Fanout, Topic, or Headers exchanges into durable queues; prefetch limits cap unacked in-flight items per worker.',
+        'RabbitMQ routes messages through Direct, Fanout, Topic, or Headers exchanges into durable queues. Prefetch limits cap unacked in-flight items per worker.',
+        'Delivery guarantees are a later topic. Brokers commonly retry, so consumers should expect duplicates unless they store idempotency keys. LES-120 covers at-most-once, at-least-once, and effectively-once.',
       ],
       internalSteps: [
         'Producer hashes key -> selects target topic partition -> sends batch to partition leader.',

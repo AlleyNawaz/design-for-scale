@@ -12,6 +12,27 @@ import { z } from 'zod';
 import { ALL_LESSONS } from '@/data/curriculum/lessons';
 import { LEARNING_PATHS } from '@/data/curriculum/paths';
 import type { TopicProgressStatus } from '@/data/roadmap/types';
+import { STRUCTURED_LEARNING_PATHS } from '@/domain/learning/catalog';
+import { calculateStreak, inferQualifyingDaysFromProgress } from '@/domain/learning/streaks';
+import { localDateKey } from '@/domain/learning/time';
+import type {
+  ActivityEvent,
+  ActivityType,
+  LearnerPreferences,
+  LearningGoal,
+  QuizAttemptEvidence,
+  RevisionMark,
+  StudySession,
+} from '@/domain/learning/types';
+import type {
+  AssessmentAttemptRecord,
+  AssessmentKind,
+  AssessmentQuestion,
+  AssessmentScore,
+  QuestionOutcome,
+  QuizSessionState,
+} from '@/domain/assessment/types';
+import type { SystemDesignSubmission } from '@/domain/assessment/system-design';
 
 const STORAGE_KEY = 'dfs-learning-v2';
 const LEGACY_KEY = 'dfs-learning-v1';
@@ -43,6 +64,126 @@ const QBankAttemptSchema = z.object({
   note: z.string().optional(),
 });
 
+const QuizAttemptLogSchema = z.object({
+  id: z.string(),
+  lessonId: z.string(),
+  scorePct: z.number().min(0).max(100),
+  correctCount: z.number().int().min(0).nullable(),
+  totalCount: z.number().int().min(0).nullable(),
+  submittedAt: z.string(),
+  reconstructed: z.boolean().default(false),
+});
+
+const ActivityEventSchema = z.object({
+  id: z.string(),
+  type: z.enum([
+    'lesson_started',
+    'lesson_completed',
+    'quiz_attempted',
+    'exercise_completed',
+    'goal_completed',
+    'topic_revised',
+    'path_selected',
+  ]),
+  targetId: z.string(),
+  label: z.string(),
+  at: z.string(),
+});
+
+const LearningGoalSchema = z.object({
+  id: z.string(),
+  type: z.enum(['complete_path', 'complete_lessons', 'practice_course', 'complete_exercises', 'study_days']),
+  title: z.string(),
+  targetValue: z.number().positive(),
+  targetRef: z.string().nullable(),
+  startDate: z.string(),
+  targetDate: z.string().nullable(),
+  status: z.enum(['active', 'completed', 'expired', 'removed']),
+  createdAt: z.string(),
+  completedAt: z.string().nullable(),
+});
+
+const RevisionMarkSchema = z.object({
+  lessonId: z.string(),
+  reviewedAt: z.string(),
+});
+
+const LearnerPreferencesSchema = z.object({
+  displayName: z.string().max(80).nullable().default(null),
+  sessionTrackingEnabled: z.boolean().default(false),
+  showAnalytics: z.boolean().default(true),
+});
+
+const StudySessionSchema = z.object({
+  id: z.string(),
+  lessonId: z.string().nullable(),
+  startedAt: z.string(),
+  endedAt: z.string().nullable(),
+  activeMs: z.number().min(0),
+  status: z.enum(['active', 'paused', 'ended']),
+});
+
+const LearnerAnswerSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('choice'), choiceIds: z.array(z.string()) }),
+  z.object({ kind: z.literal('order'), order: z.array(z.string()) }),
+  z.object({ kind: z.literal('match'), pairs: z.record(z.string(), z.string()) }),
+  z.object({ kind: z.literal('text'), text: z.string() }),
+  z.object({ kind: z.literal('number'), value: z.number().nullable() }),
+  z.object({ kind: z.literal('empty') }),
+]);
+
+const QuizSessionStateSchema = z.object({
+  assessmentId: z.string(),
+  kind: z.enum(['practice', 'lesson_check', 'adaptive']),
+  title: z.string(),
+  questionIds: z.array(z.string()),
+  answers: z.record(z.string(), LearnerAnswerSchema),
+  markedForReview: z.array(z.string()),
+  currentIndex: z.number().int().min(0),
+  startedAt: z.string(),
+  submittedAt: z.string().nullable(),
+  feedbackMode: z.enum(['end', 'immediate']),
+  hintCounts: z.record(z.string(), z.number()),
+});
+
+const QuestionOutcomeSchema = z.object({
+  questionId: z.string(),
+  lessonId: z.string().nullable(),
+  topic: z.string(),
+  difficulty: z.enum(['beginner', 'intermediate', 'advanced', 'expert']),
+  correct: z.boolean(),
+  unanswered: z.boolean(),
+  credit: z.number(),
+  assessmentId: z.string(),
+  submittedAt: z.string(),
+});
+
+const AssessmentAttemptRecordSchema = z.object({
+  id: z.string(),
+  assessmentId: z.string(),
+  kind: z.enum(['practice', 'lesson_check', 'adaptive']),
+  title: z.string(),
+  scorePct: z.number(),
+  correctCount: z.number(),
+  totalCount: z.number(),
+  unansweredCount: z.number(),
+  submittedAt: z.string(),
+  durationMs: z.number().nullable(),
+  hintCount: z.number().int().min(0).default(0),
+});
+
+const SystemDesignSubmissionSchema = z.object({
+  labId: z.string(),
+  requirements: z.string(),
+  estimates: z.string(),
+  dataModel: z.string(),
+  architecture: z.string(),
+  tradeoffs: z.string(),
+  failures: z.string(),
+  selfScores: z.record(z.string(), z.number()),
+  submittedAt: z.string(),
+});
+
 const LearningStateSchema = z.object({
   progress: z.record(z.string(), LessonProgressSchema),
   topicStatuses: z.record(z.string(), TopicStatusSchema).default({}),
@@ -66,6 +207,24 @@ const LearningStateSchema = z.object({
   notes: z.record(z.string(), z.string()),
   practicedInterviews: z.array(z.string()),
   recentTopics: z.array(z.string()).default([]),
+  quizAttemptLog: z.array(QuizAttemptLogSchema).default([]),
+  activityLog: z.array(ActivityEventSchema).default([]),
+  learningGoals: z.array(LearningGoalSchema).default([]),
+  revisionMarks: z.array(RevisionMarkSchema).default([]),
+  qualifyingActivityDays: z.array(z.string()).default([]),
+  learnerPreferences: LearnerPreferencesSchema.default({
+    displayName: null,
+    sessionTrackingEnabled: false,
+    showAnalytics: true,
+  }),
+  studySessions: z.array(StudySessionSchema).default([]),
+  activeStructuredPathId: z.string().default(STRUCTURED_LEARNING_PATHS[0].id),
+  quizSessions: z.record(z.string(), QuizSessionStateSchema).default({}),
+  questionOutcomes: z.array(QuestionOutcomeSchema).default([]),
+  assessmentAttempts: z.array(AssessmentAttemptRecordSchema).default([]),
+  designLabSubmissions: z.record(z.string(), SystemDesignSubmissionSchema).default({}),
+  codingDrafts: z.record(z.string(), z.string()).default({}),
+  markedQuestionIds: z.array(z.string()).default([]),
 });
 
 export type LessonProgress = z.infer<typeof LessonProgressSchema>;
@@ -74,7 +233,27 @@ export type QBankAttempt = z.infer<typeof QBankAttemptSchema>;
 type PersistedLearning = z.infer<typeof LearningStateSchema>;
 
 function todayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDateKey(new Date());
+}
+
+function newId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function appendActivity(
+  log: ActivityEvent[],
+  type: ActivityType,
+  targetId: string,
+  label: string,
+  at: string,
+): ActivityEvent[] {
+  return [{ id: newId('act'), type, targetId, label, at }, ...log].slice(0, 200);
+}
+
+function touchQualifyingDay(days: string[]): string[] {
+  const today = todayIsoDate();
+  if (!today || days.includes(today)) return days;
+  return [...days, today].slice(-120);
 }
 
 const DEFAULT_STATE: PersistedLearning = {
@@ -100,6 +279,24 @@ const DEFAULT_STATE: PersistedLearning = {
   notes: {},
   practicedInterviews: [],
   recentTopics: [],
+  quizAttemptLog: [],
+  activityLog: [],
+  learningGoals: [],
+  revisionMarks: [],
+  qualifyingActivityDays: [],
+  learnerPreferences: {
+    displayName: null,
+    sessionTrackingEnabled: false,
+    showAnalytics: true,
+  },
+  studySessions: [],
+  activeStructuredPathId: STRUCTURED_LEARNING_PATHS[0].id,
+  quizSessions: {},
+  questionOutcomes: [],
+  assessmentAttempts: [],
+  designLabSubmissions: {},
+  codingDrafts: {},
+  markedQuestionIds: [],
 };
 
 function loadInitial(): PersistedLearning {
@@ -123,7 +320,7 @@ function loadInitial(): PersistedLearning {
 type Action =
   | { type: 'VISIT_LESSON'; lessonId: string }
   | { type: 'COMPLETE_LESSON'; lessonId: string; minutes: number }
-  | { type: 'RECORD_QUIZ'; lessonId: string; pct: number; minutes: number }
+  | { type: 'RECORD_QUIZ'; lessonId: string; pct: number; minutes: number; correctCount: number | null; totalCount: number | null }
   | { type: 'SET_TOPIC_STATUS'; topicId: string; status: TopicProgressStatus }
   | { type: 'TOGGLE_TOPIC_BOOKMARK'; topicId: string }
   | { type: 'TOGGLE_DIFFICULT_TOPIC'; topicId: string }
@@ -145,7 +342,28 @@ type Action =
   | { type: 'TOGGLE_QBANK_BOOKMARK'; questionId: string }
   | { type: 'RECORD_QBANK_ATTEMPT'; questionId: string; status: 'mastered' | 'needs_review' }
   | { type: 'SAVE_QBANK_NOTE'; questionId: string; note: string }
-  | { type: 'RESET_LEARNING' };
+  | { type: 'RESET_LEARNING' }
+  | { type: 'SET_STRUCTURED_PATH'; pathId: string }
+  | { type: 'UPSERT_GOAL'; goal: LearningGoal }
+  | { type: 'UPDATE_GOAL'; goalId: string; patch: Partial<Pick<LearningGoal, 'title' | 'targetValue' | 'targetDate' | 'status' | 'completedAt'>> }
+  | { type: 'REMOVE_GOAL'; goalId: string }
+  | { type: 'MARK_REVISION'; lessonId: string }
+  | { type: 'SET_PREFERENCES'; patch: Partial<LearnerPreferences> }
+  | { type: 'START_SESSION'; lessonId: string | null }
+  | { type: 'TICK_SESSION'; deltaMs: number }
+  | { type: 'PAUSE_SESSION' }
+  | { type: 'RESUME_SESSION' }
+  | { type: 'END_SESSION' }
+  | { type: 'SAVE_QUIZ_SESSION'; session: QuizSessionState }
+  | { type: 'CLEAR_QUIZ_SESSION'; assessmentId: string }
+  | {
+      type: 'RECORD_ASSESSMENT';
+      attempt: AssessmentAttemptRecord;
+      outcomes: QuestionOutcome[];
+    }
+  | { type: 'SAVE_DESIGN_LAB'; submission: SystemDesignSubmission }
+  | { type: 'SAVE_CODING_DRAFT'; challengeId: string; draft: string }
+  | { type: 'TOGGLE_MARKED_QUESTION'; questionId: string };
 
 function touchToday(days: string[]): string[] {
   const today = todayIsoDate();
@@ -158,8 +376,12 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
   switch (action.type) {
     case 'VISIT_LESSON': {
       const prev = state.progress[action.lessonId];
+      const firstVisit = !prev;
       return {
         ...state,
+        activityLog: firstVisit
+          ? appendActivity(state.activityLog, 'lesson_started', action.lessonId, `Opened ${action.lessonId}`, now)
+          : state.activityLog,
         progress: {
           ...state.progress,
           [action.lessonId]: {
@@ -179,7 +401,10 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
       return {
         ...state,
         studyDays: touchToday(state.studyDays),
-        studyMinutesToday: wasDone ? state.studyMinutesToday : state.studyMinutesToday + action.minutes,
+        qualifyingActivityDays: wasDone ? state.qualifyingActivityDays : touchQualifyingDay(state.qualifyingActivityDays),
+        activityLog: wasDone
+          ? state.activityLog
+          : appendActivity(state.activityLog, 'lesson_completed', action.lessonId, `Completed ${action.lessonId}`, now),
         progress: {
           ...state.progress,
           [action.lessonId]: {
@@ -196,10 +421,27 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
     case 'RECORD_QUIZ': {
       const prev = state.progress[action.lessonId];
       const best = Math.max(prev?.bestQuizPct ?? 0, action.pct);
+      const attempt: QuizAttemptEvidence = {
+        id: newId('quiz'),
+        lessonId: action.lessonId,
+        scorePct: action.pct,
+        correctCount: action.correctCount,
+        totalCount: action.totalCount,
+        submittedAt: now,
+        reconstructed: false,
+      };
       return {
         ...state,
         studyDays: touchToday(state.studyDays),
-        studyMinutesToday: state.studyMinutesToday + action.minutes,
+        qualifyingActivityDays: touchQualifyingDay(state.qualifyingActivityDays),
+        quizAttemptLog: [attempt, ...state.quizAttemptLog].slice(0, 200),
+        activityLog: appendActivity(
+          state.activityLog,
+          'quiz_attempted',
+          action.lessonId,
+          `Quiz attempt on ${action.lessonId}: ${Math.round(action.pct)}%`,
+          now,
+        ),
         progress: {
           ...state.progress,
           [action.lessonId]: {
@@ -297,6 +539,18 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
       return {
         ...state,
         studyDays: exists ? state.studyDays : touchToday(state.studyDays),
+        qualifyingActivityDays: exists
+          ? state.qualifyingActivityDays
+          : touchQualifyingDay(state.qualifyingActivityDays),
+        activityLog: exists
+          ? state.activityLog
+          : appendActivity(
+              state.activityLog,
+              'exercise_completed',
+              action.exerciseId,
+              `Marked exercise ${action.exerciseId} done`,
+              now,
+            ),
         completedExercises: exists
           ? state.completedExercises.filter((id) => id !== action.exerciseId)
           : [...state.completedExercises, action.exerciseId],
@@ -304,6 +558,101 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
     }
     case 'SET_ACTIVE_PATH':
       return { ...state, activePathId: action.pathId };
+    case 'SET_STRUCTURED_PATH':
+      return {
+        ...state,
+        activeStructuredPathId: action.pathId,
+        activityLog: appendActivity(state.activityLog, 'path_selected', action.pathId, `Selected path ${action.pathId}`, now),
+      };
+    case 'UPSERT_GOAL':
+      return { ...state, learningGoals: [action.goal, ...state.learningGoals.filter((goal) => goal.id !== action.goal.id)] };
+    case 'UPDATE_GOAL':
+      return {
+        ...state,
+        learningGoals: state.learningGoals.map((goal) =>
+          goal.id === action.goalId ? { ...goal, ...action.patch } : goal,
+        ),
+        activityLog:
+          action.patch.status === 'completed'
+            ? appendActivity(state.activityLog, 'goal_completed', action.goalId, `Completed goal ${action.goalId}`, now)
+            : state.activityLog,
+        qualifyingActivityDays:
+          action.patch.status === 'completed'
+            ? touchQualifyingDay(state.qualifyingActivityDays)
+            : state.qualifyingActivityDays,
+      };
+    case 'REMOVE_GOAL':
+      return {
+        ...state,
+        learningGoals: state.learningGoals.map((goal) =>
+          goal.id === action.goalId ? { ...goal, status: 'removed' } : goal,
+        ),
+      };
+    case 'MARK_REVISION': {
+      const existing = state.revisionMarks.find((mark) => mark.lessonId === action.lessonId);
+      return {
+        ...state,
+        qualifyingActivityDays: touchQualifyingDay(state.qualifyingActivityDays),
+        revisionMarks: existing
+          ? state.revisionMarks.map((mark) =>
+              mark.lessonId === action.lessonId ? { ...mark, reviewedAt: now } : mark,
+            )
+          : [...state.revisionMarks, { lessonId: action.lessonId, reviewedAt: now }],
+        activityLog: appendActivity(
+          state.activityLog,
+          'topic_revised',
+          action.lessonId,
+          `Reviewed ${action.lessonId}`,
+          now,
+        ),
+      };
+    }
+    case 'SET_PREFERENCES':
+      return {
+        ...state,
+        learnerPreferences: { ...state.learnerPreferences, ...action.patch },
+      };
+    case 'START_SESSION': {
+      if (!state.learnerPreferences.sessionTrackingEnabled) return state;
+      const ended = state.studySessions.map((session) =>
+        session.status === 'ended' ? session : { ...session, status: 'ended' as const, endedAt: session.endedAt ?? now },
+      );
+      const session: StudySession = {
+        id: newId('ses'),
+        lessonId: action.lessonId,
+        startedAt: now,
+        endedAt: null,
+        activeMs: 0,
+        status: 'active',
+      };
+      return { ...state, studySessions: [session, ...ended].slice(0, 50) };
+    }
+    case 'TICK_SESSION': {
+      const [current, ...rest] = state.studySessions;
+      if (!current || current.status !== 'active') return state;
+      return {
+        ...state,
+        studySessions: [{ ...current, activeMs: current.activeMs + Math.max(0, action.deltaMs) }, ...rest],
+      };
+    }
+    case 'PAUSE_SESSION': {
+      const [current, ...rest] = state.studySessions;
+      if (!current || current.status !== 'active') return state;
+      return { ...state, studySessions: [{ ...current, status: 'paused' }, ...rest] };
+    }
+    case 'RESUME_SESSION': {
+      const [current, ...rest] = state.studySessions;
+      if (!current || current.status !== 'paused') return state;
+      return { ...state, studySessions: [{ ...current, status: 'active' }, ...rest] };
+    }
+    case 'END_SESSION': {
+      const [current, ...rest] = state.studySessions;
+      if (!current || current.status === 'ended') return state;
+      return {
+        ...state,
+        studySessions: [{ ...current, status: 'ended', endedAt: now }, ...rest],
+      };
+    }
     case 'SET_DAILY_GOAL':
       return { ...state, dailyGoalMinutes: action.minutes };
     case 'TOGGLE_BOOKMARK': {
@@ -401,6 +750,58 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
         },
       };
     }
+    case 'SAVE_QUIZ_SESSION': {
+      return {
+        ...state,
+        quizSessions: { ...state.quizSessions, [action.session.assessmentId]: action.session },
+        markedQuestionIds: Array.from(new Set([...state.markedQuestionIds, ...action.session.markedForReview])),
+      };
+    }
+    case 'CLEAR_QUIZ_SESSION': {
+      const next = { ...state.quizSessions };
+      delete next[action.assessmentId];
+      return { ...state, quizSessions: next };
+    }
+    case 'RECORD_ASSESSMENT': {
+      return {
+        ...state,
+        studyDays: touchToday(state.studyDays),
+        qualifyingActivityDays: touchQualifyingDay(state.qualifyingActivityDays),
+        assessmentAttempts: [action.attempt, ...state.assessmentAttempts].slice(0, 200),
+        questionOutcomes: [...action.outcomes, ...state.questionOutcomes].slice(0, 1000),
+        activityLog: appendActivity(
+          state.activityLog,
+          'quiz_attempted',
+          action.attempt.assessmentId,
+          `${action.attempt.title}: ${Math.round(action.attempt.scorePct)}%`,
+          action.attempt.submittedAt,
+        ),
+      };
+    }
+    case 'SAVE_DESIGN_LAB': {
+      return {
+        ...state,
+        designLabSubmissions: {
+          ...state.designLabSubmissions,
+          [action.submission.labId]: action.submission,
+        },
+      };
+    }
+    case 'SAVE_CODING_DRAFT': {
+      return {
+        ...state,
+        codingDrafts: { ...state.codingDrafts, [action.challengeId]: action.draft },
+      };
+    }
+    case 'TOGGLE_MARKED_QUESTION': {
+      const exists = state.markedQuestionIds.includes(action.questionId);
+      return {
+        ...state,
+        markedQuestionIds: exists
+          ? state.markedQuestionIds.filter((id) => id !== action.questionId)
+          : [action.questionId, ...state.markedQuestionIds],
+      };
+    }
     case 'RESET_LEARNING':
       return DEFAULT_STATE;
     default:
@@ -408,22 +809,6 @@ function reducer(state: PersistedLearning, action: Action): PersistedLearning {
   }
 }
 
-function computeStreak(studyDays: string[]): number {
-  if (studyDays.length === 0) return 0;
-  const set = new Set(studyDays);
-  let streak = 0;
-  const cursor = new Date();
-  for (let i = 0; i < 90; i++) {
-    const key = cursor.toISOString().slice(0, 10);
-    if (set.has(key)) {
-      streak += 1;
-    } else if (i > 0) {
-      break;
-    }
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return streak;
-}
 
 interface LearningContextValue {
   progress: Record<string, LessonProgress>;
@@ -441,9 +826,17 @@ interface LearningContextValue {
   qbankAttempts: Record<string, QBankAttempt>;
   recentTopics: string[];
   activePathId: string;
+  activeStructuredPathId: string;
   dailyGoalMinutes: number;
   studyMinutesToday: number;
   streakDays: number;
+  quizAttemptLog: QuizAttemptEvidence[];
+  activityLog: ActivityEvent[];
+  learningGoals: LearningGoal[];
+  revisionMarks: RevisionMark[];
+  qualifyingActivityDays: string[];
+  learnerPreferences: LearnerPreferences;
+  studySessions: StudySession[];
   bookmarks: string[];
   savedResources: string[];
   notes: Record<string, string>;
@@ -454,7 +847,11 @@ interface LearningContextValue {
   recentLessonIds: string[];
   visitLesson: (lessonId: string) => void;
   markLessonCompleted: (lessonId: string, minutes?: number) => void;
-  recordQuizAttempt: (lessonId: string, pct: number) => void;
+  recordQuizAttempt: (
+    lessonId: string,
+    pct: number,
+    details?: { correctCount: number; totalCount: number },
+  ) => void;
   setTopicStatus: (topicId: string, status: TopicProgressStatus) => void;
   toggleTopicBookmark: (topicId: string) => void;
   toggleDifficultTopic: (topicId: string) => void;
@@ -477,6 +874,40 @@ interface LearningContextValue {
   recordQBankAttempt: (questionId: string, status: 'mastered' | 'needs_review') => void;
   saveQBankNote: (questionId: string, note: string) => void;
   resetLearning: () => void;
+  setActiveStructuredPath: (pathId: string) => void;
+  upsertGoal: (goal: LearningGoal) => void;
+  updateGoal: (
+    goalId: string,
+    patch: Partial<Pick<LearningGoal, 'title' | 'targetValue' | 'targetDate' | 'status' | 'completedAt'>>,
+  ) => void;
+  removeGoal: (goalId: string) => void;
+  markRevision: (lessonId: string) => void;
+  setLearnerPreferences: (patch: Partial<LearnerPreferences>) => void;
+  startStudySession: (lessonId: string | null) => void;
+  tickStudySession: (deltaMs: number) => void;
+  pauseStudySession: () => void;
+  resumeStudySession: () => void;
+  endStudySession: () => void;
+  quizSessions: Record<string, QuizSessionState>;
+  questionOutcomes: QuestionOutcome[];
+  assessmentAttempts: AssessmentAttemptRecord[];
+  designLabSubmissions: Record<string, SystemDesignSubmission>;
+  codingDrafts: Record<string, string>;
+  markedQuestionIds: string[];
+  saveQuizSession: (session: QuizSessionState) => void;
+  clearQuizSession: (assessmentId: string) => void;
+  recordAssessmentResult: (input: {
+    assessmentId: string;
+    kind: AssessmentKind;
+    title: string;
+    score: AssessmentScore;
+    questions: AssessmentQuestion[];
+    startedAt: string;
+    hintCount?: number;
+  }) => void;
+  saveDesignLabSubmission: (submission: SystemDesignSubmission) => void;
+  saveCodingDraft: (challengeId: string, draft: string) => void;
+  toggleMarkedQuestion: (questionId: string) => void;
 }
 
 const LearningContext = createContext<LearningContextValue | null>(null);
@@ -522,18 +953,35 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     return ALL_LESSONS.find((l) => !state.progress[l.id]?.completed)?.id ?? ALL_LESSONS[0].id;
   }, [state.activePathId, state.progress, weakLessonIds]);
 
-  const streakDays = useMemo(() => computeStreak(state.studyDays), [state.studyDays]);
+  const streakDays = useMemo(() => {
+    const days = inferQualifyingDaysFromProgress(
+      state.qualifyingActivityDays,
+      Object.values(state.progress).map((record) => record.completedAt),
+      state.quizAttemptLog.map((attempt) => attempt.submittedAt),
+    );
+    return calculateStreak(days).current;
+  }, [state.progress, state.qualifyingActivityDays, state.quizAttemptLog]);
 
   const visitLesson = useCallback((lessonId: string) => dispatch({ type: 'VISIT_LESSON', lessonId }), []);
   const markLessonCompleted = useCallback((lessonId: string, minutes = 10) => {
     dispatch({ type: 'COMPLETE_LESSON', lessonId, minutes });
     toast.success('Lesson marked complete');
   }, []);
-  const recordQuizAttempt = useCallback((lessonId: string, pct: number) => {
-    dispatch({ type: 'RECORD_QUIZ', lessonId, pct, minutes: 5 });
-    if (pct >= 80) toast.success(`Quiz passed (${Math.round(pct)}%) — mastery updated`);
-    else toast(`Quiz scored ${Math.round(pct)}% — added to weak topics for review`);
-  }, []);
+  const recordQuizAttempt = useCallback(
+    (lessonId: string, pct: number, details?: { correctCount: number; totalCount: number }) => {
+      dispatch({
+        type: 'RECORD_QUIZ',
+        lessonId,
+        pct,
+        minutes: 5,
+        correctCount: details?.correctCount ?? null,
+        totalCount: details?.totalCount ?? null,
+      });
+      if (pct >= 80) toast.success(`Quiz recorded (${Math.round(pct)}%). Lesson completion is separate from mastery.`);
+      else toast(`Quiz recorded at ${Math.round(pct)}%. This topic may need another review.`);
+    },
+    [],
+  );
 
   const setTopicStatus = useCallback((topicId: string, status: TopicProgressStatus) => {
     dispatch({ type: 'SET_TOPIC_STATUS', topicId, status });
@@ -643,6 +1091,111 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'RESET_LEARNING' });
     toast.success('Learning progress reset');
   }, []);
+  const setActiveStructuredPath = useCallback((pathId: string) => {
+    dispatch({ type: 'SET_STRUCTURED_PATH', pathId });
+    toast.success('Learning path updated');
+  }, []);
+  const upsertGoal = useCallback((goal: LearningGoal) => {
+    dispatch({ type: 'UPSERT_GOAL', goal });
+    toast.success('Learning goal saved');
+  }, []);
+  const updateGoal = useCallback(
+    (
+      goalId: string,
+      patch: Partial<Pick<LearningGoal, 'title' | 'targetValue' | 'targetDate' | 'status' | 'completedAt'>>,
+    ) => {
+      dispatch({ type: 'UPDATE_GOAL', goalId, patch });
+    },
+    [],
+  );
+  const removeGoal = useCallback((goalId: string) => {
+    dispatch({ type: 'REMOVE_GOAL', goalId });
+    toast('Learning goal removed');
+  }, []);
+  const markRevision = useCallback((lessonId: string) => {
+    dispatch({ type: 'MARK_REVISION', lessonId });
+    toast.success('Revision marked');
+  }, []);
+  const setLearnerPreferences = useCallback((patch: Partial<LearnerPreferences>) => {
+    dispatch({ type: 'SET_PREFERENCES', patch });
+  }, []);
+  const startStudySession = useCallback((lessonId: string | null) => {
+    dispatch({ type: 'START_SESSION', lessonId });
+  }, []);
+  const tickStudySession = useCallback((deltaMs: number) => {
+    dispatch({ type: 'TICK_SESSION', deltaMs });
+  }, []);
+  const pauseStudySession = useCallback(() => {
+    dispatch({ type: 'PAUSE_SESSION' });
+  }, []);
+  const resumeStudySession = useCallback(() => {
+    dispatch({ type: 'RESUME_SESSION' });
+  }, []);
+  const saveQuizSession = useCallback((session: QuizSessionState) => {
+    dispatch({ type: 'SAVE_QUIZ_SESSION', session });
+  }, []);
+  const clearQuizSession = useCallback((assessmentId: string) => {
+    dispatch({ type: 'CLEAR_QUIZ_SESSION', assessmentId });
+  }, []);
+  const recordAssessmentResult = useCallback(
+    (input: {
+      assessmentId: string;
+      kind: AssessmentKind;
+      title: string;
+      score: AssessmentScore;
+      questions: AssessmentQuestion[];
+      startedAt: string;
+      hintCount?: number;
+    }) => {
+      const submittedAt = new Date().toISOString();
+      const started = Date.parse(input.startedAt);
+      const durationMs = Number.isFinite(started) ? Math.max(0, Date.parse(submittedAt) - started) : null;
+      const attempt: AssessmentAttemptRecord = {
+        id: newId('assess'),
+        assessmentId: input.assessmentId,
+        kind: input.kind,
+        title: input.title,
+        scorePct: input.score.scorePct,
+        correctCount: input.score.correctCount,
+        totalCount: input.score.totalQuestions,
+        unansweredCount: input.score.unansweredCount,
+        submittedAt,
+        durationMs,
+        hintCount: input.hintCount ?? 0,
+      };
+      const outcomes: QuestionOutcome[] = input.score.evaluations.map((evaluation) => {
+        const question = input.questions.find((item) => item.id === evaluation.questionId);
+        return {
+          questionId: evaluation.questionId,
+          lessonId: question?.lessonId ?? null,
+          topic: question?.topic ?? 'Unknown topic',
+          difficulty: question?.difficulty ?? 'intermediate',
+          correct: evaluation.correct,
+          unanswered: evaluation.unanswered,
+          credit: evaluation.credit,
+          assessmentId: input.assessmentId,
+          submittedAt,
+        };
+      });
+      dispatch({ type: 'RECORD_ASSESSMENT', attempt, outcomes });
+      if (input.score.scorePct >= 80) toast.success(`Practice recorded (${Math.round(input.score.scorePct)}%). This is not automatic mastery.`);
+      else toast(`Practice recorded at ${Math.round(input.score.scorePct)}%. Review the explanations before retrying.`);
+    },
+    [],
+  );
+  const saveDesignLabSubmission = useCallback((submission: SystemDesignSubmission) => {
+    dispatch({ type: 'SAVE_DESIGN_LAB', submission });
+    toast.success('Design draft saved in this browser');
+  }, []);
+  const saveCodingDraft = useCallback((challengeId: string, draft: string) => {
+    dispatch({ type: 'SAVE_CODING_DRAFT', challengeId, draft });
+  }, []);
+  const toggleMarkedQuestion = useCallback((questionId: string) => {
+    dispatch({ type: 'TOGGLE_MARKED_QUESTION', questionId });
+  }, []);
+  const endStudySession = useCallback(() => {
+    dispatch({ type: 'END_SESSION' });
+  }, []);
 
   const value = useMemo<LearningContextValue>(
     () => ({
@@ -661,9 +1214,23 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       qbankAttempts: state.qbankAttempts,
       recentTopics: state.recentTopics,
       activePathId: state.activePathId,
+      activeStructuredPathId: state.activeStructuredPathId,
       dailyGoalMinutes: state.dailyGoalMinutes,
       studyMinutesToday: state.studyMinutesToday,
       streakDays,
+      quizAttemptLog: state.quizAttemptLog,
+      activityLog: state.activityLog,
+      learningGoals: state.learningGoals,
+      revisionMarks: state.revisionMarks,
+      qualifyingActivityDays: state.qualifyingActivityDays,
+      learnerPreferences: state.learnerPreferences,
+      studySessions: state.studySessions,
+      quizSessions: state.quizSessions,
+      questionOutcomes: state.questionOutcomes,
+      assessmentAttempts: state.assessmentAttempts,
+      designLabSubmissions: state.designLabSubmissions,
+      codingDrafts: state.codingDrafts,
+      markedQuestionIds: state.markedQuestionIds,
       bookmarks: state.bookmarks,
       savedResources: state.savedResources,
       notes: state.notes,
@@ -697,6 +1264,23 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       recordQBankAttempt,
       saveQBankNote,
       resetLearning,
+      setActiveStructuredPath,
+      upsertGoal,
+      updateGoal,
+      removeGoal,
+      markRevision,
+      setLearnerPreferences,
+      startStudySession,
+      tickStudySession,
+      pauseStudySession,
+      resumeStudySession,
+      endStudySession,
+      saveQuizSession,
+      clearQuizSession,
+      recordAssessmentResult,
+      saveDesignLabSubmission,
+      saveCodingDraft,
+      toggleMarkedQuestion,
     }),
     [
       state,
@@ -730,6 +1314,23 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       recordQBankAttempt,
       saveQBankNote,
       resetLearning,
+      setActiveStructuredPath,
+      upsertGoal,
+      updateGoal,
+      removeGoal,
+      markRevision,
+      setLearnerPreferences,
+      startStudySession,
+      tickStudySession,
+      pauseStudySession,
+      resumeStudySession,
+      endStudySession,
+      saveQuizSession,
+      clearQuizSession,
+      recordAssessmentResult,
+      saveDesignLabSubmission,
+      saveCodingDraft,
+      toggleMarkedQuestion,
     ],
   );
 

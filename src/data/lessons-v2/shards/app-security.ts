@@ -38,6 +38,7 @@ export const APP_SECURITY_V2_LESSONS: LessonV2[] = [
       mechanics: [
         'Validate at the edge AND re-check authorization at the service/data boundary (defense in depth).',
         'Document accepted residual risks explicitly so teams revisit assumptions when compliance scope or traffic exposure expands.',
+        'Confidentiality keeps data secret. Integrity keeps data unmodified. Availability keeps the service usable. STRIDE is a checklist for spoofing, tampering, repudiation, information disclosure, denial of service, and elevation of privilege. Draw trust boundaries first, then ask which STRIDE threats cross each boundary.',
       ],
       internalSteps: [
         'Diagram data flows and draw dashed trust boundaries.',
@@ -131,7 +132,7 @@ console.log('safe update:', JSON.stringify(pickAllowed(attackerBody, ['name', 'b
       {
         id: 'q2',
         question: 'Where should trust boundaries be drawn on a system architecture diagram?',
-        options: ['Only around the CSS file', 'Between any two components with different privilege or network trust levels', 'Only around backups', 'Never on internal APIs'],
+        options: ['Only around the public marketing site', 'Between any two components with different privilege or network trust levels', 'Only around backups', 'Never on internal APIs'],
         correctIndex: 1,
         explanation: 'Every boundary crossing requires explicit validation, authn/authz, and safe error handling.',
       },
@@ -173,7 +174,7 @@ console.log('safe update:', JSON.stringify(pickAllowed(attackerBody, ['name', 'b
     difficulty: 'Intermediate',
     estimatedMinutes: 55,
     status: 'published',
-    contentVersion: '1.0.0',
+    contentVersion: '1.1.0',
     lastReviewedAt: '2026-12-26',
     prerequisites: ['LES-114', 'LES-072'],
     relatedLessonIds: ['LES-082', 'LES-083', 'LES-116'],
@@ -200,8 +201,10 @@ console.log('safe update:', JSON.stringify(pickAllowed(attackerBody, ['name', 'b
         { term: 'Mutual TLS (mTLS)', meaning: 'Both server AND client verify X.509 certificates, authenticating service-to-service identity cleanly.' },
       ],
       mechanics: [
-        'Password verification uses slow memory-hard KDFs (Argon2id/scrypt), NOT fast SHA-256 (GPUs brute-force billions of SHA-256 hashes/sec!).',
-        'TLS 1.3 completes key exchange and server certificate authentication in 1-RTT using ephemeral ECDHE keys, providing forward secrecy automatically.',
+        'Encoding, hashing, and encryption solve different problems. Base64 rewrites bytes and is reversible. A hash is one-way. Encryption is reversible only with the key.',
+        'Passwords need a slow memory-hard KDF such as Argon2id, scrypt, or bcrypt, plus a unique salt per password. A salt stops two users with the same password from sharing one hash, and it defeats precomputed rainbow tables. Fast SHA-256 is the wrong password store because GPUs can try huge numbers of guesses.',
+        'Authenticated encryption such as AES-256-GCM provides confidentiality and tamper detection. Each encryption needs a fresh nonce. Reusing a nonce with the same key can leak plaintext relationships and break authentication.',
+        'TLS 1.3 completes key exchange and server certificate authentication in 1-RTT using ephemeral ECDHE keys, which gives forward secrecy for that session.',
       ],
       internalSteps: [
         'Never invent custom crypto algorithms.',
@@ -311,9 +314,9 @@ tamper: REJECTED cleanly`,
       {
         id: 'q2',
         question: 'What happens when a single bit of AES-256-GCM ciphertext is modified in transit?',
-        options: ['Decrypt returns corrupted text silently', 'Authentication tag check fails and throws an error', 'Server upgrades to HTTP/3', 'Key rotates'],
+        options: ['Decrypt returns corrupted text silently', 'Authentication tag check fails and throws an error', 'AES-GCM decrypts the modified bytes and relies on the application to notice', 'The receiver rotates the key and retries decryption with the new key'],
         correctIndex: 1,
-        explanation: 'AEAD verifies integrity alongside confidentiality.',
+        explanation: 'AES-GCM is authenticated encryption. A modified ciphertext fails the tag check, so the receiver must reject it instead of returning plaintext.',
       },
     ],
     exercises: [
@@ -383,6 +386,7 @@ tamper: REJECTED cleanly`,
       mechanics: [
         'Safe URL allowlist check: parse with new URL(raw) -> require https: -> block localhost, 127.0.0.0/8, 10.0.0.0/8, 169.254.169.254, 172.16.0.0/12, 192.168.0.0/16, ::1 -> validate resolved IP right before connect (prevents DNS rebinding!).',
         'Security headers baseline: HSTS, X-Content-Type-Options: nosniff, strict CSP, Referrer-Policy: strict-origin-when-cross-origin.',
+        'SQL injection happens when untrusted input becomes part of a query string. Parameterized queries keep data separate from SQL. XSS happens when untrusted input is rendered as HTML or script. Encode output for the exact context, and use a restrictive Content Security Policy as a second layer.',
       ],
       internalSteps: [
         'Keep every parser boundary strictly parameterized (SQL args, spawn arg array, JSX text nodes).',
@@ -485,7 +489,7 @@ js scheme blocked: false`,
       {
         id: 'q1',
         question: 'Why does cloud metadata IP 169.254.169.254 appear in almost every SSRF defense guide?',
-        options: ['It hosts DNS root servers', 'Cloud VMs expose temporary IAM credentials at that link-local endpoint if an attacker tricks a server into fetching it', 'It serves static CSS', 'It caches JWTs'],
+        options: ['It hosts DNS root servers', 'Cloud VMs expose temporary IAM credentials at that link-local endpoint if an attacker tricks a server into fetching it', 'It is a public documentation host with no secrets', 'It caches JWTs'],
         correctIndex: 1,
         explanation: 'Blocking link-local metadata ranges plus enforcing IMDSv2 stops credential theft via SSRF.',
       },

@@ -37,6 +37,9 @@ export class ErrorBoundary extends Component<Props, State> {
         'dfs-projects-portfolio-v1',
         'dfs-career-prep-v1',
         'dfs-leadership-growth-v1',
+        'dfs-practices-v1',
+        'dfs-collaboration-v1',
+        'dfs-knowledge-v1',
       ]) {
         localStorage.removeItem(key);
       }

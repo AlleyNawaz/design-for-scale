@@ -99,7 +99,7 @@ console.log(packetize(14_600));`,
     ],
     quiz: [
       { id: 'q1', question: 'What is the role of ARP on a local Ethernet network?', options: ['Assign domain names', 'Map a local IPv4 address to its hardware MAC address', 'Encrypt TLS', 'Block ports'], correctIndex: 1, explanation: 'ARP discovers the local link MAC address needed to build an Ethernet frame.' },
-      { id: 'q2', question: 'With 1,500-byte MTU, 20-byte IPv4 header, and 20-byte TCP header, what is max TCP payload per packet?', options: ['1,500 B', '1,480 B', '1,460 B', '1,024 B'], correctIndex: 2, explanation: '1,500 - 20 - 20 = 1,460 bytes MSS.' },
+      { id: 'q2', question: 'With 1,500-byte MTU, 20-byte IPv4 header, and 20-byte TCP header, what is max TCP payload per packet?', options: ['1,500 B', '1,480 B', '1,460 B', '1,024 B'], correctIndex: 2, explanation: 'Ethernet MTU is 1,500 bytes. Subtract the 20-byte IPv4 header and 20-byte TCP header to get a 1,460-byte maximum segment size for the TCP payload.' },
     ],
     exercises: [
       {
@@ -256,7 +256,7 @@ for (const p of [24, 26, 28]) console.log(cidrInfo(p));`,
     id: 'LES-069', domainId: 'DOM-10', courseId: 'CRS-16', moduleId: 'MOD-16-01',
     lessonType: 'networking', difficulty: 'Intermediate', estimatedMinutes: 50, status: 'published',
     contentVersion: '1.0.0', lastReviewedAt: '2026-12-26',
-    prerequisites: ['LES-068'], relatedLessonIds: ['LES-070', 'LES-072', 'LES-157'],
+    prerequisites: ['LES-068'], relatedLessonIds: ['LES-070', 'LES-072', 'LES-075'],
     prevLessonId: 'LES-068', nextLessonId: 'LES-070', legacyLessonId: 'life-of-a-web-request', labId: 'networking',
     tags: ['dns', 'recursive', 'authoritative', 'ttl', 'cname', 'anycast'],
     title: 'How DNS Resolves a Domain Name (Recursive, Authoritative, TTL)',
@@ -380,7 +380,7 @@ dig @a.iana-servers.net example.com`,
   {
     id: 'LES-070', domainId: 'DOM-10', courseId: 'CRS-16', moduleId: 'MOD-16-02',
     lessonType: 'networking', difficulty: 'Intermediate', estimatedMinutes: 65, status: 'published',
-    contentVersion: '1.0.0', lastReviewedAt: '2026-12-26',
+    contentVersion: '1.1.0', lastReviewedAt: '2026-12-26',
     prerequisites: ['LES-068'], relatedLessonIds: ['LES-071', 'LES-072'],
     prevLessonId: 'LES-069', nextLessonId: 'LES-071', legacyLessonId: 'life-of-a-web-request', labId: 'cidr-tcp',
     tags: ['tcp', 'handshake', 'time-wait', 'flow-control', 'congestion-control', 'hol'],
@@ -404,8 +404,11 @@ dig @a.iana-servers.net example.com`,
         { term: 'TIME_WAIT (2*MSL)', meaning: 'Holds closed socket briefly (~60s) so stray delayed packets do not corrupt a new connection reusing the same port.' },
       ],
       mechanics: [
-        'Opening connections without keep-alive/pooling pays TCP (1 RTT) + TLS 1.3 (1 RTT) on EVERY request AND piles up thousands of TIME_WAIT ports.',
-        'Bandwidth-Delay Product (BDP = Bandwidth * RTT) sets how many unacked bytes must stay in flight to saturate a fast long-distance pipe.',
+        'TCP turns unreliable IP packets into an ordered byte stream. Sequence numbers and acknowledgements detect loss. The sender retransmits missing bytes. One lost packet stalls later bytes on that connection until the gap is filled. That stall is head-of-line blocking.',
+        'The 3-way handshake costs one round trip before application data. Connection reuse and pooling avoid paying that cost on every request.',
+        'Flow control uses the receiver window so a fast sender does not overwhelm a slow reader. Congestion control uses the congestion window so the sender does not overwhelm the network. These are different limits.',
+        'Opening connections without keep-alive pays TCP handshake plus TLS on every request and can pile up TIME_WAIT sockets.',
+        'Bandwidth-delay product, bandwidth times RTT, is the number of unacked bytes needed to fill a long fast path.',
       ],
       internalSteps: [
         'Client sends SYN (seq=x) -> server replies SYN-ACK (seq=y, ack=x+1) -> client sends ACK (ack=y+1).',
@@ -504,7 +507,7 @@ console.log('1 Gbps @ 80ms BDP:', (bdp / 1_000_000).toFixed(2), 'MB');`,
   {
     id: 'LES-071', domainId: 'DOM-10', courseId: 'CRS-16', moduleId: 'MOD-16-02',
     lessonType: 'networking', difficulty: 'Intermediate', estimatedMinutes: 50, status: 'published',
-    contentVersion: '1.0.0', lastReviewedAt: '2026-12-26',
+    contentVersion: '1.1.0', lastReviewedAt: '2026-12-26',
     prerequisites: ['LES-070'], relatedLessonIds: ['LES-072', 'LES-073'],
     prevLessonId: 'LES-070', nextLessonId: 'LES-072',
     tags: ['udp', 'quic', 'sockets', 'epoll', 'c10k', 'non-blocking-io'],
@@ -527,8 +530,10 @@ console.log('1 Gbps @ 80ms BDP:', (bdp / 1_000_000).toFixed(2), 'MB');`,
         { term: 'epoll / kqueue', meaning: 'Kernel readiness notification APIs enabling O(ready sockets) event loops (C10K+ solution).' },
       ],
       mechanics: [
-        'QUIC identifies connections by Connection ID instead of 4-tuple IP:port, keeping downloads alive when phones switch Wi-Fi to cellular!',
-        'Thread-per-connection spawns 50,000 stacks (~100+ GB virtual!) and thrashes context switches; epoll handles 50,000 idle sockets on 1 to 4 event-loop threads cleanly.',
+        'TCP gives a reliable ordered byte stream. UDP sends independent datagrams with a small header and no handshake, retransmission, or ordering. Applications use UDP when a late packet is less useful than a fresh one, such as live audio or game positions.',
+        'QUIC runs over UDP and adds encryption, independent streams, and connection migration. HTTP/3 uses QUIC. Keep HTTP/2 over TCP as a fallback because some networks still interfere with UDP 443.',
+        'QUIC identifies connections by Connection ID instead of the 4-tuple IP and port, so a phone can change networks without restarting the session.',
+        'A thread per connection does not scale to tens of thousands of idle sockets. epoll on Linux and kqueue on macOS wake the event loop only for sockets that are ready.',
       ],
       internalSteps: [
         'Server calls socket() -> bind(:443) -> listen().',
@@ -565,7 +570,7 @@ console.log('1 Gbps @ 80ms BDP:', (bdp / 1_000_000).toFixed(2), 'MB');`,
     ],
     codeExamples: [
       {
-        title: 'Real loopback UDP datagram send/receive verified in Node.js',
+        title: 'Loopback UDP datagram send and receive in Node.js',
         language: 'javascript', runtimeVersion: 'Node.js 26', dependencies: 'None (built-in node:dgram)',
         runCommand: 'node example.mjs',
         code: `import dgram from 'node:dgram';
@@ -584,8 +589,8 @@ server.bind(0, '127.0.0.1', () => {
   client.send('ping-udp', port, '127.0.0.1');
 });`,
         explanation: ['Notice zero handshake / listen / accept calls: UDP sends independent datagrams immediately.', 'bind(0) picks an ephemeral free loopback port safely inside tests.'],
-        expectedOutput: `received datagram: ping-udp (requires local loopback UDP socket permission)`,
-        executionVerified: false,
+        expectedOutput: `received datagram: ping-udp`,
+        executionVerified: true,
       },
     ],
     practicalApplication: {
@@ -610,8 +615,8 @@ server.bind(0, '127.0.0.1', () => {
       { mistake: 'Dropping HTTP/2 TCP support entirely when enabling HTTP/3.', whyItHappens: 'Assuming all corporate networks pass UDP 443.', howToAvoid: 'Always keep HTTP/2 over TCP as automatic fallback.' },
     ],
     quiz: [
-      { id: 'q1', question: 'How does QUIC keep a session alive when a phone switches from Wi-Fi to 5G?', options: ['Uses static MACs', 'Identifies connections via cryptographic Connection IDs independent of source IP', 'Disables TLS', 'Uses ICMP ping'], correctIndex: 1, explanation: 'Connection IDs survive client IP/port changes without restarting the handshake.' },
-      { id: 'q2', question: 'Why did epoll/kqueue solve the C10K concurrency problem?', options: ['Added more RAM sticks', 'Notifies a small event-loop thread pool only about ready sockets instead of spawning 10k OS threads', 'Replaced Ethernet', 'Compressed JSON'], correctIndex: 1, explanation: 'Avoids allocating thousands of thread stacks and constant kernel context switches.' },
+      { id: 'q1', question: 'How does QUIC keep a session alive when a phone switches from Wi-Fi to 5G?', options: ['It pins the session to the original client IP and port', 'Identifies connections via cryptographic Connection IDs independent of source IP', 'It falls back to a new TCP handshake and reuses the old TLS ticket only', 'It keeps the UDP socket bound to the previous radio interface'], correctIndex: 1, explanation: 'Connection IDs survive client IP/port changes without restarting the handshake.' },
+      { id: 'q2', question: 'Why did epoll/kqueue solve the C10K concurrency problem?', options: ['They assign one kernel thread to every open socket', 'Notifies a small event-loop thread pool only about ready sockets instead of spawning 10k OS threads', 'They replace the need to track socket readiness in user space', 'They keep every idle connection on a blocking accept loop'], correctIndex: 1, explanation: 'Avoids allocating thousands of thread stacks and constant kernel context switches.' },
     ],
     exercises: [
       {

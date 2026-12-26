@@ -15,6 +15,7 @@ import { ALL_LESSONS } from '@/data/curriculum/lessons';
 import type { LabId } from '@/data/curriculum/types';
 import { isStructuredLessonId } from '@/data/lessons-v2';
 import { ALL_ROADMAP_TOPICS } from '@/data/roadmap';
+import { StudySessionTracker } from '@/components/dashboard/study-session-tracker';
 import { LearningProvider } from '@/state/learning-store';
 import { WorkbenchProvider, useWorkbench } from '@/state/workbench-store';
 
@@ -47,8 +48,32 @@ const InterviewsView = lazy(() =>
 const ResourcesView = lazy(() =>
   import('@/components/resources/resources-view').then((m) => ({ default: m.ResourcesView })),
 );
-const NotesView = lazy(() =>
-  import('@/components/notes/notes-view').then((m) => ({ default: m.NotesView })),
+const KnowledgeWorkspaceView = lazy(() =>
+  import('@/components/workspace/knowledge-workspace-view').then((m) => ({ default: m.KnowledgeWorkspaceView })),
+);
+const PracticeView = lazy(() =>
+  import('@/components/practice/practice-view').then((m) => ({ default: m.PracticeView })),
+);
+const CaseLibraryView = lazy(() =>
+  import('@/components/cases/case-library-view').then((m) => ({ default: m.CaseLibraryView })),
+);
+const CaseReader = lazy(() =>
+  import('@/components/cases/case-reader').then((m) => ({ default: m.CaseReader })),
+);
+const StudioLibraryView = lazy(() =>
+  import('@/components/studio/studio-library-view').then((m) => ({ default: m.StudioLibraryView })),
+);
+const StudioProjectReader = lazy(() =>
+  import('@/components/studio/studio-project-reader').then((m) => ({ default: m.StudioProjectReader })),
+);
+const PracticesView = lazy(() =>
+  import('@/components/practices/practices-view').then((m) => ({ default: m.PracticesView })),
+);
+const CollaborationView = lazy(() =>
+  import('@/components/collaboration/collaboration-view').then((m) => ({ default: m.CollaborationView })),
+);
+const DeveloperPortalView = lazy(() =>
+  import('@/components/developers/developer-portal-view').then((m) => ({ default: m.DeveloperPortalView })),
 );
 
 function ViewFallback() {
@@ -71,14 +96,103 @@ function PlatformShell() {
   const [activeLessonId, setActiveLessonId] = useState<string>(ALL_LESSONS[0].id);
   const [activeTopicId, setActiveTopicId] = useState<string>(ALL_ROADMAP_TOPICS[0].id);
   const [activeLabId, setActiveLabId] = useState<LabId>('networking');
+  const [practiceLessonId, setPracticeLessonId] = useState<string | null>(null);
+  const [practiceDesignLabId, setPracticeDesignLabId] = useState<string | null>(null);
+  const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
+  const [returnCaseId, setReturnCaseId] = useState<string | null>(null);
+  const [activeStudioProjectId, setActiveStudioProjectId] = useState<string | null>(null);
+  const [returnStudioProjectId, setReturnStudioProjectId] = useState<string | null>(null);
+  const [practiceTopicId, setPracticeTopicId] = useState<
+    'codebase' | 'git' | 'branching' | 'quality' | 'review' | 'testing' | 'api' | 'docs' | 'debugging' | 'refactoring' | 'dependencies' | 'release' | 'cicd' | 'security' | 'collaboration' | 'decisions' | 'maintenance' | null
+  >(null);
+  const [collaborationTab, setCollaborationTab] = useState<string | null>(null);
+  const [collaborationProjectId, setCollaborationProjectId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [newBpOpen, setNewBpOpen] = useState(false);
 
   const openLesson = useCallback((lessonId: string) => {
+    setReturnCaseId(null);
+    setReturnStudioProjectId(null);
     setActiveLessonId(lessonId);
     setRoute('lesson');
   }, []);
+
+  const openLessonFromCase = useCallback((lessonId: string) => {
+    setReturnCaseId(activeCaseId);
+    setReturnStudioProjectId(null);
+    setActiveLessonId(lessonId);
+    setRoute('lesson');
+  }, [activeCaseId]);
+
+  const openLessonFromStudio = useCallback((lessonId: string) => {
+    setReturnStudioProjectId(activeStudioProjectId);
+    setReturnCaseId(null);
+    setActiveLessonId(lessonId);
+    setRoute('lesson');
+  }, [activeStudioProjectId]);
+
+  const openEngineeringCase = useCallback((caseId: string) => {
+    setActiveCaseId(caseId);
+    setReturnCaseId(null);
+    setRoute('case');
+  }, []);
+
+  const openStudioProject = useCallback((projectId: string) => {
+    setActiveStudioProjectId(projectId);
+    setReturnStudioProjectId(null);
+    setRoute('studio-project');
+  }, []);
+
+  const openCollaboration = useCallback((tab?: string, projectId?: string) => {
+    setCollaborationTab(tab ?? 'overview');
+    setCollaborationProjectId(projectId ?? null);
+    setRoute('collaboration');
+  }, []);
+
+  const openPracticeTopic = useCallback((topicId: string) => {
+    const allowed = [
+      'codebase',
+      'git',
+      'branching',
+      'quality',
+      'review',
+      'testing',
+      'api',
+      'docs',
+      'debugging',
+      'refactoring',
+      'dependencies',
+      'release',
+      'cicd',
+      'security',
+      'collaboration',
+      'decisions',
+      'maintenance',
+    ] as const;
+    if ((allowed as readonly string[]).includes(topicId)) {
+      setPracticeTopicId(topicId as (typeof allowed)[number]);
+    } else {
+      setPracticeTopicId(null);
+    }
+    setRoute('practices');
+  }, []);
+
+  const leaveLesson = useCallback(() => {
+    if (returnStudioProjectId) {
+      setActiveStudioProjectId(returnStudioProjectId);
+      setReturnStudioProjectId(null);
+      setRoute('studio-project');
+      return;
+    }
+    if (returnCaseId) {
+      setActiveCaseId(returnCaseId);
+      setReturnCaseId(null);
+      setRoute('case');
+      return;
+    }
+    setRoute('curriculum');
+  }, [returnCaseId, returnStudioProjectId]);
 
   const openTopic = useCallback((topicId: string) => {
     setActiveTopicId(topicId);
@@ -88,6 +202,18 @@ function PlatformShell() {
   const openLab = useCallback((labId: LabId) => {
     setActiveLabId(labId);
     setRoute('labs');
+  }, []);
+
+  const openPractice = useCallback((lessonId?: string) => {
+    setPracticeLessonId(lessonId ?? null);
+    setPracticeDesignLabId(null);
+    setRoute('practice');
+  }, []);
+
+  const openPracticeLab = useCallback((labId: string) => {
+    setPracticeLessonId(null);
+    setPracticeDesignLabId(labId);
+    setRoute('practice');
   }, []);
 
   const openCaseStudy = useCallback(
@@ -101,6 +227,7 @@ function PlatformShell() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <StudySessionTracker lessonId={route === 'lesson' ? activeLessonId : null} />
       <PlatformHeader
         route={route}
         onNavigate={setRoute}
@@ -115,6 +242,10 @@ function PlatformShell() {
             onOpenLesson={openLesson}
             onOpenLab={openLab}
             onOpenCaseStudy={openCaseStudy}
+            onOpenEngineeringLibrary={() => setRoute('cases')}
+            onOpenStudio={() => setRoute('studio')}
+            onOpenPractices={() => setRoute('practices')}
+            onOpenCollaboration={() => openCollaboration()}
             onOpenAssistant={() => setAssistantOpen(true)}
           />
         ) : (
@@ -123,10 +254,73 @@ function PlatformShell() {
               <DashboardView
                 onOpenLesson={openLesson}
                 onOpenLab={openLab}
+                onOpenPractice={openPractice}
+                onOpenStudioProject={openStudioProject}
                 onNavigate={setRoute}
               />
+            ) : route === 'practice' ? (
+              <PracticeView
+                lessonId={practiceLessonId}
+                designLabId={practiceDesignLabId}
+                onOpenLesson={openLesson}
+                onOpenLab={openLab}
+                onSelectPracticeLesson={setPracticeLessonId}
+                onClearLesson={() => {
+                  setPracticeLessonId(null);
+                  setPracticeDesignLabId(null);
+                }}
+              />
+            ) : route === 'cases' ? (
+              <CaseLibraryView onOpenCase={openEngineeringCase} />
+            ) : route === 'practices' ? (
+              <PracticesView
+                onOpenLesson={openLesson}
+                onOpenStudioProject={openStudioProject}
+                initialTopicId={practiceTopicId}
+              />
+            ) : route === 'collaboration' ? (
+              <CollaborationView
+                onOpenLesson={openLesson}
+                onOpenStudioProject={openStudioProject}
+                initialTab={collaborationTab}
+                initialProjectId={collaborationProjectId}
+              />
+            ) : route === 'studio' ? (
+              <StudioLibraryView onOpenProject={openStudioProject} />
+            ) : route === 'studio-project' ? (
+              activeStudioProjectId ? (
+                <StudioProjectReader
+                  projectId={activeStudioProjectId}
+                  onBack={() => setRoute('studio')}
+                  onOpenLesson={openLessonFromStudio}
+                  onOpenCase={openEngineeringCase}
+                  onOpenCollaborationPlan={(projectId) => openCollaboration('planning', projectId)}
+                />
+              ) : (
+                <StudioLibraryView onOpenProject={openStudioProject} />
+              )
+            ) : route === 'case' ? (
+              activeCaseId ? (
+                <CaseReader
+                  caseId={activeCaseId}
+                  onBack={() => setRoute('cases')}
+                  onOpenLesson={openLessonFromCase}
+                  onOpenCase={openEngineeringCase}
+                  onOpenPracticeLab={openPracticeLab}
+                />
+              ) : (
+                <CaseLibraryView onOpenCase={openEngineeringCase} />
+              )
             ) : route === 'curriculum' ? (
-              <CurriculumView onOpenLesson={openLesson} onOpenLab={openLab} onOpenTopic={openTopic} />
+              <CurriculumView
+                onOpenLesson={openLesson}
+                onOpenLab={openLab}
+                onOpenTopic={openTopic}
+                onOpenCases={() => setRoute('cases')}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenPractices={() => setRoute('practices')}
+                onOpenCollaboration={() => openCollaboration()}
+              />
             ) : route === 'topic' ? (
               <TopicDetailView
                 topicId={activeTopicId}
@@ -141,16 +335,32 @@ function PlatformShell() {
                 <StructuredLessonReader
                   lessonId={activeLessonId}
                   onSelectLesson={setActiveLessonId}
-                  onBackToCurriculum={() => setRoute('curriculum')}
+                  onBackToCurriculum={leaveLesson}
+                  backLabel={
+                    returnStudioProjectId
+                      ? 'Back to project'
+                      : returnCaseId
+                        ? 'Back to case study'
+                        : 'Back to curriculum'
+                  }
                   onOpenLab={openLab}
+                  onOpenPractice={openPractice}
                 />
               ) : (
                 <LessonReader
                   lessonId={activeLessonId}
                   onSelectLesson={setActiveLessonId}
-                  onBackToCurriculum={() => setRoute('curriculum')}
+                  onBackToCurriculum={leaveLesson}
+                  backLabel={
+                    returnStudioProjectId
+                      ? 'Back to project'
+                      : returnCaseId
+                        ? 'Back to case study'
+                        : 'Back to curriculum'
+                  }
                   onOpenLab={openLab}
                   onOpenAssistant={() => setAssistantOpen(true)}
+                  onOpenPractice={openPractice}
                 />
               )
             ) : route === 'labs' ? (
@@ -164,9 +374,11 @@ function PlatformShell() {
             ) : route === 'interviews' ? (
               <InterviewsView onOpenLesson={openLesson} />
             ) : route === 'notes' ? (
-              <NotesView onOpenLesson={openLesson} onOpenTopic={openTopic} />
+              <KnowledgeWorkspaceView onOpenLesson={openLesson} onOpenTopic={openTopic} />
+            ) : route === 'developers' ? (
+              <DeveloperPortalView />
             ) : (
-              <ResourcesView />
+              <ResourcesView onOpenLesson={openLesson} onOpenDevelopers={() => setRoute('developers')} />
             )}
           </Suspense>
         )}
@@ -183,6 +395,10 @@ function PlatformShell() {
         onOpenTopic={openTopic}
         onOpenLab={openLab}
         onOpenCaseStudy={openCaseStudy}
+        onOpenEngineeringCase={openEngineeringCase}
+        onOpenStudioProject={openStudioProject}
+        onOpenPracticeTopic={openPracticeTopic}
+        onOpenCollaboration={openCollaboration}
         onOpenAssistant={() => setAssistantOpen(true)}
       />
 

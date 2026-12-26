@@ -57,6 +57,7 @@ export const ProjectsStoreSchema = z.object({
   capstoneStagesDone: z.array(z.number().int().min(1).max(10)).default([]),
   portfolio: z.array(PortfolioEntrySchema).default([]),
   assessments: z.record(z.string(), AssessmentScoreSchema).default({}),
+  studio: z.record(z.string(), z.unknown()).default({}),
 });
 
 export type ProjectsStore = z.infer<typeof ProjectsStoreSchema>;
@@ -68,6 +69,7 @@ export const EMPTY_PROJECTS_STORE: ProjectsStore = {
   capstoneStagesDone: [],
   portfolio: [],
   assessments: {},
+  studio: {},
 };
 
 export function loadProjectsStore(): ProjectsStore {

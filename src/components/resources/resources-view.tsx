@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
+import { CURRICULUM_GLOSSARY } from '@/data/curriculum/glossary';
 import { RESOURCE_LIBRARY } from '@/data/curriculum/resources';
 import { ROADMAP_RESOURCES_PART24 } from '@/data/roadmap/sections-part3';
 import { useLearning } from '@/state/learning-store';
@@ -44,10 +45,24 @@ const ALL_RESOURCES: UnifiedResource[] = [
   })),
 ];
 
-export function ResourcesView() {
+export function ResourcesView({
+  onOpenLesson,
+  onOpenDevelopers,
+}: {
+  onOpenLesson?: (lessonId: string) => void;
+  onOpenDevelopers?: () => void;
+}) {
   const { savedResources, toggleSavedResource } = useLearning();
   const [query, setQuery] = useState('');
   const [sourceFilter, setSourceFilter] = useState<'all' | 'official' | 'third-party' | 'saved'>('all');
+  const [glossaryQuery, setGlossaryQuery] = useState('');
+  const glossaryItems = useMemo(() => {
+    const q = glossaryQuery.trim().toLowerCase();
+    if (!q) return CURRICULUM_GLOSSARY;
+    return CURRICULUM_GLOSSARY.filter((entry) =>
+      `${entry.term} ${entry.definition} ${entry.explanation} ${entry.related.join(' ')}`.toLowerCase().includes(q),
+    );
+  }, [glossaryQuery]);
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -74,10 +89,61 @@ export function ResourcesView() {
               Combines all Part 24 roadmap links with seminal papers and RFCs. Official documentation and third-party resources are clearly distinguished.
             </p>
           </div>
-          <Badge tone="neutral" className="font-mono-tabular self-start sm:self-auto">
-            {savedResources.length} saved · {ALL_RESOURCES.length} total
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {onOpenDevelopers ? (
+              <Button variant="secondary" size="sm" onClick={onOpenDevelopers}>
+                Developer platform
+              </Button>
+            ) : null}
+            <Badge tone="neutral" className="font-mono-tabular">
+              {savedResources.length} saved · {ALL_RESOURCES.length} total
+            </Badge>
+          </div>
         </header>
+
+        <section className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Curriculum glossary</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                Shared engineering terms linked to published lessons. Domain glossaries remain available in their own views.
+              </p>
+            </div>
+            <Input
+              aria-label="Search curriculum glossary"
+              placeholder="Search latency, idempotency, sharding…"
+              value={glossaryQuery}
+              onChange={(e) => setGlossaryQuery(e.target.value)}
+              className="sm:max-w-xs"
+            />
+          </div>
+          {glossaryItems.length === 0 ? (
+            <p className="mt-4 text-sm text-[var(--text-muted)]">No glossary terms match that search.</p>
+          ) : (
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+              {glossaryItems.map((entry) => (
+                <article key={entry.term} className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+                  <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">{entry.term}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{entry.definition}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">{entry.explanation}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">Example: {entry.example}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {entry.lessonIds.map((lessonId) => (
+                      <button
+                        key={lessonId}
+                        type="button"
+                        onClick={() => onOpenLesson?.(lessonId)}
+                        className="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[var(--accent)] hover:underline cursor-pointer"
+                      >
+                        {lessonId}
+                      </button>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
 
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">

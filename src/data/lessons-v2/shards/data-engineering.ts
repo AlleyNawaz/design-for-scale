@@ -114,7 +114,7 @@ console.log('rowMB:', (rows * rowBytes) / 1e6, 'colMB:', (rows * revenueColBytes
       { mistake: 'Writing millions of tiny 10 KB Parquet files.', whyItHappens: 'Streaming flush per event.', howToAvoid: 'Compact files into roughly 128 MB to 512 MB chunks.' },
     ],
     quiz: [
-      { id: 'q1', question: 'Why does Parquet accelerate SUM(revenue) across 100M rows?', options: ['Disables types', 'Reads only the revenue column and skips irrelevant row groups via min/max stats', 'Stores rows in CSS', 'Removes compression'], correctIndex: 1, explanation: 'Column pruning and predicate pushdown cut I/O dramatically.' },
+      { id: 'q1', question: 'Why does Parquet accelerate SUM(revenue) across 100M rows?', options: ['It stores every row as uncompressed JSON', 'Reads only the revenue column and skips irrelevant row groups via min/max stats', 'It requires a full table scan for every aggregate', 'It disables compression to speed CPU decode'], correctIndex: 1, explanation: 'Columnar storage lets the engine read only the needed column, and row-group statistics skip blocks that cannot match the query.' },
       { id: 'q2', question: 'What is the grain of a fact table?', options: ['Disk size', 'Exact business meaning of one single row', 'Network RTT', 'SQL dialect'], correctIndex: 1, explanation: 'Clear grain prevents double-counting during joins.' },
     ],
     exercises: [
@@ -248,7 +248,7 @@ console.log('rows:', table.get('2026-12-01').length, 'total:', table.get('2026-1
     ],
     quiz: [
       { id: 'q1', question: 'What makes a daily pipeline backfill idempotent?', options: ['Runs in parallel', 'Re-running the same date replaces the partition identically without duplicating rows', 'Skips logging', 'Deletes backups'], correctIndex: 1, explanation: 'Idempotency guarantees identical final state on retries.' },
-      { id: 'q2', question: 'What does an open table format add on top of raw Parquet files?', options: ['Faster CSS', 'ACID transaction log, snapshots/time travel, and schema evolution', 'DNS caching', 'TLS termination'], correctIndex: 1, explanation: 'Metadata logs coordinate concurrent safe reads and writes.' },
+      { id: 'q2', question: 'What does an open table format add on top of raw Parquet files?', options: ['Automatic CDN caching of every file', 'ACID transaction log, snapshots/time travel, and schema evolution', 'Replacement of object storage with a local disk', 'Removal of the need for partition keys'], correctIndex: 1, explanation: 'Formats such as Iceberg or Delta keep a transaction log and snapshots so concurrent readers and writers can commit safely and query earlier versions.' },
     ],
     exercises: [
       { id: 'ex-les123-1', title: 'Design 3 pipeline quality gates', prompt: 'List freshness, uniqueness, and range checks for a daily payments Gold table.', requirements: ['Specify failing threshold action.'], hints: ['Block dashboard promotion on fail.'], evaluationCriteria: ['All 3 concrete checks present'], solution: '1) Freshness: max(event_ts) within 2h of run. 2) Uniqueness: count(*) == count(distinct payment_id). 3) Range: amount_cents >= 0 and currency in ISO allowlist. Halt Gold promotion on failure.' },

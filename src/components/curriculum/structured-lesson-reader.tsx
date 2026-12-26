@@ -14,38 +14,57 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { StructuredDiagram } from '@/components/curriculum/structured-diagram';
+import { LessonCollaborationNote } from '@/components/collaboration/lesson-collaboration-note';
+import { saveCodeExample } from '@/domain/knowledge/actions';
+import { recordBookmarkSaved, removeBookmarkMeta } from '@/domain/knowledge/store';
+import { LessonPracticeNext } from '@/components/practice/lesson-practice-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/ui/code-block';
 import { Textarea } from '@/components/ui/field';
 import type { LabId } from '@/data/curriculum/types';
 import {
-  isStructuredLessonId,
+  isPublishedStructuredLessonId,
   loadAllStructuredMeta,
   loadStructuredLessonById,
 } from '@/data/lessons-v2';
 import type { LessonV2, LessonV2Meta } from '@/domain/lesson-v2-schema';
+import {
+  answersFromChoiceIndexes,
+  choiceIndexesFromSession,
+  lessonCheckAssessmentId,
+  structuredQuizQuestions,
+} from '@/domain/assessment/lesson-bridge';
+import { createQuizSession, setSessionAnswer } from '@/domain/assessment/quiz-session';
+import { scoreAssessment } from '@/domain/assessment/evaluation';
 import { useLearning } from '@/state/learning-store';
 
 export function StructuredLessonReader({
   lessonId,
   onSelectLesson,
   onBackToCurriculum,
+  backLabel = 'Back to curriculum',
   onOpenLab,
+  onOpenPractice,
 }: {
   lessonId: string;
   onSelectLesson: (id: string) => void;
   onBackToCurriculum: () => void;
+  backLabel?: string;
   onOpenLab: (labId: LabId) => void;
+  onOpenPractice?: (lessonId: string) => void;
 }) {
   const {
     progress,
     bookmarks,
     notes,
     completedExercises,
+    quizSessions,
     visitLesson,
     markLessonCompleted,
     recordQuizAttempt,
+    recordAssessmentResult,
+    saveQuizSession,
     toggleBookmark,
     toggleExerciseCompleted,
     saveNote,
@@ -57,7 +76,7 @@ export function StructuredLessonReader({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
+  const [revealedHints, setRevealedHints] = useState<Record<string, number>>({});
   const [revealedSolutions, setRevealedSolutions] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -70,15 +89,31 @@ export function StructuredLessonReader({
     Promise.all([loadStructuredLessonById(lessonId), loadAllStructuredMeta()]).then(
       ([found, allMeta]) => {
         if (!active) return;
-        setLesson(found ?? null);
-        setMetas(allMeta);
+        const published = found && found.status === 'published' ? found : null;
+        setLesson(published);
+        setMetas(allMeta.filter((meta) => meta.status === 'published'));
         setLoading(false);
-        if (found) visitLesson(found.id);
+        if (published) {
+          visitLesson(published.id);
+          const saved = quizSessions[lessonCheckAssessmentId(published.id)];
+          if (saved) {
+            const questions = structuredQuizQuestions({
+              lessonId: published.id,
+              lessonTitle: published.title,
+              difficulty: published.difficulty === 'Beginner' ? 'beginner' : published.difficulty === 'Intermediate' ? 'intermediate' : published.difficulty === 'Advanced' ? 'advanced' : 'expert',
+              quiz: published.quiz,
+            });
+            setAnswers(choiceIndexesFromSession(questions, saved.answers, published.quiz.map((item) => item.id)));
+            setSubmitted(Boolean(saved.submittedAt));
+          }
+        }
       },
     );
     return () => {
       active = false;
     };
+    // Restore once per lesson from the current store snapshot.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId, visitLesson]);
 
   if (loading) {
@@ -93,11 +128,11 @@ export function StructuredLessonReader({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
         <p className="text-sm text-[var(--text-secondary)]">
-          Lesson <span className="font-mono-tabular">{lessonId}</span> is still a syllabus blueprint and has not been published yet.
+          Lesson <span className="font-mono-tabular">{lessonId}</span> is not part of the published curriculum.
         </p>
         <Button variant="secondary" size="sm" onClick={onBackToCurriculum}>
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to curriculum</span>
+          <span>{backLabel}</span>
         </Button>
       </div>
     );
@@ -108,15 +143,71 @@ export function StructuredLessonReader({
   const noteValue = notes[lesson.id] ?? '';
   const prevMeta = lesson.prevLessonId ? metas.find((m) => m.id === lesson.prevLessonId) : undefined;
   const nextMeta = lesson.nextLessonId ? metas.find((m) => m.id === lesson.nextLessonId) : undefined;
+  const relatedMetas = lesson.relatedLessonIds
+    .filter((id) => isPublishedStructuredLessonId(id))
+    .map((id) => metas.find((meta) => meta.id === id))
+    .filter((meta): meta is LessonV2Meta => Boolean(meta));
+
+  const persistLessonAnswers = (nextAnswers: Record<string, number>) => {
+    if (!lesson) return;
+    const questions = structuredQuizQuestions({
+      lessonId: lesson.id,
+      lessonTitle: lesson.title,
+      difficulty: lesson.difficulty === 'Beginner' ? 'beginner' : lesson.difficulty === 'Intermediate' ? 'intermediate' : lesson.difficulty === 'Advanced' ? 'advanced' : 'expert',
+      quiz: lesson.quiz,
+    });
+    let session = createQuizSession({
+      assessmentId: lessonCheckAssessmentId(lesson.id),
+      kind: 'lesson_check',
+      title: `${lesson.title} knowledge check`,
+      questionIds: questions.map((question) => question.id),
+      startedAt: quizSessions[lessonCheckAssessmentId(lesson.id)]?.startedAt,
+    });
+    const mapped = answersFromChoiceIndexes(questions, nextAnswers, lesson.quiz.map((item) => item.id));
+    for (const question of questions) {
+      session = setSessionAnswer(session, question.id, mapped[question.id] ?? { kind: 'empty' });
+    }
+    saveQuizSession(session);
+  };
 
   const handleSubmitQuiz = () => {
-    if (!lesson.quiz.length) return;
+    if (!lesson.quiz.length || submitted) return;
     const correct = lesson.quiz.reduce(
       (sum, q) => sum + (answers[q.id] === q.correctIndex ? 1 : 0),
       0,
     );
     setSubmitted(true);
-    recordQuizAttempt(lesson.id, (correct / lesson.quiz.length) * 100);
+    recordQuizAttempt(lesson.id, (correct / lesson.quiz.length) * 100, {
+      correctCount: correct,
+      totalCount: lesson.quiz.length,
+    });
+    const questions = structuredQuizQuestions({
+      lessonId: lesson.id,
+      lessonTitle: lesson.title,
+      difficulty: lesson.difficulty === 'Beginner' ? 'beginner' : lesson.difficulty === 'Intermediate' ? 'intermediate' : lesson.difficulty === 'Advanced' ? 'advanced' : 'expert',
+      quiz: lesson.quiz,
+    });
+    const mapped = answersFromChoiceIndexes(questions, answers, lesson.quiz.map((item) => item.id));
+    const startedAt = quizSessions[lessonCheckAssessmentId(lesson.id)]?.startedAt ?? new Date().toISOString();
+    recordAssessmentResult({
+      assessmentId: lessonCheckAssessmentId(lesson.id),
+      kind: 'lesson_check',
+      title: `${lesson.title} knowledge check`,
+      score: scoreAssessment(questions, mapped),
+      questions,
+      startedAt,
+    });
+    let session = createQuizSession({
+      assessmentId: lessonCheckAssessmentId(lesson.id),
+      kind: 'lesson_check',
+      title: `${lesson.title} knowledge check`,
+      questionIds: questions.map((question) => question.id),
+      startedAt,
+    });
+    for (const question of questions) {
+      session = setSessionAnswer(session, question.id, mapped[question.id] ?? { kind: 'empty' });
+    }
+    saveQuizSession({ ...session, submittedAt: new Date().toISOString() });
   };
 
   return (
@@ -133,7 +224,7 @@ export function StructuredLessonReader({
             className="pressable inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer hover-text"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to curriculum</span>
+            <span>{backLabel}</span>
           </button>
         </div>
         <div className="scroll-pane flex-1 p-2 flex flex-col gap-0.5">
@@ -172,7 +263,7 @@ export function StructuredLessonReader({
           <div className="flex flex-wrap items-center justify-between gap-2 lg:hidden">
             <Button variant="secondary" size="sm" onClick={onBackToCurriculum}>
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Curriculum</span>
+              <span>{backLabel === 'Back to case study' ? 'Case study' : 'Curriculum'}</span>
             </Button>
             <Button variant="secondary" size="sm" onClick={() => setMobileMenuOpen((v) => !v)}>
               <List className="h-3.5 w-3.5" />
@@ -232,7 +323,19 @@ export function StructuredLessonReader({
                   <span>Open lab</span>
                 </Button>
               ) : null}
-              <Button variant="secondary" size="sm" onClick={() => toggleBookmark(lesson.id)}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  if (isBookmarked) {
+                    toggleBookmark(lesson.id);
+                    removeBookmarkMeta(lesson.id);
+                    return;
+                  }
+                  toggleBookmark(lesson.id);
+                  recordBookmarkSaved(lesson.id);
+                }}
+              >
                 <Bookmark className={clsx('h-3.5 w-3.5', isBookmarked && 'fill-current text-[var(--accent)]')} />
                 <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
               </Button>
@@ -267,7 +370,7 @@ export function StructuredLessonReader({
                     <span className="text-[var(--text-secondary)]">
                       <strong className="text-[var(--text-primary)]">{p.concept}:</strong> {p.recap}
                     </span>
-                    {p.lessonId && isStructuredLessonId(p.lessonId) ? (
+                    {p.lessonId && isPublishedStructuredLessonId(p.lessonId) ? (
                       <button
                         type="button"
                         onClick={() => onSelectLesson(p.lessonId!)}
@@ -349,6 +452,24 @@ export function StructuredLessonReader({
                     {ce.executionVerified ? <Badge tone="ok">Output verified</Badge> : <Badge tone="warn">Illustrative</Badge>}
                   </div>
                   <CodeBlock title={ce.title} language={ce.language} code={ce.code} expectedOutput={ce.expectedOutput} />
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="self-start"
+                    onClick={() =>
+                      saveCodeExample({
+                        title: ce.title,
+                        language: ce.language,
+                        code: ce.code,
+                        explanation: ce.explanation.join(' '),
+                        topic: lesson.title,
+                        sourceKind: 'lesson',
+                        sourceId: lesson.id,
+                      })
+                    }
+                  >
+                    Save code example
+                  </Button>
                   <ul className="list-disc pl-5 flex flex-col gap-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {ce.explanation.map((line, li) => <li key={li}>{line}</li>)}
                   </ul>
@@ -460,7 +581,9 @@ export function StructuredLessonReader({
                             name={`${lesson.id}-${q.id}`}
                             checked={picked === oi}
                             onChange={() => {
-                              setAnswers((prev) => ({ ...prev, [q.id]: oi }));
+                              const next = { ...answers, [q.id]: oi };
+                              setAnswers(next);
+                              persistLessonAnswers(next);
                               if (submitted) setSubmitted(false);
                             }}
                             className="mt-0.5 accent-[var(--accent)]"
@@ -481,8 +604,13 @@ export function StructuredLessonReader({
                 );
               })}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-                <Button variant="primary" size="sm" onClick={handleSubmitQuiz} disabled={Object.keys(answers).length < lesson.quiz.length}>
-                  Check answers
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleSubmitQuiz}
+                  disabled={submitted || Object.keys(answers).length < lesson.quiz.length}
+                >
+                  {submitted ? 'Answers checked' : 'Check answers'}
                 </Button>
                 {prog?.bestQuizPct != null ? (
                   <span className="font-mono-tabular text-xs text-[var(--text-muted)]">Best score: {Math.round(prog.bestQuizPct)}%</span>
@@ -496,7 +624,8 @@ export function StructuredLessonReader({
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Practical exercise</h2>
             {lesson.exercises.map((ex) => {
               const done = completedExercises.includes(ex.id);
-              const showHint = Boolean(revealedHints[ex.id]);
+              const hintCount = revealedHints[ex.id] ?? 0;
+              const showHint = hintCount > 0;
               const showSol = Boolean(revealedSolutions[ex.id]);
               return (
                 <div key={ex.id} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col gap-3 text-xs">
@@ -512,9 +641,14 @@ export function StructuredLessonReader({
                     {ex.requirements.map((r, i) => <li key={i}>{r}</li>)}
                   </ul>
                   <div className="flex flex-wrap gap-2">
-                    <Button variant="secondary" size="sm" onClick={() => setRevealedHints((p) => ({ ...p, [ex.id]: !p[ex.id] }))}>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={hintCount >= ex.hints.length}
+                      onClick={() => setRevealedHints((p) => ({ ...p, [ex.id]: Math.min(ex.hints.length, (p[ex.id] ?? 0) + 1) }))}
+                    >
                       <Lightbulb className="h-3.5 w-3.5 text-[var(--status-warn)]" />
-                      <span>{showHint ? 'Hide hint' : 'Show hint'}</span>
+                      <span>{hintCount === 0 ? 'Show hint' : hintCount >= ex.hints.length ? 'All hints shown' : 'Next hint'}</span>
                     </Button>
                     <Button variant="secondary" size="sm" onClick={() => setRevealedSolutions((p) => ({ ...p, [ex.id]: !p[ex.id] }))}>
                       {showSol ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -522,9 +656,11 @@ export function StructuredLessonReader({
                     </Button>
                   </div>
                   {showHint ? (
-                    <div className="rounded-[var(--radius-sm)] border border-[var(--status-warn-border)] bg-[var(--status-warn-soft)] p-3 text-[var(--text-secondary)]">
-                      {ex.hints.join(' ')}
-                    </div>
+                    <ol className="list-decimal rounded-[var(--radius-sm)] border border-[var(--status-warn-border)] bg-[var(--status-warn-soft)] p-3 pl-7 text-[var(--text-secondary)]">
+                      {ex.hints.slice(0, hintCount).map((hint) => (
+                        <li key={hint}>{hint}</li>
+                      ))}
+                    </ol>
                   ) : null}
                   {showSol ? (
                     <div className="rounded-[var(--radius-sm)] border border-[var(--status-ok-border)] bg-[var(--status-ok-soft)] p-3 flex flex-col gap-2">
@@ -539,6 +675,15 @@ export function StructuredLessonReader({
             })}
           </section>
 
+          <LessonPracticeNext
+            lessonId={lesson.id}
+            labId={lesson.labId}
+            onOpenPractice={onOpenPractice}
+            onOpenLab={onOpenLab}
+          />
+
+          <LessonCollaborationNote lessonId={lesson.id} />
+
           {/* 14. Interview connection */}
           <section id="v2-interview" className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col gap-2 text-xs">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">Interview connection</h2>
@@ -549,8 +694,31 @@ export function StructuredLessonReader({
             <p className="text-[var(--text-muted)]">Follow-ups: {lesson.interviewConnection.followUps.join(' · ')}</p>
           </section>
 
-          {/* 15. Further learning & 16. References */}
+          {/* 15. Related lessons, further learning & 16. References */}
           <section id="v2-refs" className="flex flex-col gap-4 border-t border-[var(--border-subtle)] pt-6">
+            {relatedMetas.length > 0 ? (
+              <div id="v2-related">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">Related lessons</h2>
+                <div className="mt-2 flex flex-col gap-1.5">
+                  {relatedMetas.map((related) => (
+                    <button
+                      key={related.id}
+                      type="button"
+                      onClick={() => onSelectLesson(related.id)}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-xs cursor-pointer hover-border"
+                    >
+                      <span className="text-[var(--text-secondary)]">
+                        <strong className="font-mono-tabular text-[var(--text-primary)]">{related.id}</strong>
+                        {' · '}
+                        {related.title}
+                      </span>
+                      <span className="font-mono-tabular text-[var(--accent)]">Open {related.id}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
             <div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">Further learning</h2>
               <div className="mt-2 flex flex-col gap-1.5">
@@ -644,6 +812,8 @@ export function StructuredLessonReader({
                 ['#v2-mistakes', 'Common mistakes'],
                 ['#v2-quiz', 'Knowledge check'],
                 ['#v2-ex', 'Practical exercise'],
+                ['#practice-next', 'Practice next'],
+                ['#v2-related', 'Related lessons'],
                 ['#v2-refs', 'References & next'],
               ].map(([href, label]) => (
                 <a key={href} href={href} className="py-0.5 hover-text truncate">{label}</a>

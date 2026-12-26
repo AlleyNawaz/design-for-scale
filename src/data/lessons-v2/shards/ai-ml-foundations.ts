@@ -123,8 +123,8 @@ console.log(JSON.stringify({
       { mistake: 'Repeatedly tuning hyperparameters directly against the final test set.', whyItHappens: 'Skipping validation fold.', howToAvoid: 'Reserve test set strictly for one final unbiased check.' },
     ],
     quiz: [
-      { id: 'q1', question: 'Which metric matters most when missing a genuine fraud case is far worse than a manual review?', options: ['Accuracy', 'Recall', 'Disk IOPS', 'Throughput'], correctIndex: 1, explanation: 'High recall minimizes false negatives.' },
-      { id: 'q2', question: 'Why must feature scaling fit exclusively on the training split?', options: ['Saves CSS', 'Prevents test-set distribution statistics from leaking into training', 'Speeds DNS', 'Disables gradients'], correctIndex: 1, explanation: 'Fitting on the combined dataset leaks unseen data into training.' },
+      { id: 'q1', question: 'Which metric matters most when missing a genuine fraud case is far worse than a manual review?', options: ['Accuracy', 'Recall', 'Training loss', 'Feature count'], correctIndex: 1, explanation: 'Recall measures how many true fraud cases the model catches. When a miss is costlier than a review, high recall matters more than raw accuracy on an imbalanced set.' },
+      { id: 'q2', question: 'Why must feature scaling fit exclusively on the training split?', options: ['Scaling is only defined for image pixels', 'Prevents test-set distribution statistics from leaking into training', 'Gradient descent cannot use unscaled features', 'The test split must stay unsorted'], correctIndex: 1, explanation: 'Mean, variance, or other scaling statistics computed on the full dataset leak test distribution into training and inflate evaluation scores.' },
     ],
     exercises: [
       { id: 'ex-les126-1', title: 'Select metrics for 4 tasks', prompt: 'Pick precision vs recall priority for: (a) spam filter, (b) cancer screening, (c) fraud alert, (d) top-5 search results.', requirements: ['Justify error asymmetry.'], hints: ['Compare false positive vs false negative cost.'], evaluationCriteria: ['Sound cost reasoning'], solution: '(a) Precision (avoid hiding real email), (b) Recall (never miss disease), (c) High recall + calibrated precision (catch fraud without blocking everyone), (d) Precision@5 / NDCG.' },
@@ -263,7 +263,7 @@ console.log(JSON.stringify({ db_sql: cosine(db, sql), db_pizza: cosine(db, pizza
       { mistake: 'Expecting LLMs to count letters inside unseen tokens accurately.', whyItHappens: 'Models see token IDs, not characters.', howToAvoid: 'Run deterministic code tools for counting or arithmetic.' },
     ],
     quiz: [
-      { id: 'q1', question: 'Why do LLMs sometimes miscount characters like the letters in "strawberry"?', options: ['Missing RAM', 'BPE tokenizers feed subword integer IDs instead of individual characters', 'Slow DNS', 'No softmax'], correctIndex: 1, explanation: 'Subword tokens obscure exact character boundaries.' },
+      { id: 'q1', question: 'Why do LLMs sometimes miscount characters like the letters in "strawberry"?', options: ['The model has no access to a GPU', 'BPE tokenizers feed subword integer IDs instead of individual characters', 'Softmax cannot represent letters', 'The prompt is shorter than the context window'], correctIndex: 1, explanation: 'Byte-pair encoding groups characters into subword tokens. The model sees token IDs, not a guaranteed character-by-character view, so letter counts can be wrong.' },
       { id: 'q2', question: 'What is the purpose of dividing `QK^T` by `sqrt(d_k)`?', options: ['Shrink vocabulary', 'Keep dot-product variance near 1 to prevent softmax gradient saturation', 'Skip decoding', 'Encrypt weights'], correctIndex: 1, explanation: 'Prevents vanishing gradients through flat softmax tails.' },
     ],
     exercises: [

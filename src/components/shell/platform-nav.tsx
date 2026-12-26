@@ -19,11 +19,17 @@ import type { PlatformRoute } from './global-search-palette';
 const DESKTOP_NAV: Array<{ id: PlatformRoute; label: string }> = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'curriculum', label: 'Curriculum' },
+  { id: 'practice', label: 'Practice' },
+  { id: 'cases', label: 'Cases' },
+  { id: 'studio', label: 'Studio' },
+  { id: 'practices', label: 'Practices' },
+  { id: 'collaboration', label: 'Collab' },
   { id: 'labs', label: 'Labs' },
   { id: 'playground', label: 'Playground' },
   { id: 'interviews', label: 'Interviews' },
   { id: 'notes', label: 'Notes' },
   { id: 'resources', label: 'Resources' },
+  { id: 'developers', label: 'Developers' },
 ];
 
 export function PlatformHeader({
@@ -60,7 +66,9 @@ export function PlatformHeader({
         {DESKTOP_NAV.map((item) => {
           const active =
             route === item.id ||
-            (item.id === 'curriculum' && (route === 'lesson' || route === 'topic'));
+            (item.id === 'curriculum' && (route === 'lesson' || route === 'topic')) ||
+            (item.id === 'cases' && route === 'case') ||
+            (item.id === 'studio' && route === 'studio-project');
           return (
             <button
               key={item.id}
@@ -120,6 +128,7 @@ const MOBILE_NAV: Array<{ id: PlatformRoute; label: string; icon: typeof Home }>
   { id: 'home', label: 'Home', icon: Home },
   { id: 'dashboard', label: 'Dash', icon: LayoutDashboard },
   { id: 'curriculum', label: 'Learn', icon: BookOpen },
+  { id: 'practice', label: 'Practice', icon: Scale },
   { id: 'labs', label: 'Labs', icon: FlaskConical },
   { id: 'playground', label: 'Build', icon: GitBranch },
   { id: 'interviews', label: 'Prep', icon: Scale },
@@ -137,12 +146,20 @@ export function PlatformMobileNav({
       aria-label="Mobile navigation"
       className="lg:hidden shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 pt-1 pb-[calc(6px+env(safe-area-inset-bottom,0px))]"
     >
-      <div className="grid grid-cols-6 gap-0.5">
+      <div className="grid grid-cols-7 gap-0.5">
         {MOBILE_NAV.map((item) => {
           const Icon = item.icon;
           const active =
             route === item.id ||
-            (item.id === 'curriculum' && (route === 'lesson' || route === 'topic'));
+            (item.id === 'curriculum' &&
+              (route === 'lesson' ||
+                route === 'topic' ||
+                route === 'cases' ||
+                route === 'case' ||
+                route === 'studio' ||
+                route === 'studio-project' ||
+                route === 'practices' ||
+                route === 'collaboration'));
           return (
             <button
               key={item.id}

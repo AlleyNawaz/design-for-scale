@@ -40,6 +40,7 @@ export const DISTRIBUTED_CONSENSUS_V2_LESSONS: LessonV2[] = [
       mechanics: [
         'Rule for Lamport clock: local event -> L += 1; receive message with timestamp m -> L = max(L, m) + 1.',
         'Watch vector clock size: scales O(N) with writer count (use client/actor IDs cautiously or prune tombstones).',
+        'Wall clocks are useful for human time and for expiry windows with slack. They are not a safe total order for concurrent writes. Last-write-wins on skewed clocks can drop a later update from a slower machine.',
       ],
       internalSteps: [
         'Use monotonic clocks exclusively for latency timers, lease expiry checks, and retry waits.',
@@ -213,6 +214,7 @@ conflict: CONCURRENT`,
       mechanics: [
         'Randomized election timeout (e.g., 150-300 ms): prevents all followers from timing out together and splitting votes repeatedly.',
         'Leader never commits an entry until replicated to a majority quorum (and strictly commits entries from its own current term per Raft safety rules).',
+        'Consensus gives a replicated log that stays consistent after leader failure, as long as a majority can communicate. A minority partition cannot commit new entries. That is the availability cost of this consistency choice.',
       ],
       internalSteps: [
         'Heartbeat timeout expires -> Follower becomes Candidate, increments term, votes for self, requests votes.',
@@ -542,6 +544,7 @@ A wakes 33: {"ok":false,"error":"stale_token:33<34"}`,
       mechanics: [
         'Outbox delivers AT-LEAST-ONCE (relay may crash after publishing before marking sent!). Therefore every downstream consumer MUST deduplicate by event_id (UNIQUE processed_events table) to achieve effectively-once processing.',
         '2PC still makes sense inside tightly coupled shards managed by one engine (e.g., CockroachDB/Spanner/Postgres internal shards), rarely across independent HTTP microservices.',
+        'A saga splits a multi-service workflow into local transactions plus compensating actions. Compensation is not a magic rollback. It is a new business action, and it can fail or be observed by users.',
       ],
       internalSteps: [
         'First ask: can both records live inside one database transaction (Modular Monolith)?',
