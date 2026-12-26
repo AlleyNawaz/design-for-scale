@@ -5,7 +5,7 @@ Current branch: `main`
 Latest audit commit: `cc6f6f9`
 Latest architecture blueprint: Step 02 (`docs/architecture/01` through `22`, commit `b861d1f`)
 Latest curriculum blueprint: Step 03 (`docs/curriculum/01` through `24` + `curriculum-data.json` + `validate.mjs`, commit `36b67e7`)
-Latest content engine & lessons: Step 04..11 (`docs/content/messaging-event-driven/01..28`, `119 / 160` published, `32` labs, `46` projects, `85` QBank)
+Latest content engine & lessons: Step 04..12 (`docs/content/cloud-computing/01..36`, `126 / 160` published, `38` labs, `58` projects, `93` QBank)
 
 This file is the **permanent single source of truth** across sessions. Future sessions should read this file, `docs/ARCHITECTURE_DECISIONS.md`, and `docs/CONTENT_PRODUCTION_LEDGER.md` directly from the repository before starting the next milestone.
 
@@ -13,7 +13,7 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 ## 1. Current Phase
 
-- **Active phase:** `STEP 11: Messaging Systems, Event-Driven Architecture, Apache Kafka and Asynchronous Processing` -> **COMPLETE (waiting for user approval to start Step 12)**.
+- **Active phase:** `STEP 12: Cloud Computing, AWS, Azure, Google Cloud and Cloud Architecture Engineering` -> **COMPLETE (waiting for user approval to start Step 13)**.
 - **Completed phases / milestones:**
   - Original Workbench foundation (topology canvas, capacity estimator, trade-offs/ADRs, spec generator, JSON import/export)
   - Official `Design for Scale` branding and refined dark/light theme system
@@ -37,6 +37,7 @@ This file is the **permanent single source of truth** across sessions. Future se
   - Complete Step 09 Scalability, Cloud & SRE Programme (`docs/content/scalability-performance/01` through `28`): **+3 approved courses (`CRS-23`, `CRS-25`, `CRS-28` -> `29 / 39` total), 116 / 160 published lessons (`44` `not_started`), 112/116 runtime-verified code (10/10 new in Node 26), 127 diagrams, 116 exercises, 234 quiz items, pure tested `scalability-math.ts`, 8 tested scalability projects (`examples/scalability-projects/`), 2 new interactive labs (`capacity-tail-lab`, `stampede-cdn-lab` -> 20 total)**
   - Complete Step 10 Distributed Systems Engineering Programme (`docs/content/distributed-systems/01` through `25`): **reused canonical `CRS-21..22` (0 duplicates), added pure deterministic `src/domain/ds-sim-engines.ts` (8 tests), 6 new interactive labs (`LAB_CATALOG` `20 -> 26`, mapping all 14 requested simulations), 8 tested DS projects (`examples/ds-projects/` -> `36 / 36`), searchable `src/data/distributed-systems/reference.ts` (40 concepts, 15 hypothetical case studies, 40 glossary entries), and +8 validated QBank answers (`ds-0005..ds-0012` -> `77` total, `12` in `distributed-systems`)**
   - Complete Step 11 Messaging, Kafka & Event-Driven Programme (`docs/content/messaging-event-driven/01` through `28`): **completed canonical `CRS-31` (`LES-119..121` -> `30 / 39` courses, `119 / 160` lessons, `115/119` verified code), added `src/domain/messaging-sim-engines.ts` (5 tests), 6 new interactive labs (`LAB_CATALOG` `26 -> 32`), 10 tested messaging projects (`examples/messaging-projects/` -> `46 / 46`), searchable `src/data/messaging/reference.ts` (45 concepts, 18 hypothetical cases, 45 glossary entries), and +8 validated QBank answers (`de-0004..de-0011` -> `85` total, `11` in `data-engineering`)**
+  - Complete Step 12 Cloud Computing, K8s, IaC & Infra Security Programme (`docs/content/cloud-computing/01` through `36`): **completed canonical `CRS-26`, `CRS-27`, `CRS-30` (`LES-105..109`, `LES-117..118` -> `33 / 39` courses, `126 / 160` lessons, `119/126` verified code), added `src/domain/cloud-sim-engines.ts` (4 tests), 6 new interactive labs (`LAB_CATALOG` `32 -> 38`), 12 local zero-cost tested cloud projects (`examples/cloud-projects/` -> `58 / 58`), searchable `src/data/cloud/reference.ts` (35 concepts, 20 hypothetical cases, 53 glossary entries, 16 multi-cloud mappings, 10 cert prep guides), and +8 validated QBank answers (`cd-0004..cd-0011` -> `93` total, `11` in `cloud-devops`)**
 - **Pending phases / milestones (see `docs/08_PRODUCT_REBUILD_ROADMAP.md`):**
   - `M1`: Real URL routing, `vercel.json` SPA rewrites, updated SEO metadata, `robots.txt`/`sitemap.xml`, JSON backup/restore, safer `ErrorBoundary`
   - `M2`: Mobile "More" sheet (`Notes`/`Resources`), QBank mobile filter drawer, inline SVG `min-w` scroll wrappers, Lesson ToC/Notes mobile drawer, mobile list editor for `TopologyView`, real sandboxed Mermaid SVG renderer
@@ -53,21 +54,22 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 | Asset | Current Verified Count | Target / Notes |
 | --- | ---: | --- |
-| **Structured v2 Lessons (Step 04..11)** | **119 / 160 published (`41` not started)** | **30 complete courses; 115/119 code verified** |
-| **Standalone Reference Projects** | **46** | 6 SE + 6 DB + 8 Backend + 8 Scalability + 8 DS + 10 Messaging passing `npm run test:examples` |
+| **Structured v2 Lessons (Step 04..12)** | **126 / 160 published (`34` not started)** | **33 complete courses; 119/126 code verified** |
+| **Standalone Reference Projects** | **58** | 6 SE + 6 DB + 8 Backend + 8 Scalability + 8 DS + 10 Messaging + 12 Cloud passing `npm run test:examples` |
 | **Unique Glossary Terms (Step 03)** | **483** | Mapped in `docs/curriculum/22_CURRICULUM_GLOSSARY_MAPPING.md` |
 | Legacy Level 4 lessons | 13 | Retained intact in `src/data/curriculum/` (separate pool) |
 | Lesson quiz questions | 65 | 5 per authored lesson |
 | Lesson exercises | 13 | 1 per authored lesson |
 | Roadmap sections / raw topic items | 27 / 1,595 | Most unpaired topics are Level 0 syllabus titles |
 | Deep Case Study guides | 8 / 40 | 32 remaining catalog prompts |
-| Interactive labs | 32 | 12 CS/systems + 2 SE + 2 DB + 2 Net/Auth + 2 Scalability + 6 DS + 6 Step 11 Messaging labs |
-| **QBank 15-section published answers** | **85** | **Minimum target: 10,000 (9,915 remaining; matrix sum 10,200)** |
+| Interactive labs | 38 | 12 CS/systems + 2 SE + 2 DB + 2 Net/Auth + 2 Scalability + 6 DS + 6 Messaging + 6 Step 12 Cloud labs |
+| **QBank 15-section published answers** | **93** | **Minimum target: 10,000 (9,907 remaining; matrix sum 10,200)** |
 | QBank with code examples | 29 | TypeScript and SQL with expected output |
 | QBank with Mermaid source diagrams | 2 | Render as SVG once Mermaid renderer ships (M2) |
-| QBank difficulty split | `23 beg / 43 int / 11 adv / 8 exp` | Batch B-002 targets `advanced`/`expert` balance |
+| QBank difficulty split | `24 beg / 46 int / 14 adv / 9 exp` | Batch B-002 targets `advanced`/`expert` balance |
 | DS Reference Library (Step 10) | `40 / 15 / 40` | 40 concepts, 15 hypothetical case studies, 40 glossary entries indexed in search |
 | Messaging Reference Library (Step 11) | `45 / 18 / 45` | 45 concepts, 18 hypothetical case studies, 45 glossary entries indexed in search |
+| Cloud Reference Library (Step 12) | `35 / 20 / 53` | 35 concepts, 20 hypothetical cases, 53 glossary, 16 multi-cloud mappings, 10 cert prep guides |
 | Mock Studio structured scenarios | 12 | Separate from QBank shards |
 | Unanswered roadmap/behavioral/senior strings | 102 | `78` section + `15` behavioral + `9` senior |
 | Company prep profiles | 27 | Honest domain-matched provenance notices |
@@ -113,18 +115,19 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 - **ADR-019 (Accepted, Step 09):** Extend canonical Step 03 IDs (`CRS-23`, `CRS-25`, `CRS-28`), add pure tested `scalability-math.ts`, 8 tested scalability projects (`examples/scalability-projects/`), and `capacity-tail-lab` + `stampede-cdn-lab` (`20` labs).
 - **ADR-020 (Accepted, Step 10):** Reuse canonical `CRS-21..22` (0 duplicates), add `ds-sim-engines.ts`, 6 interactive DS labs (`26` total), 8 tested DS projects (`36` total), searchable `reference.ts` (40 concepts, 15 hypothetical cases, 40 glossary entries), and +8 QBank answers (`77` total).
 - **ADR-021 (Accepted, Step 11):** Complete canonical `CRS-31` (`LES-119..121` -> `30 / 39` courses, `119 / 160` lessons), add `messaging-sim-engines.ts`, 6 interactive messaging labs (`32` total), 10 tested messaging projects (`46` total), searchable messaging `reference.ts` (45/18/45), and +8 QBank answers (`85` total).
+- **ADR-022 (Accepted, Step 12):** Complete canonical `CRS-26`, `CRS-27`, `CRS-30` (`LES-105..109`, `LES-117..118` -> `33 / 39` courses, `126 / 160` lessons), add `cloud-sim-engines.ts`, 6 interactive cloud labs (`38` total), 12 local zero-cost tested cloud projects (`58` total), searchable cloud `reference.ts` (35/20/53 + 16 mappings + 10 prep guides), and +8 QBank answers (`93` total).
 
 ---
 
 ## 5. Testing Status
 
-- `npm run validate:lessons`: 119 published / 160 approved, 115/119 code verified, 131 diagrams, 119 exercises, 240 quiz items, 0 errors (verified)
-- `npm run validate:qbank`: 85 total, 11 data-engineering, 12 distributed-systems, 0 errors (verified)
+- `npm run validate:lessons`: 126 published / 160 approved, 119/126 code verified, 138 diagrams, 126 exercises, 254 quiz items, 0 errors (verified)
+- `npm run validate:qbank`: 93 total, 11 cloud-devops, 11 data-engineering, 12 distributed-systems, 0 errors (verified)
 - `npm run typecheck`: 0 errors (verified)
 - `npm run lint`: 0 errors, 0 warnings (verified)
-- `npm test`: 79 / 79 passed across 19 Vitest suites (verified)
-- `npm run test:examples`: 46 / 46 passed across SE + DB + Backend + Scalability + DS + Messaging projects via `node --test` (`262.75 ms`, verified)
-- `npm run build`: clean, 0 chunk warnings (`2.47 s`, 30 lazy Step 04..11 lesson chunks, 19 lazy QBank chunks)
+- `npm test`: 91 / 91 passed across 22 Vitest suites (verified)
+- `npm run test:examples`: 58 / 58 passed across SE + DB + Backend + Scalability + DS + Messaging + Cloud projects via `node --test` (`235.77 ms`, verified)
+- `npm run build`: clean, 0 chunk warnings (`2.50 s`, 33 lazy Step 04..12 lesson chunks, 19 lazy QBank chunks; `index` `497.86 kB` split candidate)
 
 ---
 
@@ -155,7 +158,7 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 
 ## 7. Next Recommended Action
 
-Wait for user approval before starting **Step 12** (Cloud Computing and Cloud Architecture: `CRS-26..27` Docker/K8s/IaC/GitOps/Deploys `LES-105..109`, building on already-complete `CRS-25`).
+Wait for user approval before starting **Step 13** (DevOps/Platform polish + lazy-split `index` reference chunks, and/or completing remaining 6 canonical Step 03 courses `CRS-32..35`, `CRS-37..38` `34 / 160` lessons).
 
 Unresolved architecture choices to confirm before M1/M2/M8 (see `docs/architecture/22_ARCHITECTURE_REVIEW_REPORT.md`):
 - SPA SEO strategy (`vercel.json` + dynamic meta vs static prerender vs future SSR)

@@ -1,0 +1,2 @@
+# 22. Google Cloud Technology Track
+Mapped across `MULTI_CLOUD_MAPPINGS_26` and `CLOUD_CASE_STUDIES_20` covering Org/Folder/Project hierarchy, Compute Engine, Cloud Run/Cloud Run functions, GKE, global VPC, Cloud Load Balancing/NAT/Interconnect, Cloud Storage/Persistent Disk/Hyperdisk/Filestore, Cloud SQL/AlloyDB/Spanner/Firestore/Bigtable/BigQuery, Pub/Sub/Dataflow/Managed Kafka, and Cloud IAM/KMS/Secret Manager.

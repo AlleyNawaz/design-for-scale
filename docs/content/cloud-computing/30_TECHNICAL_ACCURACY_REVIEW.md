@@ -1,0 +1,2 @@
+# 30. Technical Accuracy Review
+All 24 misconception guards enforced: AZs vs Regions, multi-region != automatic DR, managed != zero ops, serverless still has servers/quotas, containers vs VMs, private subnet != secure alone, SG vs NACL, NAT != firewall, object storage != POSIX DB disk, replicas != backups, IaC plan review required, autoscaling != instant, hidden egress/NAT costs, multi-cloud complexity tax, and non-live sample pricing disclosures.
