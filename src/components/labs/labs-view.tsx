@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { LAB_CATALOG } from '@/data/curriculum/paths';
 import type { LabId } from '@/data/curriculum/types';
 import { useLearning } from '@/state/learning-store';
+import { AuthBrowserLab } from './auth-browser-lab';
 import { BTreeAcidLab } from './btree-acid-lab';
 import { CachingLab } from './caching-lab';
 import { CidrTcpLab } from './cidr-tcp-lab';
@@ -12,6 +13,7 @@ import { ConsistentHashingLab } from './consistent-hashing-lab';
 import { CpuArchitectureLab } from './cpu-architecture-lab';
 import { DsaHashingLab } from './dsa-hashing-lab';
 import { GitRefactoringLab } from './git-refactoring-lab';
+import { HttpDnsLab } from './http-dns-lab';
 import { LoadBalancingLab } from './load-balancing-lab';
 import { MessageQueueLab } from './message-queue-lab';
 import { NetworkingLab } from './networking-lab';
@@ -125,6 +127,8 @@ export function LabsView({
           {meta.id === 'git-refactoring' ? <GitRefactoringLab /> : null}
           {meta.id === 'sql-mvcc-lab' ? <SqlMvccLab /> : null}
           {meta.id === 'storage-sharding-lab' ? <StorageShardingLab /> : null}
+          {meta.id === 'http-dns-lab' ? <HttpDnsLab /> : null}
+          {meta.id === 'auth-browser-lab' ? <AuthBrowserLab /> : null}
         </section>
       </div>
     </div>

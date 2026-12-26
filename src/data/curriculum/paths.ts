@@ -136,6 +136,22 @@ export const LAB_CATALOG: Array<{
     difficulty: 'advanced',
     lessonId: 'LES-061',
   },
+  {
+    id: 'http-dns-lab',
+    title: 'HTTP Builder, DNS & OSI Explorer',
+    domain: 'Networking & Web',
+    summary: 'Build raw HTTP/1.1 requests with safe/idempotent checks, trace DNS TTL lookups, and explore OSI encapsulation layers.',
+    difficulty: 'beginner',
+    lessonId: 'LES-072',
+  },
+  {
+    id: 'auth-browser-lab',
+    title: 'Auth Flows, Rendering & API Lifecycle Lab',
+    domain: 'Web & Backend',
+    summary: 'Compare Session, JWT, and OAuth+PKCE flows, inspect the browser rendering path, and inject API pipeline failures.',
+    difficulty: 'intermediate',
+    lessonId: 'LES-083',
+  },
 ];
 
 export const LEARNING_PATHS: LearningPath[] = [

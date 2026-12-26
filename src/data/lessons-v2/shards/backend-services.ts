@@ -130,6 +130,7 @@ safe500: {"status":500,"body":{"error":"internal_error","requestId":"r3"}}`,
       summary: 'Forms the operational skeleton of every reliable API service.',
       realSystems: [
         { system: 'Kubernetes Pod Probes', howUsed: 'Drives rolling updates cleanly using /readyz and SIGTERM preStop hooks.' },
+        { system: 'Fastify / Gin / Spring Boot Filters', howUsed: 'Attach correlation IDs, body limits, auth checks, and structured error mapping consistently across routes.' },
       ],
     },
     tradeoffs: {
@@ -299,6 +300,7 @@ console.log('results:', results.length, '| dbCalls:', dbCalls);`,
       summary: 'Prevents both stale PII leaks and thundering-herd DB outages.',
       realSystems: [
         { system: 'Cloudflare / Nginx Stale-While-Revalidate', howUsed: 'Serves cached edge response immediately while refreshing asynchronously in the background.' },
+        { system: 'Go x/sync/singleflight', howUsed: 'Coalesces thousands of simultaneous cache-miss lookups for hot keys into one origin fetch.' },
       ],
     },
     tradeoffs: {
@@ -396,6 +398,7 @@ console.log('results:', results.length, '| dbCalls:', dbCalls);`,
       ],
       mechanics: [
         'Never serve untrusted user uploads from your primary app origin with inline HTML/SVG rendering (XSS vector!). Serve from a separate sandbox domain with Content-Disposition: attachment and X-Content-Type-Options: nosniff.',
+        'For resumable multi-GB uploads, split files into numbered chunks tracked by uploadId and verify SHA-256 checksums before assembling final object keys.',
       ],
       internalSteps: [
         'Authenticate user -> validate declared size + MIME allowlist -> create DB metadata row (PENDING).',
@@ -469,6 +472,7 @@ bad ext: {"ok":false,"error":"disallowed_extension"}`,
       summary: 'Standard safe pattern across cloud apps handling user media.',
       realSystems: [
         { system: 'S3 Presigned PUT + Quarantine Bucket', howUsed: 'Scans uploaded files asynchronously before promoting to public CDN bucket.' },
+        { system: 'Dedicated Media CDN Subdomain', howUsed: 'Serves user attachments isolated from app cookies with X-Content-Type-Options: nosniff.' },
       ],
     },
     tradeoffs: {
@@ -647,6 +651,7 @@ decoded jwt claim: {"sub":"u42","role":"user"}`,
       summary: 'Forms the identity backbone of production SaaS and API platforms.',
       realSystems: [
         { system: 'Auth0 / Keycloak / Ory', howUsed: 'Enforce rotating refresh families, WebAuthn passkeys, and short-lived JWKS-signed access tokens.' },
+        { system: 'PostgreSQL / Redis Session Stores', howUsed: 'Store opaque session IDs enabling immediate single-click logout and revocation across devices.' },
       ],
     },
     tradeoffs: {
@@ -807,6 +812,7 @@ rejects attacker guess: false`,
       summary: 'Powers "Sign in with Google/GitHub" and enterprise SSO cleanly across web, mobile, and CLI.',
       realSystems: [
         { system: 'OIDC Discovery & JWKS', howUsed: 'Allows APIs to verify signed tokens automatically even as Auth servers rotate signing keys.' },
+        { system: 'GitHub / Google OAuth 2.0 Apps', howUsed: 'Delegate scoped user access cleanly via Authorization Code + PKCE without exposing passwords.' },
       ],
     },
     tradeoffs: {

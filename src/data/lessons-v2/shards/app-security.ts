@@ -37,6 +37,7 @@ export const APP_SECURITY_V2_LESSONS: LessonV2[] = [
       ],
       mechanics: [
         'Validate at the edge AND re-check authorization at the service/data boundary (defense in depth).',
+        'Document accepted residual risks explicitly so teams revisit assumptions when compliance scope or traffic exposure expands.',
       ],
       internalSteps: [
         'Diagram data flows and draw dashed trust boundaries.',
@@ -103,6 +104,7 @@ console.log('safe update:', JSON.stringify(pickAllowed(attackerBody, ['name', 'b
       summary: 'Makes design reviews systematically catch high-impact security flaws early.',
       realSystems: [
         { system: 'PR Security Checklists', howUsed: 'Ask authors to list trust boundaries crossed by new public endpoints.' },
+        { system: 'RFC Threat Model Sections', howUsed: 'Surface spoofing, tampering, and privilege escalation before writing server code.' },
       ],
     },
     tradeoffs: {
@@ -199,6 +201,7 @@ console.log('safe update:', JSON.stringify(pickAllowed(attackerBody, ['name', 'b
       ],
       mechanics: [
         'Password verification uses slow memory-hard KDFs (Argon2id/scrypt), NOT fast SHA-256 (GPUs brute-force billions of SHA-256 hashes/sec!).',
+        'TLS 1.3 completes key exchange and server certificate authentication in 1-RTT using ephemeral ECDHE keys, providing forward secrecy automatically.',
       ],
       internalSteps: [
         'Never invent custom crypto algorithms.',
@@ -281,6 +284,7 @@ tamper: REJECTED cleanly`,
       summary: 'Secures TLS 1.3, secret stores, PII column encryption, and signed software releases.',
       realSystems: [
         { system: 'Envelope Encryption (KMS)', howUsed: 'Encrypts records with fast local DEK, wrapped by hardware-backed KMS KEK for easy key rotation.' },
+        { system: 'ACME / Let Encrypt TLS 1.3', howUsed: 'Automates short-lived X.509 certificate issuance and rotation across production domains.' },
       ],
     },
     tradeoffs: {
@@ -461,6 +465,7 @@ js scheme blocked: false`,
       summary: 'Hardens real backend APIs against the highest-frequency production exploits.',
       realSystems: [
         { system: 'AWS EC2 IMDSv2', howUsed: 'Requires PUT session token header to block naive GET-based SSRF metadata theft.' },
+        { system: 'React / Framework Auto-Escaping + CSP', howUsed: 'Neutralizes reflected/stored XSS by rendering user text safely outside raw HTML sinks.' },
       ],
     },
     tradeoffs: {

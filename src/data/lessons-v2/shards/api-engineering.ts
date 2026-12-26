@@ -120,6 +120,7 @@ page2: a,z hasMore: false`,
       summary: 'Forms the foundation of public developer APIs like Stripe, GitHub, and Slack.',
       realSystems: [
         { system: 'Stripe & GitHub REST APIs', howUsed: 'Pair cursor pagination, immutable version headers/dates, and structured error codes.' },
+        { system: 'OpenAPI 3.1 Contract Pipelines', howUsed: 'Generate typed SDKs and detect accidental breaking response changes in CI.' },
       ],
     },
     tradeoffs: {
@@ -396,6 +397,7 @@ console.log('names:', names.join(', '), '| dbQueries:', dbQueries);`,
       ],
       mechanics: [
         'Return HTTP 200 quickly after verifying + enqueueing to a durable worker; slow synchronous webhook handlers trigger provider timeouts and duplicate retry storms.',
+        'Rate-limit endpoints using Token Bucket or Sliding Window counters returning HTTP 429 Too Many Requests alongside Retry-After seconds so compliant clients back off cleanly.',
       ],
       internalSteps: [
         'Read raw request bytes and timestamp header.',
@@ -473,6 +475,7 @@ replayed: stale_timestamp`,
       summary: 'Standard security pattern for Stripe, GitHub, Twilio, and Slack webhooks.',
       realSystems: [
         { system: 'Stripe-Signature Header', howUsed: 'Combines t=timestamp and v1=HMAC-SHA256 verified over raw UTF-8 body bytes.' },
+        { system: 'GitHub X-Hub-Signature-256', howUsed: 'Authenticates repository webhook payloads cleanly before triggering CI workflows.' },
       ],
     },
     tradeoffs: {

@@ -271,6 +271,7 @@ order.push('sync-2');`,
       summary: 'Prevents async race glitches, UI freezes, and auth token theft.',
       realSystems: [
         { system: 'Web Workers & Service Workers', howUsed: 'Move heavy CPU parsing off the main thread (Web Worker) or intercept network calls for offline caching (Service Worker).' },
+        { system: 'Browser Session Cookies + SameSite', howUsed: 'Store opaque session identifiers safely in HttpOnly cookies isolated from JavaScript XSS reads.' },
       ],
     },
     tradeoffs: {
@@ -434,6 +435,7 @@ console.log(JSON.stringify(rateVitals({ lcpMs: 3200, inpMs: 600, cls: 0.15 })));
       summary: 'Keeps both page speed and frontend security grounded in measurable signals.',
       realSystems: [
         { system: 'Vite Lazy Route Splitting', howUsed: 'Emits heavy canvas/chart views as separate async chunks keeping initial shell small.' },
+        { system: 'Next.js / Astro Hybrid Rendering', howUsed: 'Serves static documentation from edge CDNs while dynamically rendering authenticated personalized routes.' },
       ],
     },
     tradeoffs: {

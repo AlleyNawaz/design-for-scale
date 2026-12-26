@@ -33,7 +33,9 @@ export type LabId =
   | 'solid-patterns'
   | 'git-refactoring'
   | 'sql-mvcc-lab'
-  | 'storage-sharding-lab';
+  | 'storage-sharding-lab'
+  | 'http-dns-lab'
+  | 'auth-browser-lab';
 
 export interface MisconceptionItem {
   myth: string;
