@@ -300,6 +300,15 @@ export const STRUCTURED_COURSES: StructuredCourseSummary[] = [
     shardKey: 'data-engineering',
   },
   {
+    courseId: 'CRS-33',
+    domainId: 'DOM-20',
+    title: 'Search Engines, Inverted Indexes and Geospatial Systems',
+    summary: 'Complete course covering tokenization, inverted indexes, TF-IDF/BM25 ranking, immutable Lucene segments, scatter-gather sharding, Geohash, Quadtrees, R-Trees, and H3 grids.',
+    difficulty: 'Advanced',
+    lessonIds: ['LES-124', 'LES-125'],
+    shardKey: 'search-geo',
+  },
+  {
     courseId: 'CRS-36',
     domainId: 'DOM-22',
     title: 'Architectural Styles, DDD and Enterprise System Evolution',
@@ -352,6 +361,7 @@ const SHARD_LOADERS: Record<string, () => Promise<LessonV2[]>> = {
   'infra-security': () => import('./shards/infra-security').then((m) => m.INFRA_SECURITY_V2_LESSONS),
   'messaging-kafka': () => import('./shards/messaging-kafka').then((m) => m.MESSAGING_KAFKA_V2_LESSONS),
   'data-engineering': () => import('./shards/data-engineering').then((m) => m.DATA_ENGINEERING_V2_LESSONS),
+  'search-geo': () => import('./shards/search-geo').then((m) => m.SEARCH_GEO_V2_LESSONS),
   'architecture-ddd': () => import('./shards/architecture-ddd').then((m) => m.ARCHITECTURE_DDD_V2_LESSONS),
   'eng-leadership': () => import('./shards/eng-leadership').then((m) => m.ENG_LEADERSHIP_V2_LESSONS),
 };
