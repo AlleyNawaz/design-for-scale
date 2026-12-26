@@ -47,14 +47,15 @@ describe('Structured Lessons (v2)', () => {
       'containers-k8s',
       'iac-deployments',
       'infra-security',
+      'data-engineering',
     ];
     const allLessons = (
       await Promise.all(shardKeys.map((key) => loadStructuredShard(key)))
     ).flat();
 
-    expect(allLessons).toHaveLength(126);
-    expect(STRUCTURED_LESSON_IDS).toHaveLength(126);
-    expect(STRUCTURED_COURSES).toHaveLength(33);
+    expect(allLessons).toHaveLength(128);
+    expect(STRUCTURED_LESSON_IDS).toHaveLength(128);
+    expect(STRUCTURED_COURSES).toHaveLength(34);
 
     const seen = new Set<string>();
     for (const lesson of allLessons) {
@@ -70,8 +71,8 @@ describe('Structured Lessons (v2)', () => {
     }
 
     const metas = await loadAllStructuredMeta();
-    expect(metas).toHaveLength(126);
-    expect(metas.reduce((s, m) => s + m.codeVerifiedCount, 0)).toBe(119);
+    expect(metas).toHaveLength(128);
+    expect(metas.reduce((s, m) => s + m.codeVerifiedCount, 0)).toBe(121);
   });
 
   it('renders StructuredLessonReader with diagrams, code, exercise solution, and quiz feedback', async () => {
