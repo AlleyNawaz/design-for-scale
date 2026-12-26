@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { TopologyView } from '@/components/topology/topology-view';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
 import { evaluateCaseStudy } from '@/domain/evaluator';
+import { runArchitectureReview } from '@/domain/sd-validator';
 import type { Blueprint } from '@/domain/schema';
 import { useWorkbench, type WorkbenchView } from '@/state/workbench-store';
 import { CaseStudyCatalog } from './case-study-catalog';
@@ -62,6 +63,7 @@ export function PlaygroundView({
   } = useWorkbench();
 
   const [rubricOpen, setRubricOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [showCases, setShowCases] = useState(false);
   const [activeFault, setActiveFault] = useState<string | null>(null);
   const baselineRef = useRef<Blueprint | null>(null);
@@ -131,6 +133,7 @@ export function PlaygroundView({
   );
 
   const dangerCount = analysis.findings.filter((f) => f.severity === 'danger').length;
+  const archReview = useMemo(() => runArchitectureReview(activeBlueprint), [activeBlueprint]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -209,6 +212,19 @@ export function PlaygroundView({
               </Badge>
             </button>
           ) : null}
+
+          <button
+            type="button"
+            onClick={() => setReviewOpen((v) => !v)}
+            className="cursor-pointer"
+          >
+            <Badge
+              tone={archReview.scorePct >= 85 ? 'ok' : archReview.scorePct >= 65 ? 'accent' : 'warn'}
+              className="font-mono-tabular"
+            >
+              Review {archReview.scorePct}%
+            </Badge>
+          </button>
 
           {dangerCount > 0 ? (
             <Badge tone="danger" className="hidden sm:inline-flex font-mono-tabular">
@@ -294,6 +310,45 @@ export function PlaygroundView({
                     <div className="font-medium text-[var(--text-primary)]">{item.label}</div>
                     <div className="text-[var(--text-muted)] mt-0.5">{item.detail}</div>
                   </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Deterministic rule-based architecture review panel */}
+      {reviewOpen ? (
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 shrink-0 max-h-[260px] overflow-y-auto">
+          <div className="mx-auto max-w-[1200px] flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-[var(--text-primary)]">
+                Architecture Review: {activeBlueprint.name} ({archReview.scorePct}% rule-based score)
+              </span>
+              <Button variant="ghost" size="sm" className="h-6 text-[11px]" onClick={() => setReviewOpen(false)}>
+                Hide
+              </Button>
+            </div>
+            <p className="text-[11px] text-[var(--text-secondary)]">{archReview.summary} {archReview.disclaimer}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+              {archReview.findings.map((item) => (
+                <div
+                  key={item.id}
+                  className={clsx(
+                    'rounded-[var(--radius-sm)] border p-2 text-[11px] space-y-0.5',
+                    item.severity === 'critical'
+                      ? 'border-[var(--status-danger-border)] bg-[var(--status-danger-soft)]'
+                      : item.severity === 'pass'
+                        ? 'border-[var(--status-ok-border)] bg-[var(--status-ok-soft)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]',
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-1 font-medium text-[var(--text-primary)]">
+                    <span>{item.dimension}</span>
+                    <span className="text-[10px] uppercase">{item.severity}</span>
+                  </div>
+                  <div className="font-medium text-[var(--text-primary)]">{item.title}</div>
+                  <div className="text-[var(--text-muted)]">{item.suggestion}</div>
                 </div>
               ))}
             </div>

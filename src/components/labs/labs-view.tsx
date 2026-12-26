@@ -8,6 +8,7 @@ import { AI_ML_LAB_SPECS } from '@/data/ai-ml/labs';
 import { CYBER_LAB_SPECS } from '@/data/cybersecurity/labs';
 import { DE_LAB_SPECS } from '@/data/data-engineering/labs';
 import { EA_LAB_SPECS } from '@/data/enterprise-arch/labs';
+import { SD_LAB_SPECS } from '@/data/system-design/labs';
 import { SEARCH_IR_LAB_SPECS } from '@/data/search-ir/labs';
 import { SRE_LAB_SPECS } from '@/data/sre/labs';
 import { TESTING_LAB_SPECS } from '@/data/testing/labs';
@@ -56,6 +57,7 @@ import { OsSchedulingLab } from './os-scheduling-lab';
 import { QuorumCapLab } from './quorum-cap-lab';
 import { RateLimiterLab } from './rate-limiter-lab';
 import { SearchIrLabsSuite } from './search-ir-labs-suite';
+import { SdLabsSuite } from './sd-labs-suite';
 import { SolidPatternsLab } from './solid-patterns-lab';
 import { SqlMvccLab } from './sql-mvcc-lab';
 import { SreLabsSuite } from './sre-labs-suite';
@@ -75,7 +77,7 @@ export function LabsView({
   onOpenLesson: (lessonId: string) => void;
 }) {
   const { completedLabs, toggleLabCompleted } = useLearning();
-  const [track, setTrack] = useState<'core' | 'cyber' | 'sre' | 'de' | 'sir' | 'ai' | 'qa' | 'ea'>('core');
+  const [track, setTrack] = useState<'core' | 'cyber' | 'sre' | 'de' | 'sir' | 'ai' | 'qa' | 'ea' | 'sd'>('core');
   const meta = LAB_CATALOG.find((l) => l.id === activeLabId) ?? LAB_CATALOG[0];
   const isDone = completedLabs.includes(meta.id);
 
@@ -88,7 +90,7 @@ export function LabsView({
               Interactive visual learning labs
             </h1>
             <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[68ch]">
-              {LAB_CATALOG.length} core, {CYBER_LAB_SPECS.length} cyber, {SRE_LAB_SPECS.length} SRE, {DE_LAB_SPECS.length} data, {SEARCH_IR_LAB_SPECS.length} search, {AI_ML_LAB_SPECS.length} AI/ML, {TESTING_LAB_SPECS.length} testing, and {EA_LAB_SPECS.length} arch labs ({LAB_CATALOG.length + CYBER_LAB_SPECS.length + SRE_LAB_SPECS.length + DE_LAB_SPECS.length + SEARCH_IR_LAB_SPECS.length + AI_ML_LAB_SPECS.length + TESTING_LAB_SPECS.length + EA_LAB_SPECS.length} simulations total).
+              {LAB_CATALOG.length} core, {CYBER_LAB_SPECS.length} cyber, {SRE_LAB_SPECS.length} SRE, {DE_LAB_SPECS.length} data, {SEARCH_IR_LAB_SPECS.length} search, {AI_ML_LAB_SPECS.length} AI/ML, {TESTING_LAB_SPECS.length} testing, {EA_LAB_SPECS.length} arch, and {SD_LAB_SPECS.length} system design labs ({LAB_CATALOG.length + CYBER_LAB_SPECS.length + SRE_LAB_SPECS.length + DE_LAB_SPECS.length + SEARCH_IR_LAB_SPECS.length + AI_ML_LAB_SPECS.length + TESTING_LAB_SPECS.length + EA_LAB_SPECS.length + SD_LAB_SPECS.length} simulations total).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
@@ -123,6 +125,9 @@ export function LabsView({
               <Building2 className="h-3.5 w-3.5" />
               <span>Arch ({EA_LAB_SPECS.length})</span>
             </Button>
+            <Button size="sm" variant={track === 'sd' ? 'primary' : 'secondary'} onClick={() => setTrack('sd')}>
+              <span>Sys Design ({SD_LAB_SPECS.length})</span>
+            </Button>
             <Badge tone="ok" className="font-mono-tabular">
               {completedLabs.length} / {LAB_CATALOG.length} core done
             </Badge>
@@ -143,6 +148,8 @@ export function LabsView({
           <TestingLabsSuite onOpenLesson={onOpenLesson} />
         ) : track === 'ea' ? (
           <EnterpriseArchLabsSuite onOpenLesson={onOpenLesson} />
+        ) : track === 'sd' ? (
+          <SdLabsSuite />
         ) : (
           <>
         {/* Lab selector strip */}

@@ -1,4 +1,5 @@
 import type { Blueprint } from './schema';
+import { EXTRA_TEMPLATE_BLUEPRINTS } from './sd-templates-extra';
 
 const NOW = '2026-12-20T09:00:00.000Z';
 
@@ -761,6 +762,7 @@ export const PRESET_BLUEPRINTS: Blueprint[] = [
     ],
     decisions: [],
   },
+  ...EXTRA_TEMPLATE_BLUEPRINTS,
 ];
 
 export function createBlankBlueprint(name = 'Untitled Architecture'): Blueprint {
