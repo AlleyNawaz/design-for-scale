@@ -1,0 +1,1 @@
+export function recallAtK(retrieved, expected) { const r = new Set(retrieved); const hits = expected.filter((id) => r.has(id)).length; return expected.length ? Number((hits / expected.length).toFixed(2)) : 0; }

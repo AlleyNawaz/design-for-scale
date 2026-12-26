@@ -1,0 +1,1 @@
+export function pixelMatchPct(a, b, maskIdx = new Set()) { let same = 0, total = 0; for (let i = 0; i < a.length; i++) { if (maskIdx.has(i)) continue; total++; if (a[i] === b[i]) same++; } return total ? Number(((same / total) * 100).toFixed(1)) : 100; }

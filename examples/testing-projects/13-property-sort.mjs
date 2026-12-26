@@ -1,0 +1,1 @@
+export function isSortedCopy(orig, sorted) { if (orig.length !== sorted.length) return false; for (let i = 1; i < sorted.length; i++) if (sorted[i] < sorted[i - 1]) return false; return JSON.stringify([...orig].sort((a, b) => a - b)) === JSON.stringify(sorted); }
