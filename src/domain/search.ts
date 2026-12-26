@@ -34,6 +34,10 @@ import { SD_GLOSSARY } from '@/data/system-design/glossary';
 import { SD_LAB_SPECS } from '@/data/system-design/labs';
 import { SD_LLD_EXERCISES_25 } from '@/data/system-design/lld-exercises';
 import { SD_PROJECTS_20 } from '@/data/system-design/projects';
+import { RWE_IMPLEMENTATION_LABS_24 } from '@/data/real-world-projects/implementation-labs';
+import { RWE_PROJECTS_PART1 } from '@/data/real-world-projects/projects-part1';
+import { RWE_PROJECTS_PART2 } from '@/data/real-world-projects/projects-part2';
+import { RWE_SCENARIOS_12 } from '@/data/real-world-projects/scenarios';
 import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } from '@/data/messaging/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
@@ -747,6 +751,27 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     const score = scoreField(g.term, tokens, 5.8) + scoreField(g.detail, tokens, 2.0);
     if (score > 0) {
       results.push({ id: `sdglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `System Design Glossary · ${g.shortDef}`, score, targetId: g.lessonRef });
+    }
+  }
+
+  for (const p of [...RWE_PROJECTS_PART1, ...RWE_PROJECTS_PART2]) {
+    const score = scoreField(p.title, tokens, 5.6) + scoreField(`${p.domain} ${p.stack.join(' ')} ${p.overview}`, tokens, 2.2);
+    if (score > 0) {
+      results.push({ id: `rweproj:${p.id}`, kind: 'case-study', title: `${p.title} (Capstone)`, subtitle: `Real-World Project · ${p.difficulty}`, score, targetId: p.pairedCoreLessons[0] ?? 'writing-rfcs-and-adrs' });
+    }
+  }
+
+  for (const lab of RWE_IMPLEMENTATION_LABS_24) {
+    const score = scoreField(lab.title, tokens, 5.2) + scoreField(lab.objective, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `rwelab:${lab.id}`, kind: 'lab', title: `${lab.title} (Impl Lab)`, subtitle: `Implementation Lab · ${lab.skill}`, score, targetId: 'writing-rfcs-and-adrs' });
+    }
+  }
+
+  for (const sc of RWE_SCENARIOS_12) {
+    const score = scoreField(sc.title, tokens, 5.2) + scoreField(sc.startingState, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `rwesc:${sc.id}`, kind: 'case-study', title: `${sc.title} (Scenario)`, subtitle: `Engineering Scenario · ${sc.domains.join(', ')}`, score, targetId: 'writing-rfcs-and-adrs' });
     }
   }
 

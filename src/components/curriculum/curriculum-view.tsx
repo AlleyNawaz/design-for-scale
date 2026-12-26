@@ -62,8 +62,11 @@ const EnterpriseArchView = lazy(() =>
 const SystemDesignView = lazy(() =>
   import('./system-design-view').then((m) => ({ default: m.SystemDesignView })),
 );
+const RealWorldProjectsView = lazy(() =>
+  import('./real-world-projects-view').then((m) => ({ default: m.RealWorldProjectsView })),
+);
 
-type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'data-eng' | 'search-geo' | 'ai-ml' | 'testing' | 'enterprise-arch' | 'system-design' | 'lessons' | 'guides';
+type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'data-eng' | 'search-geo' | 'ai-ml' | 'testing' | 'enterprise-arch' | 'system-design' | 'real-world-projects' | 'lessons' | 'guides';
 
 export function CurriculumView({
   onOpenLesson,
@@ -183,6 +186,7 @@ export function CurriculumView({
             ['testing', 'Testing & QE (36 Courses)'],
             ['enterprise-arch', 'Enterprise Arch (36 Courses)'],
             ['system-design', 'Sys Design (36 Courses)'],
+            ['real-world-projects', 'Projects & Portfolio (24)'],
             ['tracker', `Master Tracker (${masterChecklist.length}/${totalMasterItems})`],
             ['lessons', `Deep Lessons (${ALL_LESSONS.length} Live)`],
             ['guides', 'Tech Ecosystem & Level Guides'],
@@ -788,6 +792,12 @@ export function CurriculumView({
               onOpenLesson={onOpenLesson}
               onOpenSdLabs={() => onOpenLab('capacity-tail-lab')}
             />
+          </Suspense>
+        ) : null}
+
+        {tab === 'real-world-projects' ? (
+          <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading real-world projects & portfolio hub...</div>}>
+            <RealWorldProjectsView onOpenLesson={onOpenLesson} />
           </Suspense>
         ) : null}
       </div>
