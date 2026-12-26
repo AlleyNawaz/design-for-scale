@@ -201,3 +201,13 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Reuse `CRS-21` and `CRS-22` with zero duplicate course or `LES-161+` IDs. Add pure tested `src/domain/ds-sim-engines.ts`, **6 new interactive labs** (`LAB_CATALOG` `20 -> 26`, mapping all 14 requested simulations together with `quorum-cap`, `consistent-hashing`, `message-queue`), **8 tested standalone DS projects** (`examples/ds-projects/` -> `36 / 36`), searchable `src/data/distributed-systems/reference.ts` (`40` concepts, `15` hypothetical case studies, `40` glossary terms wired into `searchPlatform`), and **8 new validated 15-section QBank questions** (`ds-0005..ds-0012` -> `77` total, `12` in `distributed-systems`, honest `original_practice` provenance).
 - **Alternatives considered:** Inventing 12 duplicate distributed systems courses outside Step 03 DAG (rejected: violates `ADR-011` and breaks `validate-lessons.mjs`). Half-writing `CRS-38` case studies or `CRS-31` Kafka (rejected: `CRS-31` belongs to Step 11).
 - **Consequences:** Zero schema drift, `29 / 39` complete approved courses (`116 / 160` published lessons, `44` `not_started`), `26` interactive labs, `36 / 36` tested projects, `77` validated QBank questions, and `66 / 66` Vitest tests passing.
+
+---
+
+## ADR-021: Canonical Step 11 Messaging, Kafka, Event-Driven & Streaming Programme
+
+- **Status:** Accepted (Step 11)
+- **Context:** Step 03 approved course `CRS-31` (`LES-119`, `LES-120`, `LES-121`) was `not_started`, and the platform needed complete Kafka/RabbitMQ/Event Sourcing/CQRS/Stream Processing labs, standalone projects, searchable concept/case/glossary references, and deeper QBank coverage.
+- **Decision:** Complete canonical `CRS-31` (`src/data/lessons-v2/shards/messaging-kafka.ts`, `3 / 3` Node 26 verified code examples) with zero duplicate courses. Add pure tested `src/domain/messaging-sim-engines.ts`, **6 new interactive labs** (`LAB_CATALOG` `26 -> 32`, covering all 16 requested simulations with reused `message-queue`, `ds-retry-delivery-log`, `ds-2pc-saga`), **10 tested messaging projects** (`examples/messaging-projects/` -> `46 / 46`), searchable `src/data/messaging/reference.ts` (`45` concepts, `18` hypothetical cases, `45` glossary entries), and **+8 QBank answers** (`de-0004..de-0011` -> `85` total, `11` in `data-engineering`).
+- **Alternatives considered:** Duplicating 15 non-canonical courses outside Step 03 DAG (rejected: violates `ADR-011`).
+- **Consequences:** `30 / 39` complete approved courses (`119 / 160` published lessons, `41` `not_started`), `115 / 119` verified code examples, `32` interactive labs, `46 / 46` tested projects, `85` validated QBank answers, and `79 / 79` Vitest tests passing.

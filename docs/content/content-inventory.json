@@ -3,21 +3,21 @@
   "approvedCurriculumLessons": 160,
   "legacyLevel4Lessons": 13,
   "statusCounts": {
-    "not_started": 44,
+    "not_started": 41,
     "draft": 0,
     "in_review": 0,
     "approved": 0,
-    "published": 116,
+    "published": 119,
     "needs_revision": 0,
     "archived": 0
   },
   "totalsWritten": {
-    "lessons": 116,
-    "codeExamples": 116,
-    "verifiedCodeExamples": 112,
-    "diagrams": 127,
-    "exercises": 116,
-    "quizQuestions": 234
+    "lessons": 119,
+    "codeExamples": 119,
+    "verifiedCodeExamples": 115,
+    "diagrams": 131,
+    "exercises": 119,
+    "quizQuestions": 240
   },
   "lessons": [
     {
@@ -1796,14 +1796,14 @@
       "courseId": "CRS-31",
       "domainId": "DOM-19",
       "difficulty": "Intermediate",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 2,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-120",
@@ -1811,14 +1811,14 @@
       "courseId": "CRS-31",
       "domainId": "DOM-19",
       "difficulty": "Advanced",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-121",
@@ -1826,14 +1826,14 @@
       "courseId": "CRS-31",
       "domainId": "DOM-19",
       "difficulty": "Advanced",
-      "status": "not_started",
+      "status": "published",
       "hasLegacyLesson": false,
       "legacyLessonId": null,
-      "codeExamples": 0,
-      "verifiedCodeExamples": 0,
-      "diagrams": 0,
-      "exercises": 0,
-      "quizQuestions": 0
+      "codeExamples": 1,
+      "verifiedCodeExamples": 1,
+      "diagrams": 1,
+      "exercises": 1,
+      "quizQuestions": 2
     },
     {
       "id": "LES-122",
