@@ -43,7 +43,13 @@ export type LabId =
   | 'ds-raft-election'
   | 'ds-lock-fencing'
   | 'ds-2pc-saga'
-  | 'ds-retry-delivery-log';
+  | 'ds-retry-delivery-log'
+  | 'mq-pubsub-dlq'
+  | 'kafka-partitions-groups'
+  | 'kafka-producer-replication'
+  | 'eda-ecommerce-flow'
+  | 'event-sourcing-cqrs'
+  | 'stream-windows-outbox';
 
 export interface MisconceptionItem {
   myth: string;

@@ -19,10 +19,15 @@ import { DsRaftElectionLab } from './ds-raft-election-lab';
 import { DsRetryDeliveryLogLab } from './ds-retry-delivery-log-lab';
 import { DsTwoPcSagaLab } from './ds-2pc-saga-lab';
 import { DsaHashingLab } from './dsa-hashing-lab';
+import { EdaEcommerceFlowLab } from './eda-ecommerce-flow-lab';
+import { EventSourcingCqrsLab } from './event-sourcing-cqrs-lab';
 import { GitRefactoringLab } from './git-refactoring-lab';
 import { HttpDnsLab } from './http-dns-lab';
+import { KafkaPartitionsGroupsLab } from './kafka-partitions-groups-lab';
+import { KafkaProducerReplicationLab } from './kafka-producer-replication-lab';
 import { LoadBalancingLab } from './load-balancing-lab';
 import { MessageQueueLab } from './message-queue-lab';
+import { MqPubSubDlqLab } from './mq-pubsub-dlq-lab';
 import { NetworkingLab } from './networking-lab';
 import { OsSchedulingLab } from './os-scheduling-lab';
 import { QuorumCapLab } from './quorum-cap-lab';
@@ -31,6 +36,7 @@ import { SolidPatternsLab } from './solid-patterns-lab';
 import { SqlMvccLab } from './sql-mvcc-lab';
 import { StampedeCdnLab } from './stampede-cdn-lab';
 import { StorageShardingLab } from './storage-sharding-lab';
+import { StreamWindowsOutboxLab } from './stream-windows-outbox-lab';
 
 export function LabsView({
   activeLabId,
@@ -145,6 +151,12 @@ export function LabsView({
           {meta.id === 'ds-lock-fencing' ? <DsLockFencingLab /> : null}
           {meta.id === 'ds-2pc-saga' ? <DsTwoPcSagaLab /> : null}
           {meta.id === 'ds-retry-delivery-log' ? <DsRetryDeliveryLogLab /> : null}
+          {meta.id === 'mq-pubsub-dlq' ? <MqPubSubDlqLab /> : null}
+          {meta.id === 'kafka-partitions-groups' ? <KafkaPartitionsGroupsLab /> : null}
+          {meta.id === 'kafka-producer-replication' ? <KafkaProducerReplicationLab /> : null}
+          {meta.id === 'eda-ecommerce-flow' ? <EdaEcommerceFlowLab /> : null}
+          {meta.id === 'event-sourcing-cqrs' ? <EventSourcingCqrsLab /> : null}
+          {meta.id === 'stream-windows-outbox' ? <StreamWindowsOutboxLab /> : null}
         </section>
       </div>
     </div>
