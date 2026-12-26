@@ -309,6 +309,24 @@ export const STRUCTURED_COURSES: StructuredCourseSummary[] = [
     shardKey: 'search-geo',
   },
   {
+    courseId: 'CRS-34',
+    domainId: 'DOM-21',
+    title: 'AI, Machine Learning and LLM Foundations for Engineers',
+    summary: 'Complete course covering supervised/unsupervised ML, overfitting, leakage, precision/recall/F1, neural networks, BPE tokenization, embeddings, self-attention, and context windows.',
+    difficulty: 'Intermediate',
+    lessonIds: ['LES-126', 'LES-127'],
+    shardKey: 'ai-ml-foundations',
+  },
+  {
+    courseId: 'CRS-35',
+    domainId: 'DOM-21',
+    title: 'GPU Infrastructure, Inference Serving, RAG, Agents and AI Security',
+    summary: 'Complete course covering VRAM sizing, KV cache, continuous batching, quantization, hybrid RRF RAG, bounded tool-calling agents, evals, and OWASP LLM Top 10:2026 security.',
+    difficulty: 'Advanced',
+    lessonIds: ['LES-128', 'LES-129', 'LES-130'],
+    shardKey: 'ai-production',
+  },
+  {
     courseId: 'CRS-36',
     domainId: 'DOM-22',
     title: 'Architectural Styles, DDD and Enterprise System Evolution',
@@ -362,6 +380,8 @@ const SHARD_LOADERS: Record<string, () => Promise<LessonV2[]>> = {
   'messaging-kafka': () => import('./shards/messaging-kafka').then((m) => m.MESSAGING_KAFKA_V2_LESSONS),
   'data-engineering': () => import('./shards/data-engineering').then((m) => m.DATA_ENGINEERING_V2_LESSONS),
   'search-geo': () => import('./shards/search-geo').then((m) => m.SEARCH_GEO_V2_LESSONS),
+  'ai-ml-foundations': () => import('./shards/ai-ml-foundations').then((m) => m.AI_ML_FOUNDATIONS_V2_LESSONS),
+  'ai-production': () => import('./shards/ai-production').then((m) => m.AI_PRODUCTION_V2_LESSONS),
   'architecture-ddd': () => import('./shards/architecture-ddd').then((m) => m.ARCHITECTURE_DDD_V2_LESSONS),
   'eng-leadership': () => import('./shards/eng-leadership').then((m) => m.ENG_LEADERSHIP_V2_LESSONS),
 };
