@@ -49,7 +49,13 @@ export type LabId =
   | 'kafka-producer-replication'
   | 'eda-ecommerce-flow'
   | 'event-sourcing-cqrs'
-  | 'stream-windows-outbox';
+  | 'stream-windows-outbox'
+  | 'cloud-vpc-routing'
+  | 'cloud-iam-security'
+  | 'cloud-az-autoscale'
+  | 'cloud-storage-db'
+  | 'cloud-iac-finops'
+  | 'cloud-dr-multicloud';
 
 export interface MisconceptionItem {
   myth: string;

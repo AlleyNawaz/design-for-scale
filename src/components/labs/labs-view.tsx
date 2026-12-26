@@ -10,6 +10,12 @@ import { BTreeAcidLab } from './btree-acid-lab';
 import { CachingLab } from './caching-lab';
 import { CapacityTailLab } from './capacity-tail-lab';
 import { CidrTcpLab } from './cidr-tcp-lab';
+import { CloudAzAutoscaleLab } from './cloud-az-autoscale-lab';
+import { CloudDrMulticloudLab } from './cloud-dr-multicloud-lab';
+import { CloudIamSecurityLab } from './cloud-iam-security-lab';
+import { CloudIacFinopsLab } from './cloud-iac-finops-lab';
+import { CloudStorageDbLab } from './cloud-storage-db-lab';
+import { CloudVpcRoutingLab } from './cloud-vpc-routing-lab';
 import { ConsistentHashingLab } from './consistent-hashing-lab';
 import { CpuArchitectureLab } from './cpu-architecture-lab';
 import { DsClocksLab } from './ds-clocks-lab';
@@ -157,6 +163,12 @@ export function LabsView({
           {meta.id === 'eda-ecommerce-flow' ? <EdaEcommerceFlowLab /> : null}
           {meta.id === 'event-sourcing-cqrs' ? <EventSourcingCqrsLab /> : null}
           {meta.id === 'stream-windows-outbox' ? <StreamWindowsOutboxLab /> : null}
+          {meta.id === 'cloud-vpc-routing' ? <CloudVpcRoutingLab /> : null}
+          {meta.id === 'cloud-iam-security' ? <CloudIamSecurityLab /> : null}
+          {meta.id === 'cloud-az-autoscale' ? <CloudAzAutoscaleLab /> : null}
+          {meta.id === 'cloud-storage-db' ? <CloudStorageDbLab /> : null}
+          {meta.id === 'cloud-iac-finops' ? <CloudIacFinopsLab /> : null}
+          {meta.id === 'cloud-dr-multicloud' ? <CloudDrMulticloudLab /> : null}
         </section>
       </div>
     </div>
