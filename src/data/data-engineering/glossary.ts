@@ -1,0 +1,26 @@
+import type { DeGlossaryEntry } from './types';
+
+export const DE_GLOSSARY: DeGlossaryEntry[] = [
+  { term: 'OLAP', definition: 'Online Analytical Processing tuned for wide columnar aggregations.', courseId: 'DE-01', lessonRef: 'LES-122' },
+  { term: 'Parquet', definition: 'Open columnar file format with dictionary/RLE encoding and row-group stats.', courseId: 'DE-06', lessonRef: 'LES-122' },
+  { term: 'Avro', definition: 'Row-oriented compact serialization format ideal for Kafka and CDC.', courseId: 'DE-06', lessonRef: 'LES-122' },
+  { term: 'Grain', definition: 'Exact business meaning of one row in a dimensional fact table.', courseId: 'DE-03', lessonRef: 'LES-122' },
+  { term: 'SCD Type 2', definition: 'Tracks full historical dimension changes using surrogate keys and valid ranges.', courseId: 'DE-03', lessonRef: 'LES-122' },
+  { term: 'Medallion Architecture', definition: 'Bronze (raw), Silver (cleaned/deduped), and Gold (BI marts) data lakehouse zones.', courseId: 'DE-06', lessonRef: 'LES-123' },
+  { term: 'Apache Iceberg v3', definition: 'Open table format adding Puffin deletion vectors, row lineage, and VARIANT.', courseId: 'DE-07', lessonRef: 'LES-123' },
+  { term: 'Delta Lake 4.0', definition: 'Open ACID format featuring Delta Connect, Open Variant, Type Widening, and UniForm.', courseId: 'DE-07', lessonRef: 'LES-123' },
+  { term: 'Apache Hudi 1.0', definition: 'Open table format with multi-modal indexing and MoR logs tuned for CDC upserts.', courseId: 'DE-07', lessonRef: 'LES-123' },
+  { term: 'Small-File Problem', definition: 'Metadata and GET overhead from storing millions of tiny files in object storage.', courseId: 'DE-06', lessonRef: 'LES-123' },
+  { term: 'Debezium', definition: 'Log-based CDC platform streaming database WAL/binlog mutations to Kafka.', courseId: 'DE-09', lessonRef: 'LES-120' },
+  { term: 'Idempotent Backfill', definition: 'Partition overwrite/MERGE producing identical output across retries.', courseId: 'DE-08', lessonRef: 'LES-123' },
+  { term: 'Catalyst Optimizer', definition: 'Apache Spark logical and physical query planner.', courseId: 'DE-11', lessonRef: 'LES-123' },
+  { term: 'AQE', definition: 'Adaptive Query Execution dynamically coalescing partitions and mitigating skew in Spark.', courseId: 'DE-11', lessonRef: 'LES-123' },
+  { term: 'BroadcastHashJoin', definition: 'Copies a small table to all executors to eliminate shuffle on the large side.', courseId: 'DE-11', lessonRef: 'LES-123' },
+  { term: 'Data Skew', definition: 'Uneven partition distribution causing one straggler task to stall a stage.', courseId: 'DE-11', lessonRef: 'LES-123' },
+  { term: 'Watermark', definition: 'Event-time progress marker bounding how long windows wait for late events.', courseId: 'DE-12', lessonRef: 'LES-121' },
+  { term: 'OpenLineage', definition: 'Open standard capturing automated table and column data lineage.', courseId: 'DE-16', lessonRef: 'LES-123' },
+  { term: 'Data Contract', definition: 'Explicit versioned schema, semantic, and freshness SLA between producer and consumer.', courseId: 'DE-14', lessonRef: 'LES-123' },
+  { term: 'Reverse ETL', definition: 'Syncing curated warehouse segments back into operational SaaS tools.', courseId: 'DE-17', lessonRef: 'LES-123' },
+  { term: 'Point-in-Time Join', definition: 'As-of timestamp join preventing future data leakage in ML training sets.', courseId: 'DE-19', lessonRef: 'LES-129' },
+  { term: 'Data Mesh', definition: 'Domain-owned data products supported by self-serve platform and federated governance.', courseId: 'DE-02', lessonRef: 'LES-123' },
+];

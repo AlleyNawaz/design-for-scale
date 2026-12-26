@@ -44,8 +44,11 @@ const CybersecurityView = lazy(() =>
 const SreView = lazy(() =>
   import('./sre-view').then((m) => ({ default: m.SreView })),
 );
+const DataEngineeringView = lazy(() =>
+  import('./data-engineering-view').then((m) => ({ default: m.DataEngineeringView })),
+);
 
-type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'lessons' | 'guides';
+type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'data-eng' | 'lessons' | 'guides';
 
 export function CurriculumView({
   onOpenLesson,
@@ -159,6 +162,7 @@ export function CurriculumView({
             ['courses', `Structured Courses (${STRUCTURED_LESSON_IDS.length} Live)`],
             ['cybersecurity', 'Cybersecurity (20 Courses)'],
             ['sre', 'SRE (20 Courses)'],
+            ['data-eng', 'Data Eng (20 Courses)'],
             ['tracker', `Master Tracker (${masterChecklist.length}/${totalMasterItems})`],
             ['lessons', `Deep Lessons (${ALL_LESSONS.length} Live)`],
             ['guides', 'Tech Ecosystem & Level Guides'],
@@ -709,6 +713,15 @@ export function CurriculumView({
             <SreView
               onOpenLesson={onOpenLesson}
               onOpenSreLabs={() => onOpenLab('capacity-tail-lab')}
+            />
+          </Suspense>
+        ) : null}
+
+        {tab === 'data-eng' ? (
+          <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading data engineering programme...</div>}>
+            <DataEngineeringView
+              onOpenLesson={onOpenLesson}
+              onOpenDeLabs={() => onOpenLab('storage-sharding-lab')}
             />
           </Suspense>
         ) : null}

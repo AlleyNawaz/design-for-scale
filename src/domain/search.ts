@@ -4,6 +4,10 @@ import { CYBER_CASE_STUDIES_20 } from '@/data/cybersecurity/case-studies';
 import { CYBER_GLOSSARY } from '@/data/cybersecurity/glossary';
 import { CYBER_LAB_SPECS } from '@/data/cybersecurity/labs';
 import { CYBER_PROJECTS_15 } from '@/data/cybersecurity/projects';
+import { DE_CASE_STUDIES_20 } from '@/data/data-engineering/case-studies';
+import { DE_GLOSSARY } from '@/data/data-engineering/glossary';
+import { DE_LAB_SPECS } from '@/data/data-engineering/labs';
+import { DE_PROJECTS_15 } from '@/data/data-engineering/projects';
 import { DEVOPS_CASE_STUDIES_18, DEVOPS_GLOSSARY_30 } from '@/data/devops/reference';
 import { SRE_CASE_STUDIES_20 } from '@/data/sre/case-studies';
 import { SRE_GLOSSARY } from '@/data/sre/glossary';
@@ -547,6 +551,34 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
         score,
         targetId: g.lessonRef,
       });
+    }
+  }
+
+  for (const lab of DE_LAB_SPECS) {
+    const score = scoreField(lab.title, tokens, 5.8) + scoreField(lab.objective, tokens, 2.2);
+    if (score > 0) {
+      results.push({ id: `delab:${lab.id}`, kind: 'lab', title: `${lab.title} (Data)`, subtitle: `Data Engineering lab · ${lab.courseId}`, score, targetId: 'storage-sharding-lab' });
+    }
+  }
+
+  for (const proj of DE_PROJECTS_15) {
+    const score = scoreField(proj.title, tokens, 5.2) + scoreField(proj.problemStatement, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `deproj:${proj.id}`, kind: 'case-study', title: `${proj.title} (Data Project)`, subtitle: `Data project · ${proj.courseId}`, score, targetId: 'LES-122' });
+    }
+  }
+
+  for (const cs of DE_CASE_STUDIES_20) {
+    const score = scoreField(cs.title, tokens, 5.4) + scoreField(cs.problem, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `decs:${cs.id}`, kind: 'case-study', title: cs.title, subtitle: `${cs.sourceType === 'publicly_documented_architecture' ? 'Public architecture' : 'Simulation'} · ${cs.problem}`, score, targetId: 'LES-123' });
+    }
+  }
+
+  for (const g of DE_GLOSSARY) {
+    const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `deglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `Data Glossary · ${g.definition}`, score, targetId: g.lessonRef });
     }
   }
 
