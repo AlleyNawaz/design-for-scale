@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import clsx from 'clsx';
-import { ArrowRight, Activity, BookOpen, CheckCircle2, Shield } from 'lucide-react';
+import { ArrowRight, Activity, BookOpen, CheckCircle2, Database, Shield } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LAB_CATALOG } from '@/data/curriculum/paths';
 import { CYBER_LAB_SPECS } from '@/data/cybersecurity/labs';
+import { DE_LAB_SPECS } from '@/data/data-engineering/labs';
 import { SRE_LAB_SPECS } from '@/data/sre/labs';
 import type { LabId } from '@/data/curriculum/types';
 import { useLearning } from '@/state/learning-store';
@@ -22,6 +23,7 @@ import { CloudVpcRoutingLab } from './cloud-vpc-routing-lab';
 import { ConsistentHashingLab } from './consistent-hashing-lab';
 import { CpuArchitectureLab } from './cpu-architecture-lab';
 import { CyberLabsSuite } from './cyber-labs-suite';
+import { DeLabsSuite } from './de-labs-suite';
 import { DsClocksLab } from './ds-clocks-lab';
 import { DsLockFencingLab } from './ds-lock-fencing-lab';
 import { DsPartitionReplicationLab } from './ds-partition-replication-lab';
@@ -65,7 +67,7 @@ export function LabsView({
   onOpenLesson: (lessonId: string) => void;
 }) {
   const { completedLabs, toggleLabCompleted } = useLearning();
-  const [track, setTrack] = useState<'core' | 'cyber' | 'sre'>('core');
+  const [track, setTrack] = useState<'core' | 'cyber' | 'sre' | 'de'>('core');
   const meta = LAB_CATALOG.find((l) => l.id === activeLabId) ?? LAB_CATALOG[0];
   const isDone = completedLabs.includes(meta.id);
 
@@ -78,20 +80,24 @@ export function LabsView({
               Interactive visual learning labs
             </h1>
             <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-[68ch]">
-              {LAB_CATALOG.length} core systems simulations, {CYBER_LAB_SPECS.length} cybersecurity labs, and {SRE_LAB_SPECS.length} SRE reliability labs spanning SLOs, burn-rate alerts, tracing, resilience, DR, and on-call planning.
+              {LAB_CATALOG.length} core systems, {CYBER_LAB_SPECS.length} cybersecurity, {SRE_LAB_SPECS.length} SRE, and {DE_LAB_SPECS.length} data engineering labs ({LAB_CATALOG.length + CYBER_LAB_SPECS.length + SRE_LAB_SPECS.length + DE_LAB_SPECS.length} interactive simulations total).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
             <Button size="sm" variant={track === 'core' ? 'primary' : 'secondary'} onClick={() => setTrack('core')}>
-              Core Systems ({LAB_CATALOG.length})
+              Core ({LAB_CATALOG.length})
             </Button>
             <Button size="sm" variant={track === 'cyber' ? 'primary' : 'secondary'} onClick={() => setTrack('cyber')}>
               <Shield className="h-3.5 w-3.5" />
-              <span>Cybersecurity ({CYBER_LAB_SPECS.length})</span>
+              <span>Cyber ({CYBER_LAB_SPECS.length})</span>
             </Button>
             <Button size="sm" variant={track === 'sre' ? 'primary' : 'secondary'} onClick={() => setTrack('sre')}>
               <Activity className="h-3.5 w-3.5" />
               <span>SRE ({SRE_LAB_SPECS.length})</span>
+            </Button>
+            <Button size="sm" variant={track === 'de' ? 'primary' : 'secondary'} onClick={() => setTrack('de')}>
+              <Database className="h-3.5 w-3.5" />
+              <span>Data ({DE_LAB_SPECS.length})</span>
             </Button>
             <Badge tone="ok" className="font-mono-tabular">
               {completedLabs.length} / {LAB_CATALOG.length} core done
@@ -103,6 +109,8 @@ export function LabsView({
           <CyberLabsSuite onOpenLesson={onOpenLesson} />
         ) : track === 'sre' ? (
           <SreLabsSuite onOpenLesson={onOpenLesson} />
+        ) : track === 'de' ? (
+          <DeLabsSuite onOpenLesson={onOpenLesson} />
         ) : (
           <>
         {/* Lab selector strip */}
