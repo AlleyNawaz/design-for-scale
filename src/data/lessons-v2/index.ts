@@ -255,6 +255,15 @@ export const STRUCTURED_COURSES: StructuredCourseSummary[] = [
     shardKey: 'app-security',
   },
   {
+    courseId: 'CRS-31',
+    domainId: 'DOM-19',
+    title: 'Message Queues, Event Streaming, Kafka and Event-Driven Design',
+    summary: 'Complete course covering RabbitMQ vs Kafka/KRaft, partitions, offsets, ISR, delivery semantics, DLQs, schema evolution, compaction, and stream windows.',
+    difficulty: 'Advanced',
+    lessonIds: ['LES-119', 'LES-120', 'LES-121'],
+    shardKey: 'messaging-kafka',
+  },
+  {
     courseId: 'CRS-36',
     domainId: 'DOM-22',
     title: 'Architectural Styles, DDD and Enterprise System Evolution',
@@ -302,6 +311,7 @@ const SHARD_LOADERS: Record<string, () => Promise<LessonV2[]>> = {
   'cloud-multiregion': () => import('./shards/cloud-multiregion').then((m) => m.CLOUD_MULTIREGION_V2_LESSONS),
   'sre-performance': () => import('./shards/sre-performance').then((m) => m.SRE_PERFORMANCE_V2_LESSONS),
   'app-security': () => import('./shards/app-security').then((m) => m.APP_SECURITY_V2_LESSONS),
+  'messaging-kafka': () => import('./shards/messaging-kafka').then((m) => m.MESSAGING_KAFKA_V2_LESSONS),
   'architecture-ddd': () => import('./shards/architecture-ddd').then((m) => m.ARCHITECTURE_DDD_V2_LESSONS),
   'eng-leadership': () => import('./shards/eng-leadership').then((m) => m.ENG_LEADERSHIP_V2_LESSONS),
 };
