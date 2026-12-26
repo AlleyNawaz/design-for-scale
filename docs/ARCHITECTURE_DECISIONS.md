@@ -350,3 +350,12 @@ This log records settled technical and content architecture decisions so future 
 - **Context:** Step 26 audits the complete Design for Scale product for production readiness without inventing unnecessary features or claiming unverified backend/browser capabilities.
 - **Decision:** Add `vercel.json` (SPA fallback rewrites and security headers `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`), `public/robots.txt`, `public/sitemap.xml`, and `.github/workflows/ci.yml` (Node 22 running `validate:lessons`, `validate:qbank`, `typecheck`, `lint`, `test:examples`, `test`, and `build`). Update `index.html` metadata, extend `ErrorBoundary` reset to clear all 5 `localStorage` keys (`dfs-workbench-v1`, `dfs-learning-v2`, `dfs-projects-portfolio-v1`, `dfs-career-prep-v1`, `dfs-leadership-growth-v1`), and stabilize `src/__tests__/app.test.tsx:82` lazy-load timeout (`5000ms`). Record honest gate verdicts in `docs/step-26/21_PRODUCTION_READINESS_GATES.md`.
 - **Consequences:** Ready for static SPA deployment with automated CI gates; multi-user backend/auth, live browser screenshot QA, live Core Web Vitals, and canonical `CRS-37/38` (`25 / 160` `not_started`) remain explicitly open. Local commits only (not pushed).
+
+---
+
+## ADR-037: Release Smoke Check, Immutable Caching, Changelog & Launch Verdict (Step 27)
+
+- **Status:** Accepted (Step 27)
+- **Context:** Step 27 prepares Design for Scale for a responsible public static SPA launch without deploying externally without authorization or inventing backend infrastructure.
+- **Decision:** Add `CHANGELOG.md` (semantic versioning baseline `0.1.0`), `scripts/smoke-check-dist.mjs` (`npm run smoke:dist`, integrated into `.github/workflows/ci.yml`), `Permissions-Policy` and immutable `/assets/*` caching headers in `vercel.json`, and `.github/PULL_REQUEST_TEMPLATE.md`. Classify launch readiness honestly in `docs/step-27/18_RELEASE_READINESS_SCORECARD.md` as **READY WITH DOCUMENTED LIMITATIONS**.
+- **Consequences:** All checks pass cleanly in one run (`validate:lessons`, `validate:qbank`, `typecheck`, `lint`, `test:examples` `118 / 118`, `vitest` `48 / 48` / `180 / 180` in `8.40 s`, `build` `2.98 s`, `smoke:dist` `0` errors). Remote push, live Vercel deployment, live CWV/browser screenshots, live `npm audit`, `CRS-37/38` (`25 / 160` `not_started`), and future M8 backend remain pending/blocked. Local commits only (not pushed).
