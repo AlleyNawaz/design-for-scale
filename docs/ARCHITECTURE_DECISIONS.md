@@ -251,3 +251,12 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Mirror `ADR-024` by storing the SRE programme under `src/data/sre/` split into its own Vite manual chunk (`sre-data`, `110.46 kB`). Add pure math/simulation engine `src/domain/sre-sim-engines.ts`, expose all 30 labs inside `SreLabsSuite` via a track switcher inside `LabsView` (`44 core + 30 cyber + 30 SRE = 104`), expose the curriculum inside a lazy `SRE (20 Courses)` tab in `CurriculumView`, add 15 modules in `examples/sre-projects/`, and expand `src/data/qbank/shards/sre.ts` from `3 -> 15` validated answers (`131` total).
 - **Alternatives considered:** Appending `SRE-*` courses into `curriculum-data.json` (rejected: violates Step 03 canonical DAG baseline).
 - **Consequences:** Zero schema drift, `index` stays at `421.43 kB`, `119 / 119` Vitest tests (`29 / 29` files) and `89 / 89` standalone node tests (`101` modules) pass, clean Vite build in `2.56 s`. Local commits only (not pushed).
+
+---
+
+## ADR-026: Complete Canonical `CRS-32` + Lazy `de-data` Programme Chunk
+
+- **Status:** Accepted (Step 16)
+- **Context:** Step 03 approved course `CRS-32` (`LES-122`, `LES-123`) remained `not_started`, and Step 16 requests a 20-course Data Engineering, Warehousing, Lakehouse, Spark, and Stream Processing programme with 30 labs, 15 projects, 20 case studies, 36 diagrams, and expanded QBank answers.
+- **Decision:** Complete canonical `CRS-32` (`src/data/lessons-v2/shards/data-engineering.ts`, `2 / 2` Node 26 verified -> `34 / 39` courses, `128 / 160` published lessons, `121 / 128` verified code). Store the 20-course programme under `src/data/data-engineering/` split into Vite manual chunk `de-data` (`89.68 kB`). Add pure simulation engine `src/domain/de-sim-engines.ts`, expose 30 labs inside `DeLabsSuite` via a track switcher in `LabsView` (`134` total sims), add lazy `Data Eng (20 Courses)` tab in `CurriculumView`, add 15 modules in `examples/data-engineering-projects/` (`116` total modules, `92 / 92` node tests), and expand `src/data/qbank/shards/data-engineering.ts` from `11 -> 19` validated answers (`139` total).
+- **Consequences:** Zero Step 03 DAG drift, `index` stays at `422.94 kB`, `126 / 126` Vitest tests (`31 / 31` files) pass, clean Vite build in `2.68 s`. Local commits only (not pushed).
