@@ -123,11 +123,12 @@ export function GlobalSearchPalette({
                     value={item.id}
                     onSelect={() =>
                       run(() => {
-                        if (item.kind === 'lesson') onOpenLesson(item.targetId);
+                        if (item.kind === 'lesson' || item.kind === 'concept' || item.kind === 'glossary') onOpenLesson(item.targetId);
                         else if (item.kind === 'topic') onOpenTopic(item.targetId);
                         else if (item.kind === 'lab') onOpenLab(item.targetId as LabId);
                         else if (item.kind === 'case-study') {
-                          if (item.targetId.startsWith('p-')) onNavigate('playground');
+                          if (item.targetId.startsWith('LES-')) onOpenLesson(item.targetId);
+                          else if (item.targetId.startsWith('p-')) onNavigate('playground');
                           else onOpenCaseStudy(item.targetId);
                         } else if (item.kind === 'interview') onNavigate('interviews');
                         else onNavigate('resources');

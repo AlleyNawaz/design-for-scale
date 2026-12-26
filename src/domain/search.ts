@@ -1,4 +1,5 @@
 import { DEEP_CASE_STUDIES } from '@/data/case-studies-deep';
+import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
 import { INTERVIEW_QUESTIONS } from '@/data/curriculum/interviews';
 import { ALL_LESSONS } from '@/data/curriculum/lessons';
@@ -7,7 +8,7 @@ import { RESOURCE_LIBRARY } from '@/data/curriculum/resources';
 import { ALL_ROADMAP_SECTIONS, ALL_ROADMAP_TOPICS } from '@/data/roadmap';
 import { CASE_STUDY_CATALOG_40, ROADMAP_RESOURCES_PART24 } from '@/data/roadmap/sections-part3';
 
-export type SearchResultKind = 'lesson' | 'topic' | 'lab' | 'case-study' | 'interview' | 'resource';
+export type SearchResultKind = 'lesson' | 'topic' | 'lab' | 'case-study' | 'interview' | 'resource' | 'concept' | 'glossary';
 
 export interface SearchResult {
   id: string;
@@ -214,6 +215,54 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
         subtitle: `${res.category === 'official' ? 'Official' : 'Third-party'} · ${res.kind}`,
         score,
         targetId: res.id,
+      });
+    }
+  }
+
+  for (const concept of DS_CONCEPT_DEEP_DIVES) {
+    const score =
+      scoreField(concept.term, tokens, 6.2) +
+      scoreField(concept.synonyms.join(' '), tokens, 4.5) +
+      scoreField(concept.definition, tokens, 2.2);
+    if (score > 0) {
+      results.push({
+        id: `concept:${concept.id}`,
+        kind: 'concept',
+        title: concept.term,
+        subtitle: `Distributed Systems concept -> ${concept.lessonId}`,
+        score,
+        targetId: concept.lessonId,
+      });
+    }
+  }
+
+  for (const cs of DS_CASE_STUDIES_15) {
+    const score =
+      scoreField(cs.title, tokens, 5.2) +
+      scoreField(cs.consistency, tokens, 2.2) +
+      scoreField(cs.recovery, tokens, 2.0);
+    if (score > 0) {
+      results.push({
+        id: `dscs:${cs.id}`,
+        kind: 'case-study',
+        title: cs.title,
+        subtitle: `Hypothetical DS case · ${cs.consistency}`,
+        score,
+        targetId: cs.lessonId,
+      });
+    }
+  }
+
+  for (const g of DS_GLOSSARY) {
+    const score = scoreField(g.term, tokens, 4.2) + scoreField(g.definition, tokens, 1.6);
+    if (score > 0) {
+      results.push({
+        id: `glossary:${g.term}`,
+        kind: 'glossary',
+        title: g.term,
+        subtitle: `Glossary · ${g.definition}`,
+        score,
+        targetId: g.lessonId,
       });
     }
   }
