@@ -454,4 +454,193 @@ Delivered: 1`,
       references: [],
     },
   },
+  {
+    id: 'lld-0008',
+    slug: 'parking-lot-ood-concurrency-fee-strategy',
+    title: 'Parking Lot Low-Level Design: Extensibility & Concurrency',
+    prompt: 'Design an object-oriented multi-level Parking Lot supporting multiple vehicle sizes, pluggable fee pricing, ticket tracking, and concurrent entry gates without double-assigning spots.',
+    subject: 'low-level-design',
+    topic: 'OOD Case Studies',
+    subtopic: 'Parking Lot',
+    difficulty: 'intermediate',
+    questionType: 'architecture',
+    requiredKnowledge: ['OOP', 'Strategy pattern', 'Concurrency'],
+    companies: ['amazon', 'microsoft', 'uber', 'google'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Separate physical topology (`ParkingLot`, `Level`, `ParkingSpot`), transaction state (`Ticket`, `Receipt`), and mutable policies (`SpotAllocationStrategy`, `FeeCalculationStrategy`) behind narrow interfaces. Guard each spot transition atomically (`FREE -> OCCUPIED -> FREE`) so two entry gates arriving concurrently can never assign the exact same spot twice, and inject a `Clock` interface so hourly fee edge cases stay deterministic in unit tests.',
+      simpleExplanation: 'Think of a parking garage with separate roles: concrete floors hold painted spaces, paper tickets record arrival time, a cashier policy sets hourly vs weekend rates, and a green/red sensor locks each bay the instant one car enters so a second gate never sends another driver to that same bay.',
+      technicalExplanation: 'Avoid hardcoding pricing or spot-matching rules inside `ParkingLot`. Use a `VehicleSize` enum (`MOTORCYCLE`, `COMPACT`, `LARGE`) paired with compatibility rules (a motorcycle may fit compact spots if allowed by policy). Inject `AllocationStrategy` (nearest-to-entrance, level-balanced) and `FeeStrategy` (flat hourly, tiered peak/weekend) via constructor dependency injection. Store active tickets in a concurrent map keyed by opaque `ticketId` referencing exact `spotId`. Concurrency correctness requires atomic check-and-set on spot state (per-spot lock or SQL `UPDATE spots SET occupied=true WHERE id=$1 AND occupied=false` in distributed multi-gate setups). Keep exit idempotent so scanning the same paid ticket twice does not double-charge or corrupt free counts.',
+      realWorldExample: 'Multi-gate garages replace in-memory spot locks with database row-level conditional updates while keeping identical `FeeStrategy` domain interfaces.',
+      codeExample: {
+        language: 'typescript',
+        title: 'Atomic spot claim preventing double assignment',
+        code: `export class Spot {
+  constructor(public readonly id: string, public readonly size: 'S' | 'M' | 'L', private busy = false) {}
+  tryClaim(): boolean {
+    if (this.busy) return false;
+    this.busy = true;
+    return true;
+  }
+  release(): void { this.busy = false; }
+}`,
+        explanation: 'Encapsulates the occupancy guard inside tryClaim so callers cannot separate checking availability from reserving it.',
+        expectedOutput: 'First tryClaim returns true; second concurrent claim returns false until release() runs.',
+      },
+      commonMistakes: [
+        'Doing `if (spot.isFree()) spot.setFree(false)` across two unsynchronized steps allowing race double-allocation.',
+        'Hardcoding weekend/surge fee math directly inside `ParkingLot.exit()`.',
+      ],
+      edgeCases: [
+        'Zero-minute accidental entry-exit grace windows and lost-ticket flat-fee fallback policies.',
+      ],
+      interviewReadyAnswer: 'Model `ParkingLot -> Level -> Spot` with `Ticket` records, inject `AllocationStrategy`, `FeeStrategy`, and `Clock` interfaces, guard spot claims atomically inside `tryClaim` (or SQL conditional update across multiple gates), and keep ticket exit idempotent.',
+      followUps: [
+        { question: 'How do you scale entry gate spot lookup from O(N) scan to O(1)?', answer: 'Maintain a free-spot queue or priority heap bucketed by `VehicleSize` per level.' },
+        { question: 'How would you support EV charging spots cleanly?', answer: 'Compose a capability flag/amenity tag onto `Spot` and handle kWh surcharge inside a composed `FeeStrategy`.' },
+      ],
+      relatedLessonIds: ['LES-053'],
+      relatedQuestionIds: ['lld-0009'],
+      references: [],
+    },
+  },
+  {
+    id: 'lld-0009',
+    slug: 'lru-cache-hashmap-doubly-linked-list-ood',
+    title: 'Thread-Safe Bounded LRU Cache Implementation (O(1))',
+    prompt: 'How do you implement a bounded LRU cache delivering O(1) `get` and `put`, optional TTL expiry, and safe concurrent access without stalling readers?',
+    subject: 'low-level-design',
+    topic: 'Data Structures & OOD',
+    subtopic: 'Caching',
+    difficulty: 'intermediate',
+    questionType: 'architecture',
+    requiredKnowledge: ['HashMap', 'Doubly Linked List', 'Lock striping'],
+    companies: ['google', 'meta', 'amazon', 'linkedin'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Combine a HashMap (mapping key -> node pointer in O(1)) with a Doubly Linked List (ordering entries from most-recently used at head to least-recently used at tail in O(1)). On `get`, unlink and promote the hit node to head; on `put` at full capacity, evict the tail node and remove its key from the map. Support lazy TTL expiry on read plus periodic cleanup, and scale concurrency via lock striping (sharding the cache into N independent segments).',
+      simpleExplanation: 'Imagine a bookshelf holding 5 favorite books plus an index card box telling you exactly where every book sits. Whenever you read a book, you slide it to the left end. When a 6th brand-new book arrives, you pull the dusty book sitting at the far right end off the shelf.',
+      technicalExplanation: 'A singly linked list forces O(N) traversal to unlink an interior node, breaking constant-time guarantees. A sentinel-headed/tailed doubly linked list eliminates null-branch edge cases when unlinking head, tail, or single-element nodes. In JavaScript/TypeScript, `Map` preserves insertion order and gives amortized O(1) `delete` + `set` for simple single-threaded caches. In multi-threaded runtimes (Java, Go, C++), wrapping one global mutex around every `get` creates severe contention because even reads mutate recency links. Sharding into 16 or 64 independent LRU segments by `hash(key) % shards` cuts lock contention dramatically with minimal complexity. Always bound capacity strictly by count or estimated byte weight so large values cannot silently trigger OOM crashes.',
+      realWorldExample: 'Production embedded caches (Caffeine, Go groupcache) combine segmented/striped structures with approximate TinyLFU admission filters for superior hit rates under scan bursts.',
+      codeExample: {
+        language: 'typescript',
+        title: 'O(1) bounded LRU cache using ordered Map',
+        code: `export class LruCache<K, V> {
+  private map = new Map<K, V>();
+  constructor(private readonly cap: number) {}
+  get(key: K): V | undefined {
+    if (!this.map.has(key)) return undefined;
+    const val = this.map.get(key)!;
+    this.map.delete(key);
+    this.map.set(key, val);
+    return val;
+  }
+  put(key: K, val: V): void {
+    if (this.map.has(key)) this.map.delete(key);
+    else if (this.map.size >= this.cap) this.map.delete(this.map.keys().next().value!);
+    this.map.set(key, val);
+  }
+}`,
+        explanation: 'Map preserves insertion order so delete+set moves accessed keys to the MRU end while keys().next() identifies the LRU victim.',
+        expectedOutput: 'get refreshes key recency; put past capacity evicts the least recently accessed entry in O(1).',
+      },
+      commonMistakes: [
+        'Forgetting to refresh node recency on `get()` or update-in-place `put()`.',
+        'Omitting sentinel head/tail pointers in custom DLLs, causing null dereference bugs at size 1.',
+      ],
+      edgeCases: [
+        'Capacity of 0 or 1, and expiring TTL entries that still count against capacity until lazily purged.',
+      ],
+      interviewReadyAnswer: 'Use a HashMap pointing into a sentinel-guarded Doubly Linked List so lookup, promotion, and tail eviction all run in O(1). Add lazy TTL expiry checks with injected `Clock`, and use lock striping (sharded segments) to reduce reader mutation contention.',
+      followUps: [
+        { question: 'Why does a plain LRU suffer during a sequential full-table scan?', answer: 'One cold scan pushes every genuinely hot item out; LFU or TinyLFU admission guards protect hot working sets.' },
+        { question: 'Why is bounding by entry count alone risky for variable JSON blobs?', answer: '10,000 tiny strings take 1 MB while 10,000 large payloads can consume gigabytes and OOM the host.' },
+      ],
+      relatedLessonIds: ['caching-eviction-stampedes'],
+      relatedQuestionIds: ['lld-0008', 'lld-0010'],
+      references: [],
+    },
+  },
+  {
+    id: 'lld-0010',
+    slug: 'bank-transfer-deadlock-prevention-lock-ordering',
+    title: 'Deadlock-Free Concurrent Banking Transfer Design',
+    prompt: 'Two concurrent threads call `transfer(A, B, 100)` and `transfer(B, A, 50)` at the exact same instant. How do you guarantee zero deadlocks and exact conservation of money?',
+    subject: 'low-level-design',
+    topic: 'Concurrency & LLD',
+    subtopic: 'Lock Ordering',
+    difficulty: 'intermediate',
+    questionType: 'architecture',
+    requiredKnowledge: ['Deadlock avoidance', 'Integer cents', 'Transactions'],
+    companies: ['stripe', 'bloomberg', 'paypal', 'oracle'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Acquire locks on both accounts strictly in deterministic canonical sorted ID order (`min(fromId, toId)` first, then `max(fromId, toId)`) rather than caller argument order. That eliminates circular wait conditions mathematically, making deadlocks between simultaneous opposing transfers impossible. Store amounts exclusively in integer minor units (cents), reject self-transfers or non-positive amounts upfront, and append balanced immutable debit/credit ledger entries inside the atomic critical section.',
+      simpleExplanation: 'If Alice always picks up the smaller numbered locker key before the larger numbered one, and Bob follows the exact same numbering rule, they can never get stuck holding one key each waiting forever for the other person key.',
+      technicalExplanation: 'Deadlock requires all four Coffman conditions: mutual exclusion, hold-and-wait, no preemption, and circular wait. Ordering locks globally breaks circular wait cleanly. Both `transfer(A, B)` and `transfer(B, A)` attempt to lock `A` first (since `"A" < "B"`). Whichever wins acquires `A` then `B`, validates sufficient funds inside the lock, debits source, credits destination, logs the immutable journal pair, and releases in reverse. In relational databases, the exact same discipline applies with `SELECT ... FROM accounts WHERE id IN ($1, $2) ORDER BY id ASC FOR UPDATE`. Notice also that `fromId === toId` must return early or reject cleanly to avoid self-deadlocking on non-reentrant mutexes.',
+      realWorldExample: 'Every high-integrity financial transfer engine orders account locks deterministically and combines them with integer-cent minor units.',
+      commonMistakes: [
+        'Locking `fromAccount` then `toAccount` in caller-supplied argument order.',
+        'Using IEEE-754 floating point dollars instead of integer cents.',
+      ],
+      edgeCases: [
+        'Self-transfers (`fromId === toId`), multi-currency FX conversion snapshots, and negative/overflow amounts.',
+      ],
+      interviewReadyAnswer: 'Break circular wait by sorting account IDs canonically before acquiring locks (or using `ORDER BY id FOR UPDATE` in SQL). Reject self-transfers and invalid amounts, store integer cents, and record balanced debit/credit postings atomically.',
+      followUps: [
+        { question: 'How do you transfer money safely across two separate database shards?', answer: 'Use an idempotent Saga/outbox workflow with pending-hold states and reconciliation instead of cross-shard blocking locks.' },
+        { question: 'What happens under optimistic locking retry storms on one hot merchant account?', answer: 'Queue hot-account updates asynchronously or shard internal settlement sub-buckets aggregated periodically.' },
+      ],
+      relatedLessonIds: ['sql-indexing-mvcc'],
+      relatedQuestionIds: ['lld-0009', 'db-0009'],
+      references: [],
+    },
+  },
+  {
+    id: 'lld-0011',
+    slug: 'movie-seat-booking-state-machine-hold-expiry',
+    title: 'Concurrent Movie Seat Booking & TTL Hold Architecture',
+    prompt: 'Design the LLD and concurrency guards for a theater booking system where 2,000 users click seat `A12` simultaneously during opening night.',
+    subject: 'low-level-design',
+    topic: 'OOD Case Studies',
+    subtopic: 'Reservations',
+    difficulty: 'advanced',
+    questionType: 'architecture',
+    requiredKnowledge: ['State machines', 'TTL leases', 'Optimistic locking'],
+    companies: ['amazon', 'airbnb', 'uber', 'salesforce'],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: 'Represent every `(showtime_id, seat_id)` as an explicit state machine (`OPEN -> HELD -> BOOKED`) carrying a `hold_until` expiry timestamp and `held_by_booking_id`. Execute seat holds via a single atomic conditional write (allowing claim only when `status = OPEN` OR `status = HELD AND hold_until < NOW()`), so strictly one of 2,000 concurrent clicks wins. When payment succeeds, transition atomically to `BOOKED` verifying ownership and non-expiry; abandoned holds auto-expire seamlessly with zero manual cleanup race.',
+      simpleExplanation: 'Instead of letting a clerk eyeball a paper seating chart and erase names slowly, each seat carries a digital stamp showing either Open, Held until 7:05 PM, or Sold. Two thousand taps arrive together, the database stamps exactly one winner until 7:05 PM, and if that buyer never pays, the seat pops cleanly back open at 7:05:01 PM.',
+      technicalExplanation: 'Holding a DB transaction open while a human types a credit card number destroys connection pools. Instead, separate reservation into two short atomic steps: (1) `POST /bookings/hold` runs one short transaction claiming all requested seats sorted canonically by `seat_id` (preventing multi-seat deadlocks!) with `hold_until = NOW() + 5 min`. If any requested seat fails the conditional claim count check, roll back the whole hold atomically so groups never get split unexpectedly. (2) `POST /bookings/confirm` runs after verified PSP payment, checking `status = HELD AND held_by = booking_id AND hold_until >= NOW()`. In extreme blockbuster opening drops, put a virtual waiting room queue in front of hold APIs and serve read-heavy seat maps from short-TTL Redis/edge snapshots so refreshes never starve SQL.',
+      realWorldExample: 'Ticketing platforms pair sorted multi-seat atomic claims with short 5-10 minute lease TTLs and virtual waiting rooms during marquee launches.',
+      commonMistakes: [
+        'Keeping a pessimistic SQL lock open across the entire 5-minute user checkout timer.',
+        'Locking multi-seat requests `[A12, A13]` and `[A13, A12]` unsorted, triggering deadlocks.',
+      ],
+      edgeCases: [
+        'Late payment webhook arriving 10 seconds after hold expiry requires either safe re-check-and-book if still OPEN or automatic instant refund.',
+      ],
+      interviewReadyAnswer: 'Use an `OPEN -> HELD(hold_until) -> BOOKED` atomic state machine sorted by `seat_id` to prevent deadlocks and partial group holds. Check expiry inline during hold claims, confirm payments checking exact owner + expiry, and handle late-webhook races with auto-refund.',
+      followUps: [
+        { question: 'Do you even need a background reaper cron job to release expired holds?', answer: 'Correctness comes from checking `hold_until < NOW()` inline; an optional reaper keeps UI seat-map displays fresh.' },
+        { question: 'How do you handle a late payment webhook after the seat was already re-sold?', answer: 'Detect the failed `HELD -> BOOKED` transition atomically, trigger an automatic refund workflow, and apologize clearly to the user.' },
+      ],
+      relatedLessonIds: ['sql-indexing-mvcc'],
+      relatedQuestionIds: ['lld-0010', 'hld-0011'],
+      references: [],
+    },
+  },
 ];

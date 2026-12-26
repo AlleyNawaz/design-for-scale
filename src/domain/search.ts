@@ -29,6 +29,11 @@ import { EA_CASE_STUDIES_25 } from '@/data/enterprise-arch/case-studies';
 import { EA_GLOSSARY_42 } from '@/data/enterprise-arch/glossary';
 import { EA_LAB_SPECS } from '@/data/enterprise-arch/labs';
 import { EA_PROJECTS_20 } from '@/data/enterprise-arch/projects';
+import { SD_CALCULATIONS_22 } from '@/data/system-design/calculations';
+import { SD_GLOSSARY } from '@/data/system-design/glossary';
+import { SD_LAB_SPECS } from '@/data/system-design/labs';
+import { SD_LLD_EXERCISES_25 } from '@/data/system-design/lld-exercises';
+import { SD_PROJECTS_20 } from '@/data/system-design/projects';
 import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } from '@/data/messaging/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
@@ -707,6 +712,41 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
     if (score > 0) {
       results.push({ id: `eaglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `Enterprise Arch Glossary · ${g.definition}`, score, targetId: g.lessonRef });
+    }
+  }
+
+  for (const lab of SD_LAB_SPECS) {
+    const score = scoreField(lab.title, tokens, 5.8) + scoreField(lab.objective, tokens, 2.2);
+    if (score > 0) {
+      results.push({ id: `sdlab:${lab.id}`, kind: 'lab', title: `${lab.title} (System Design)`, subtitle: `System Design lab · ${lab.courseId}`, score, targetId: 'capacity-tail-lab' });
+    }
+  }
+
+  for (const proj of SD_PROJECTS_20) {
+    const score = scoreField(proj.title, tokens, 5.2) + scoreField(proj.problemStatement, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `sdproj:${proj.id}`, kind: 'case-study', title: `${proj.title} (SD Project)`, subtitle: `System Design project · ${proj.courseId}`, score, targetId: 'writing-rfcs-and-adrs' });
+    }
+  }
+
+  for (const lld of SD_LLD_EXERCISES_25) {
+    const score = scoreField(lld.title, tokens, 5.4) + scoreField(lld.requirements, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `sdlld:${lld.id}`, kind: 'case-study', title: `${lld.title} (LLD)`, subtitle: `Low-Level Design · ${lld.language}`, score, targetId: 'LES-053' });
+    }
+  }
+
+  for (const calc of SD_CALCULATIONS_22) {
+    const score = scoreField(calc.title, tokens, 5.5) + scoreField(calc.formula, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `sdcalc:${calc.id}`, kind: 'concept', title: `${calc.title} (Math)`, subtitle: `Calculation · ${calc.formula}`, score, targetId: 'capacity-estimation-basics' });
+    }
+  }
+
+  for (const g of SD_GLOSSARY) {
+    const score = scoreField(g.term, tokens, 5.8) + scoreField(g.detail, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `sdglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `System Design Glossary · ${g.shortDef}`, score, targetId: g.lessonRef });
     }
   }
 

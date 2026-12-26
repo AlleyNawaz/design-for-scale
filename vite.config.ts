@@ -46,6 +46,9 @@ export default defineConfig({
           if (id.includes('/src/data/enterprise-arch/')) {
             return 'enterprise-arch-data';
           }
+          if (id.includes('/src/data/system-design/')) {
+            return 'system-design-data';
+          }
           if (
             id.includes('node_modules/@base-ui/react') ||
             id.includes('node_modules/cmdk') ||
