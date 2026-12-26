@@ -1,4 +1,5 @@
 import { DEEP_CASE_STUDIES } from '@/data/case-studies-deep';
+import { CLOUD_CASE_STUDIES_20, CLOUD_CERT_PATHS, CLOUD_CONCEPTS_35, CLOUD_GLOSSARY_53 } from '@/data/cloud/reference';
 import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } from '@/data/messaging/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
@@ -307,6 +308,67 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     if (score > 0) {
       results.push({
         id: `mglossary:${g.term}`,
+        kind: 'glossary',
+        title: g.term,
+        subtitle: `Glossary · ${g.definition}`,
+        score,
+        targetId: g.lessonId,
+      });
+    }
+  }
+
+  for (const cc of CLOUD_CONCEPTS_35) {
+    const score =
+      scoreField(cc.term, tokens, 6.2) +
+      scoreField(cc.synonyms.join(' '), tokens, 4.5) +
+      scoreField(cc.definition, tokens, 2.2);
+    if (score > 0) {
+      results.push({
+        id: `cconcept:${cc.id}`,
+        kind: 'concept',
+        title: cc.term,
+        subtitle: `Cloud concept -> ${cc.lessonId}`,
+        score,
+        targetId: cc.lessonId,
+      });
+    }
+  }
+
+  for (const cs of CLOUD_CASE_STUDIES_20) {
+    const score =
+      scoreField(cs.title, tokens, 5.2) +
+      scoreField(`${cs.aws} ${cs.azure} ${cs.gcp}`, tokens, 2.5);
+    if (score > 0) {
+      results.push({
+        id: `ccs:${cs.id}`,
+        kind: 'case-study',
+        title: cs.title,
+        subtitle: `Hypothetical Cloud case · ${cs.keyTradeoff}`,
+        score,
+        targetId: cs.lessonId,
+      });
+    }
+  }
+
+  for (const cert of CLOUD_CERT_PATHS) {
+    const score = scoreField(cert.title, tokens, 4.2) + scoreField(cert.provider, tokens, 2.5);
+    if (score > 0) {
+      results.push({
+        id: `cert:${cert.provider}:${cert.title}`,
+        kind: 'resource',
+        title: cert.title,
+        subtitle: `${cert.provider} ${cert.level} · Prep guide only`,
+        score,
+        targetId: cert.mappedLessons[0],
+      });
+    }
+  }
+
+  for (const g of CLOUD_GLOSSARY_53) {
+    const score = scoreField(g.term, tokens, 4.2) + scoreField(g.definition, tokens, 1.6);
+    if (score > 0) {
+      results.push({
+        id: `cglossary:${g.term}`,
         kind: 'glossary',
         title: g.term,
         subtitle: `Glossary · ${g.definition}`,
