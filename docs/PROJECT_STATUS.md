@@ -5,7 +5,7 @@ Current branch: `main`
 Latest audit commit: `cc6f6f9`
 Latest architecture blueprint: Step 02 (`docs/architecture/01` through `22`, commit `b861d1f`)
 Latest curriculum blueprint: Step 03 (`docs/curriculum/01` through `24` + `curriculum-data.json` + `validate.mjs`, commit `36b67e7`)
-Latest content engine & lessons: Step 04..13 (`docs/content/devops-platform-engineering/01..37`, `126 / 160` published, `44` labs, `71` projects/tests, `101` QBank)
+Latest content engine & lessons: Step 04..14 (`docs/content/cybersecurity-engineering/01..36`, `126 / 160` canonical + `20` CYB courses, `44 + 30` labs, `86` projects/tests, `119` QBank)
 
 This file is the **permanent single source of truth** across sessions. Future sessions should read this file, `docs/ARCHITECTURE_DECISIONS.md`, and `docs/CONTENT_PRODUCTION_LEDGER.md` directly from the repository before starting the next milestone.
 
@@ -13,7 +13,7 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 ## 1. Current Phase
 
-- **Active phase:** `STEP 13: DevOps, Linux Systems Administration, CI/CD, Containers and Platform Engineering` -> **COMPLETE (local commits only, not pushed; waiting for user approval to start Step 14)**.
+- **Active phase:** `STEP 14: Complete Cybersecurity Engineering, Application Security, Cryptography and Secure System Architecture` -> **COMPLETE (local commits only, not pushed; waiting for user next instruction)**.
 - **Completed phases / milestones:**
   - Original Workbench foundation (topology canvas, capacity estimator, trade-offs/ADRs, spec generator, JSON import/export)
   - Official `Design for Scale` branding and refined dark/light theme system
@@ -39,6 +39,7 @@ This file is the **permanent single source of truth** across sessions. Future se
   - Complete Step 11 Messaging, Kafka & Event-Driven Programme (`docs/content/messaging-event-driven/01` through `28`): **completed canonical `CRS-31` (`LES-119..121` -> `30 / 39` courses, `119 / 160` lessons, `115/119` verified code), added `src/domain/messaging-sim-engines.ts` (5 tests), 6 new interactive labs (`LAB_CATALOG` `26 -> 32`), 10 tested messaging projects (`examples/messaging-projects/` -> `46 / 46`), searchable `src/data/messaging/reference.ts` (45 concepts, 18 hypothetical cases, 45 glossary entries), and +8 validated QBank answers (`de-0004..de-0011` -> `85` total, `11` in `data-engineering`)**
   - Complete Step 12 Cloud Computing, K8s, IaC & Infra Security Programme (`docs/content/cloud-computing/01` through `36`): **completed canonical `CRS-26`, `CRS-27`, `CRS-30` (`LES-105..109`, `LES-117..118` -> `33 / 39` courses, `126 / 160` lessons, `119/126` verified code), added `src/domain/cloud-sim-engines.ts` (4 tests), 6 new interactive labs (`LAB_CATALOG` `32 -> 38`), 12 local zero-cost tested cloud projects (`examples/cloud-projects/` -> `58 / 58`), searchable `src/data/cloud/reference.ts` (35 concepts, 20 hypothetical cases, 53 glossary entries, 16 multi-cloud mappings, 10 cert prep guides), and +8 validated QBank answers (`cd-0004..cd-0011` -> `93` total, `11` in `cloud-devops`)**
   - Complete Step 13 DevOps, Linux, CI/CD, Containers & Platform Engineering Programme (`docs/content/devops-platform-engineering/01` through `37`): **reused canonical `CRS-09`, `CRS-12`, `CRS-26`, `CRS-27`, `CRS-28`, `CRS-30` (0 duplicates), split `reference-libraries` Vite chunk (`90.16 kB`, lowering `index` `497.86 kB` -> `420.31 kB`), added `src/domain/devops-sim-engines.ts` (4 tests), 6 new interactive labs (`LAB_CATALOG` `38 -> 44`, mapping 24 requested simulations), 13 tested DevOps projects (`examples/devops-projects/` -> `71 / 71`, incl. POSIX `02-health-check.sh`), searchable `src/data/devops/reference.ts` (`18` `educational_simulation` incident cases + `30` unique glossary/concept entries), and +8 validated QBank answers (`os-0007..0010` + `cd-0012..0015` -> `101` total, crossing the 100-question milestone)**
+  - Complete Step 14 Cybersecurity Engineering Programme (`docs/content/cybersecurity-engineering/01` through `36`): **20 courses (`CYB-01..CYB-20`) aligned with OWASP Top 10:2025, OWASP API Top 10:2023, OWASP LLM Top 10:2025, RFC 9700, NIST SP 800-63B-4, NIST CSF 2.0, and Zero Trust; `src/domain/security-sim-engines.ts` (30 pure deterministic models, 4 tests); 30 interactive labs in `CyberLabsSuite` (`44 core + 30 cybersecurity = 74`); 15 tested standalone projects (`examples/security-projects/` -> `86 / 86`); 20 case studies (7 publicly documented + 13 simulations); 34 safe React diagrams; 31 searchable glossary entries; +18 validated QBank answers (`sec-0004..sec-0021` -> `119` total, `21` in `security`); lazy `cybersecurity-data` Vite chunk (`166.44 kB`, keeping `index` at `420.35 kB`)**
 - **Pending phases / milestones (see `docs/08_PRODUCT_REBUILD_ROADMAP.md`):**
   - `M1`: Real URL routing, `vercel.json` SPA rewrites, updated SEO metadata, `robots.txt`/`sitemap.xml`, JSON backup/restore, safer `ErrorBoundary`
   - `M2`: Mobile "More" sheet (`Notes`/`Resources`), QBank mobile filter drawer, inline SVG `min-w` scroll wrappers, Lesson ToC/Notes mobile drawer, mobile list editor for `TopologyView`, real sandboxed Mermaid SVG renderer
@@ -125,12 +126,12 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 ## 5. Testing Status
 
 - `npm run validate:lessons`: 126 published / 160 approved, 119/126 code verified, 138 diagrams, 126 exercises, 254 quiz items, 0 errors (verified)
-- `npm run validate:qbank`: 101 total (`26 beg / 50 int / 15 adv / 10 exp`), 15 cloud-devops, 11 data-engineering, 12 distributed-systems, 10 operating-systems, 0 errors (verified)
+- `npm run validate:qbank`: 119 total (`29 beg / 58 int / 20 adv / 12 exp`), 21 security, 15 cloud-devops, 11 data-engineering, 12 distributed-systems, 10 operating-systems, 0 errors (verified)
 - `npm run typecheck`: 0 errors (verified)
 - `npm run lint`: 0 errors, 0 warnings (verified)
-- `npm test`: 103 / 103 passed across 25 Vitest suites (verified)
-- `npm run test:examples`: 71 / 71 passed across SE + DB + Backend + Scalability + DS + Messaging + Cloud + DevOps projects via `node --test` (`260.53 ms`, verified)
-- `npm run build`: clean, 0 chunk warnings (`2.58 s`, 33 lazy Step 04..13 lesson chunks, 19 lazy QBank chunks, `index` `420.31 kB`, `reference-libraries` `90.16 kB`)
+- `npm test`: 111 / 111 passed across 27 Vitest suites (verified)
+- `npm run test:examples`: 86 / 86 passed across SE + DB + Backend + Scalability + DS + Messaging + Cloud + DevOps + Security projects via `node --test` (`413.24 ms`, verified)
+- `npm run build`: clean, 0 chunk warnings (`2.58 s`, 33 lazy Step 04..13 lesson chunks, 19 lazy QBank chunks, `index` `420.35 kB`, `reference-libraries` `90.16 kB`, `cybersecurity-data` `166.44 kB`, `security` QBank `69.13 kB`)
 
 ---
 
