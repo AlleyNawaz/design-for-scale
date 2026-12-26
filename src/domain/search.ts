@@ -9,6 +9,10 @@ import { DE_GLOSSARY } from '@/data/data-engineering/glossary';
 import { DE_LAB_SPECS } from '@/data/data-engineering/labs';
 import { DE_PROJECTS_15 } from '@/data/data-engineering/projects';
 import { DEVOPS_CASE_STUDIES_18, DEVOPS_GLOSSARY_30 } from '@/data/devops/reference';
+import { SEARCH_IR_CASE_STUDIES_20 } from '@/data/search-ir/case-studies';
+import { SEARCH_IR_GLOSSARY } from '@/data/search-ir/glossary';
+import { SEARCH_IR_LAB_SPECS } from '@/data/search-ir/labs';
+import { SEARCH_IR_PROJECTS_18 } from '@/data/search-ir/projects';
 import { SRE_CASE_STUDIES_20 } from '@/data/sre/case-studies';
 import { SRE_GLOSSARY } from '@/data/sre/glossary';
 import { SRE_LAB_SPECS } from '@/data/sre/labs';
@@ -579,6 +583,34 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
     if (score > 0) {
       results.push({ id: `deglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `Data Glossary · ${g.definition}`, score, targetId: g.lessonRef });
+    }
+  }
+
+  for (const lab of SEARCH_IR_LAB_SPECS) {
+    const score = scoreField(lab.title, tokens, 5.8) + scoreField(lab.objective, tokens, 2.2);
+    if (score > 0) {
+      results.push({ id: `sirlab:${lab.id}`, kind: 'lab', title: `${lab.title} (Search & Geo)`, subtitle: `Search & Geo lab · ${lab.courseId}`, score, targetId: 'storage-sharding-lab' });
+    }
+  }
+
+  for (const proj of SEARCH_IR_PROJECTS_18) {
+    const score = scoreField(proj.title, tokens, 5.2) + scoreField(proj.problemStatement, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `sirproj:${proj.id}`, kind: 'case-study', title: `${proj.title} (Search Project)`, subtitle: `Search & Geo project · ${proj.courseId}`, score, targetId: 'LES-124' });
+    }
+  }
+
+  for (const cs of SEARCH_IR_CASE_STUDIES_20) {
+    const score = scoreField(cs.title, tokens, 5.4) + scoreField(cs.problem, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `sircs:${cs.id}`, kind: 'case-study', title: cs.title, subtitle: `${cs.sourceType === 'publicly_documented_architecture' ? 'Public architecture' : 'Simulation'} · ${cs.problem}`, score, targetId: 'LES-124' });
+    }
+  }
+
+  for (const g of SEARCH_IR_GLOSSARY) {
+    const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `sirglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `Search & Geo Glossary · ${g.definition}`, score, targetId: g.lessonRef });
     }
   }
 

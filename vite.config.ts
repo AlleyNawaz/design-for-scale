@@ -34,6 +34,9 @@ export default defineConfig({
           if (id.includes('/src/data/data-engineering/')) {
             return 'de-data';
           }
+          if (id.includes('/src/data/search-ir/')) {
+            return 'search-ir-data';
+          }
           if (
             id.includes('node_modules/@base-ui/react') ||
             id.includes('node_modules/cmdk') ||

@@ -47,8 +47,11 @@ const SreView = lazy(() =>
 const DataEngineeringView = lazy(() =>
   import('./data-engineering-view').then((m) => ({ default: m.DataEngineeringView })),
 );
+const SearchIrView = lazy(() =>
+  import('./search-ir-view').then((m) => ({ default: m.SearchIrView })),
+);
 
-type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'data-eng' | 'lessons' | 'guides';
+type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'data-eng' | 'search-geo' | 'lessons' | 'guides';
 
 export function CurriculumView({
   onOpenLesson,
@@ -163,6 +166,7 @@ export function CurriculumView({
             ['cybersecurity', 'Cybersecurity (20 Courses)'],
             ['sre', 'SRE (20 Courses)'],
             ['data-eng', 'Data Eng (20 Courses)'],
+            ['search-geo', 'Search & Geo (22 Courses)'],
             ['tracker', `Master Tracker (${masterChecklist.length}/${totalMasterItems})`],
             ['lessons', `Deep Lessons (${ALL_LESSONS.length} Live)`],
             ['guides', 'Tech Ecosystem & Level Guides'],
@@ -722,6 +726,15 @@ export function CurriculumView({
             <DataEngineeringView
               onOpenLesson={onOpenLesson}
               onOpenDeLabs={() => onOpenLab('storage-sharding-lab')}
+            />
+          </Suspense>
+        ) : null}
+
+        {tab === 'search-geo' ? (
+          <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading search and geospatial programme...</div>}>
+            <SearchIrView
+              onOpenLesson={onOpenLesson}
+              onOpenSearchLabs={() => onOpenLab('storage-sharding-lab')}
             />
           </Suspense>
         ) : null}
