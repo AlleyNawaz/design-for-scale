@@ -392,7 +392,7 @@ export function CurriculumView({
         {tab === 'courses' ? (
           <div className="flex flex-col gap-4">
             <p className="text-xs leading-relaxed text-[var(--text-secondary)] max-w-[72ch]">
-              {STRUCTURED_COURSES.length} completed Computer Science Foundation courses ({STRUCTURED_LESSON_IDS.length} full 16-section lessons with verified code outputs, safe diagrams, exercises, and knowledge checks). The remaining 100 approved Step 03 lessons remain honestly tracked as planned inside docs/curriculum and content-inventory.json.
+              {STRUCTURED_COURSES.length} completed approved courses ({STRUCTURED_LESSON_IDS.length} full 16-section lessons with verified code outputs, safe diagrams, exercises, and knowledge checks). The remaining {160 - STRUCTURED_LESSON_IDS.length} approved Step 03 lessons remain honestly tracked as planned inside docs/curriculum and content-inventory.json.
             </p>
             <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
               <span className="font-semibold text-[var(--text-primary)]">

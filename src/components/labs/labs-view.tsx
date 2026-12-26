@@ -12,6 +12,12 @@ import { CapacityTailLab } from './capacity-tail-lab';
 import { CidrTcpLab } from './cidr-tcp-lab';
 import { ConsistentHashingLab } from './consistent-hashing-lab';
 import { CpuArchitectureLab } from './cpu-architecture-lab';
+import { DsClocksLab } from './ds-clocks-lab';
+import { DsLockFencingLab } from './ds-lock-fencing-lab';
+import { DsPartitionReplicationLab } from './ds-partition-replication-lab';
+import { DsRaftElectionLab } from './ds-raft-election-lab';
+import { DsRetryDeliveryLogLab } from './ds-retry-delivery-log-lab';
+import { DsTwoPcSagaLab } from './ds-2pc-saga-lab';
 import { DsaHashingLab } from './dsa-hashing-lab';
 import { GitRefactoringLab } from './git-refactoring-lab';
 import { HttpDnsLab } from './http-dns-lab';
@@ -133,6 +139,12 @@ export function LabsView({
           {meta.id === 'auth-browser-lab' ? <AuthBrowserLab /> : null}
           {meta.id === 'capacity-tail-lab' ? <CapacityTailLab /> : null}
           {meta.id === 'stampede-cdn-lab' ? <StampedeCdnLab /> : null}
+          {meta.id === 'ds-partition-replication' ? <DsPartitionReplicationLab /> : null}
+          {meta.id === 'ds-clocks' ? <DsClocksLab /> : null}
+          {meta.id === 'ds-raft-election' ? <DsRaftElectionLab /> : null}
+          {meta.id === 'ds-lock-fencing' ? <DsLockFencingLab /> : null}
+          {meta.id === 'ds-2pc-saga' ? <DsTwoPcSagaLab /> : null}
+          {meta.id === 'ds-retry-delivery-log' ? <DsRetryDeliveryLogLab /> : null}
         </section>
       </div>
     </div>

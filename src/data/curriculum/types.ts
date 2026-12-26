@@ -37,7 +37,13 @@ export type LabId =
   | 'http-dns-lab'
   | 'auth-browser-lab'
   | 'capacity-tail-lab'
-  | 'stampede-cdn-lab';
+  | 'stampede-cdn-lab'
+  | 'ds-partition-replication'
+  | 'ds-clocks'
+  | 'ds-raft-election'
+  | 'ds-lock-fencing'
+  | 'ds-2pc-saga'
+  | 'ds-retry-delivery-log';
 
 export interface MisconceptionItem {
   myth: string;
