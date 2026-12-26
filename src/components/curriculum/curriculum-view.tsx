@@ -65,8 +65,11 @@ const SystemDesignView = lazy(() =>
 const RealWorldProjectsView = lazy(() =>
   import('./real-world-projects-view').then((m) => ({ default: m.RealWorldProjectsView })),
 );
+const AdvancedExpansionView = lazy(() =>
+  import('./advanced-expansion-view').then((m) => ({ default: m.AdvancedExpansionView })),
+);
 
-type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'data-eng' | 'search-geo' | 'ai-ml' | 'testing' | 'enterprise-arch' | 'system-design' | 'real-world-projects' | 'lessons' | 'guides';
+type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'data-eng' | 'search-geo' | 'ai-ml' | 'testing' | 'enterprise-arch' | 'system-design' | 'real-world-projects' | 'advanced-expansion' | 'lessons' | 'guides';
 
 export function CurriculumView({
   onOpenLesson,
@@ -187,6 +190,7 @@ export function CurriculumView({
             ['enterprise-arch', 'Enterprise Arch (36 Courses)'],
             ['system-design', 'Sys Design (36 Courses)'],
             ['real-world-projects', 'Projects & Portfolio (24)'],
+            ['advanced-expansion', 'Advanced & Research (Step 25)'],
             ['tracker', `Master Tracker (${masterChecklist.length}/${totalMasterItems})`],
             ['lessons', `Deep Lessons (${ALL_LESSONS.length} Live)`],
             ['guides', 'Tech Ecosystem & Level Guides'],
@@ -798,6 +802,12 @@ export function CurriculumView({
         {tab === 'real-world-projects' ? (
           <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading real-world projects & portfolio hub...</div>}>
             <RealWorldProjectsView onOpenLesson={onOpenLesson} />
+          </Suspense>
+        ) : null}
+
+        {tab === 'advanced-expansion' ? (
+          <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading advanced specializations &amp; research lab...</div>}>
+            <AdvancedExpansionView onOpenLesson={onOpenLesson} />
           </Suspense>
         ) : null}
       </div>

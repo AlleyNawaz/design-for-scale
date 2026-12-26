@@ -42,6 +42,7 @@ import { CODING_PROBLEMS_60 } from '@/data/career-prep/coding-problems';
 import { ROLE_PREP_PATHS_20 } from '@/data/career-prep/tracks-roles-plans';
 import { PROFESSIONAL_COURSES_18 } from '@/data/engineering-leadership/stages-and-courses';
 import { LEADERSHIP_LABS_30 } from '@/data/engineering-leadership/labs-cases-templates';
+import { EMERGING_TECH_25, SPECIALIZATIONS_20 } from '@/data/advanced-expansion/specializations-and-emerging';
 import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } from '@/data/messaging/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
@@ -804,6 +805,20 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     const score = scoreField(lab.title, tokens, 5.0) + scoreField(`${lab.category} ${lab.scenario}`, tokens, 2.0);
     if (score > 0) {
       results.push({ id: `ellab:${lab.id}`, kind: 'lab', title: lab.title, subtitle: `Leadership Lab · ${lab.category}`, score, targetId: 'writing-rfcs-and-adrs' });
+    }
+  }
+
+  for (const sp of SPECIALIZATIONS_20) {
+    const score = scoreField(sp.title, tokens, 5.4) + scoreField(`${sp.category} ${sp.topics.join(' ')}`, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `sp:${sp.id}`, kind: 'concept', title: sp.title, subtitle: `Specialization · ${sp.category}`, score, targetId: 'writing-rfcs-and-adrs' });
+    }
+  }
+
+  for (const et of EMERGING_TECH_25) {
+    const score = scoreField(et.name, tokens, 5.5) + scoreField(`${et.maturity} ${et.howItWorks}`, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `et:${et.id}`, kind: 'concept', title: `${et.name} (${et.maturity})`, subtitle: `Emerging Tech · ${et.whyItExists}`, score, targetId: 'writing-rfcs-and-adrs' });
     }
   }
 

@@ -58,6 +58,9 @@ export default defineConfig({
           if (id.includes('/src/data/engineering-leadership/')) {
             return 'leadership-growth-data';
           }
+          if (id.includes('/src/data/advanced-expansion/')) {
+            return 'advanced-expansion-data';
+          }
           if (
             id.includes('node_modules/@base-ui/react') ||
             id.includes('node_modules/cmdk') ||
