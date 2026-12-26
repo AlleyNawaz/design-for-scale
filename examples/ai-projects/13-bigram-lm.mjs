@@ -1,0 +1,1 @@
+export function buildBigram(tokens) { const m = new Map(); for (let i = 0; i < tokens.length - 1; i++) { const a = tokens[i], b = tokens[i + 1]; if (!m.has(a)) m.set(a, {}); m.get(a)[b] = (m.get(a)[b] ?? 0) + 1; } return m; }

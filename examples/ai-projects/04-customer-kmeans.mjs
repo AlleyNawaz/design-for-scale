@@ -1,0 +1,1 @@
+export function assignCluster(pt, centroids) { let best = 0; let minD = Infinity; centroids.forEach((c, i) => { const d = (pt[0] - c[0]) ** 2 + (pt[1] - c[1]) ** 2; if (d < minD) { minD = d; best = i; } }); return best; }

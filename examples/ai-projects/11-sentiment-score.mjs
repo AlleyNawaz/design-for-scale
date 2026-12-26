@@ -1,0 +1,1 @@
+export function sentimentScore(words) { const pos = new Set(["good", "fast", "great"]); const neg = new Set(["bad", "slow", "broken"]); return words.reduce((s, w) => s + (pos.has(w) ? 1 : neg.has(w) ? -1 : 0), 0); }

@@ -1,0 +1,1 @@
+export function cosineScore(a, b) { const d = a.reduce((s, v, i) => s + v * b[i], 0); const na = Math.sqrt(a.reduce((s, v) => s + v * v, 0)); const nb = Math.sqrt(b.reduce((s, v) => s + v * v, 0)); return Number((d / Math.max(1e-9, na * nb)).toFixed(4)); }

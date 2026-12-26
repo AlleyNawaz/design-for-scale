@@ -1,0 +1,1 @@
+export function fraudMetrics(tp, fp, fn) { const p = tp / Math.max(1, tp + fp); const r = tp / Math.max(1, tp + fn); return { precision: Number(p.toFixed(4)), recall: Number(r.toFixed(4)), f1: Number(((2 * p * r) / Math.max(1e-9, p + r)).toFixed(4)) }; }

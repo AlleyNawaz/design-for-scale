@@ -1,0 +1,1 @@
+export function iou(a, b) { const ix = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)); const iy = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1)); const inter = ix * iy; const ua = (a.x2 - a.x1) * (a.y2 - a.y1) + (b.x2 - b.x1) * (b.y2 - b.y1) - inter; return Number((inter / Math.max(1e-9, ua)).toFixed(4)); }

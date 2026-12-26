@@ -1,0 +1,1 @@
+export function fitTransformTrainOnly(train, test) { const mean = train.reduce((s, v) => s + v, 0) / train.length; const std = Math.sqrt(train.reduce((s, v) => s + (v - mean) ** 2, 0) / train.length) || 1; return { trainZ: train.map((v) => Number(((v - mean) / std).toFixed(3))), testZ: test.map((v) => Number(((v - mean) / std).toFixed(3))) }; }

@@ -1,0 +1,1 @@
+export function mergeRrf(a, b, k = 60) { return [...new Set([...a, ...b])].map((id) => ({ id, score: Number(((a.indexOf(id) >= 0 ? 1 / (k + a.indexOf(id) + 1) : 0) + (b.indexOf(id) >= 0 ? 1 / (k + b.indexOf(id) + 1) : 0)).toFixed(5)) })).sort((x, y) => y.score - x.score || x.id.localeCompare(y.id)); }
