@@ -1,0 +1,3 @@
+# System Design Mastery Programme Overview (Step 21)
+
+Step 21 delivers 36 courses (`SD-01..SD-36`), 12 learning paths, 50 interactive labs (`368` total platform sims), 19 rich workbench blueprints (`5` existing + `14` new), deterministic Architecture Review inside `PlaygroundView`, 40 complete A-M case studies, 25 LLD OOD exercises, 20 projects (8 runnable ESM starter modules), 22 calculation guides, 104 safe diagrams, 299 searchable glossary terms, and 136 genuinely distinct Step 21 interview questions (`16` core 15-section QBank -> `207` total + `120` paginated scenario Q&A). Canonical Step 03 `CRS-37` and `CRS-38` (`25 / 160`) remain honestly `not_started`.
