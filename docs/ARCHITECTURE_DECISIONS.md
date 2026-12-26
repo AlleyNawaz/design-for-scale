@@ -171,3 +171,13 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Extend canonical Step 03 IDs with **4 newly completed courses** (`CRS-14`, `CRS-15`, `CRS-21`, `CRS-22` -> `17` new 16-section lessons) alongside Step 05 `CRS-13` (zero duplicate IDs). Execute all SQLite SQL examples and 6 projects under `examples/db-projects/` live via `sqlite3 3.54.0` + `node --test` (`npm run test:examples`). Explicitly label PostgreSQL/MySQL/NoSQL browser simulators (`sql-mvcc-lab`, `storage-sharding-lab`) as educational models rather than server engines.
 - **Alternatives considered:** Fabricating `psql`/`mysql` execution results or claiming browser JS is a full SQL server (rejected: violates honesty rule `ADR-004`).
 - **Consequences:** Clean `22 / 39` completed courses (`92 / 160` published lessons), `16` interactive browser labs, and `12 / 12` verified SE + DB standalone projects.
+
+---
+
+## ADR-018: Canonical Step 08 Networking, Web, Backend & API Programme
+
+- **Status:** Accepted (Step 08)
+- **Context:** Step 08 spans networking, IP/routing, TCP/UDP/QUIC, DNS, TLS, HTTP, browser engineering, web architecture, backend servers/frameworks, REST/GraphQL/gRPC/webhooks, auth/OAuth/OIDC, real-time, file uploads, OWASP security, and reliability. `CRS-16` and `CRS-17` were already published in Step 05.
+- **Decision:** Extend canonical Step 03 IDs with **4 newly completed courses** (`CRS-18`, `CRS-19`, `CRS-20`, `CRS-29` -> `14` new 16-section lessons) alongside Step 05 `CRS-16..17`. Keep 8 zero-dependency tested backend reference services in `examples/backend-projects/` (`npm run test:examples` -> `20 / 20`). Add `http-dns-lab` and `auth-browser-lab` browser labs (`LAB_CATALOG` `16 -> 18`).
+- **Alternatives considered:** Duplicating `CRS-16`/`CRS-17` courses (rejected: violates `ADR-015`).
+- **Consequences:** Clean `26 / 39` completed courses (`106 / 160` published lessons), `102 / 106` runtime-verified code examples, and `18` interactive labs.
