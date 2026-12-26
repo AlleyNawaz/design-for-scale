@@ -5,7 +5,7 @@ Current branch: `main`
 Latest audit commit: `cc6f6f9`
 Latest architecture blueprint: Step 02 (`docs/architecture/01` through `22`, commit `b861d1f`)
 Latest curriculum blueprint: Step 03 (`docs/curriculum/01` through `24` + `curriculum-data.json` + `validate.mjs`, commit `36b67e7`)
-Latest content engine & lessons: Step 04..09 (`docs/content/scalability-performance/01..28`, `116 / 160` published)
+Latest content engine & lessons: Step 04..10 (`docs/content/distributed-systems/01..25`, `116 / 160` published, `26` labs, `36` projects, `77` QBank)
 
 This file is the **permanent single source of truth** across sessions. Future sessions should read this file, `docs/ARCHITECTURE_DECISIONS.md`, and `docs/CONTENT_PRODUCTION_LEDGER.md` directly from the repository before starting the next milestone.
 
@@ -13,7 +13,7 @@ This file is the **permanent single source of truth** across sessions. Future se
 
 ## 1. Current Phase
 
-- **Active phase:** `STEP 09: Scalability, Caching, Load Balancing, CDNs and High-Performance Systems` -> **COMPLETE (waiting for user approval to start Step 10)**.
+- **Active phase:** `STEP 10: Distributed Systems Engineering, Consistency, Consensus and Fault Tolerance` -> **COMPLETE (waiting for user approval to start Step 11)**.
 - **Completed phases / milestones:**
   - Original Workbench foundation (topology canvas, capacity estimator, trade-offs/ADRs, spec generator, JSON import/export)
   - Official `Design for Scale` branding and refined dark/light theme system
@@ -35,6 +35,7 @@ This file is the **permanent single source of truth** across sessions. Future se
   - Complete Step 07 Database Engineering Programme (`docs/content/databases/01` through `22`): **+4 approved courses (`CRS-14`, `CRS-15`, `CRS-21`, `CRS-22` -> `22 / 39` total), 92 / 160 published lessons (`68` `not_started`), 88/92 runtime-verified code (17/17 new on `sqlite3 3.54.0` + Node 26), 101 diagrams, 92 exercises, 186 quiz items, 6 tested DB projects (`examples/db-projects/`), 2 new interactive DB labs (`sql-mvcc-lab`, `storage-sharding-lab` -> 16 total)**
   - Complete Step 08 Networking, Web, Backend & API Programme (`docs/content/networking-backend/01` through `30`): **+4 approved courses (`CRS-18`, `CRS-19`, `CRS-20`, `CRS-29` -> `26 / 39` total), 106 / 160 published lessons (`54` `not_started`), 102/106 runtime-verified code (14/14 new in Node 26), 116 diagrams, 106 exercises, 214 quiz items, 8 tested backend projects (`examples/backend-projects/`), 2 new interactive labs (`http-dns-lab`, `auth-browser-lab` -> 18 total)**
   - Complete Step 09 Scalability, Cloud & SRE Programme (`docs/content/scalability-performance/01` through `28`): **+3 approved courses (`CRS-23`, `CRS-25`, `CRS-28` -> `29 / 39` total), 116 / 160 published lessons (`44` `not_started`), 112/116 runtime-verified code (10/10 new in Node 26), 127 diagrams, 116 exercises, 234 quiz items, pure tested `scalability-math.ts`, 8 tested scalability projects (`examples/scalability-projects/`), 2 new interactive labs (`capacity-tail-lab`, `stampede-cdn-lab` -> 20 total)**
+  - Complete Step 10 Distributed Systems Engineering Programme (`docs/content/distributed-systems/01` through `25`): **reused canonical `CRS-21..22` (0 duplicates), added pure deterministic `src/domain/ds-sim-engines.ts` (8 tests), 6 new interactive labs (`LAB_CATALOG` `20 -> 26`, mapping all 14 requested simulations), 8 tested DS projects (`examples/ds-projects/` -> `36 / 36`), searchable `src/data/distributed-systems/reference.ts` (40 concepts, 15 hypothetical case studies, 40 glossary entries), and +8 validated QBank answers (`ds-0005..ds-0012` -> `77` total, `12` in `distributed-systems`)**
 - **Pending phases / milestones (see `docs/08_PRODUCT_REBUILD_ROADMAP.md`):**
   - `M1`: Real URL routing, `vercel.json` SPA rewrites, updated SEO metadata, `robots.txt`/`sitemap.xml`, JSON backup/restore, safer `ErrorBoundary`
   - `M2`: Mobile "More" sheet (`Notes`/`Resources`), QBank mobile filter drawer, inline SVG `min-w` scroll wrappers, Lesson ToC/Notes mobile drawer, mobile list editor for `TopologyView`, real sandboxed Mermaid SVG renderer
@@ -52,18 +53,19 @@ This file is the **permanent single source of truth** across sessions. Future se
 | Asset | Current Verified Count | Target / Notes |
 | --- | ---: | --- |
 | **Structured v2 Lessons (Step 04..09)** | **116 / 160 published (`44` not started)** | **29 complete courses; 112/116 code verified** |
-| **Standalone Reference Projects** | **28** | 6 SE + 6 DB + 8 Backend + 8 Scalability passing `npm run test:examples` |
+| **Standalone Reference Projects** | **36** | 6 SE + 6 DB + 8 Backend + 8 Scalability + 8 DS passing `npm run test:examples` |
 | **Unique Glossary Terms (Step 03)** | **483** | Mapped in `docs/curriculum/22_CURRICULUM_GLOSSARY_MAPPING.md` |
 | Legacy Level 4 lessons | 13 | Retained intact in `src/data/curriculum/` (separate pool) |
 | Lesson quiz questions | 65 | 5 per authored lesson |
 | Lesson exercises | 13 | 1 per authored lesson |
 | Roadmap sections / raw topic items | 27 / 1,595 | Most unpaired topics are Level 0 syllabus titles |
 | Deep Case Study guides | 8 / 40 | 32 remaining catalog prompts |
-| Interactive labs | 20 | 12 CS/systems + 2 SE + 2 DB + 2 Net/Auth + 2 Step 09 Scalability labs |
-| **QBank 15-section published answers** | **69** | **Minimum target: 10,000 (9,931 remaining; matrix sum 10,200)** |
+| Interactive labs | 26 | 12 CS/systems + 2 SE + 2 DB + 2 Net/Auth + 2 Scalability + 6 Step 10 DS labs |
+| **QBank 15-section published answers** | **77** | **Minimum target: 10,000 (9,923 remaining; matrix sum 10,200)** |
 | QBank with code examples | 29 | TypeScript and SQL with expected output |
 | QBank with Mermaid source diagrams | 2 | Render as SVG once Mermaid renderer ships (M2) |
-| QBank difficulty split | `20 beg / 37 int / 6 adv / 6 exp` | Batch B-002 targets `advanced`/`expert` balance |
+| QBank difficulty split | `22 beg / 40 int / 8 adv / 7 exp` | Batch B-002 targets `advanced`/`expert` balance |
+| DS Reference Library (Step 10) | `40 / 15 / 40` | 40 concepts, 15 hypothetical case studies, 40 glossary entries indexed in search |
 | Mock Studio structured scenarios | 12 | Separate from QBank shards |
 | Unanswered roadmap/behavioral/senior strings | 102 | `78` section + `15` behavioral + `9` senior |
 | Company prep profiles | 27 | Honest domain-matched provenance notices |
@@ -107,18 +109,19 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 - **ADR-017 (Accepted, Step 07):** Extend canonical Step 03 IDs (`CRS-14`, `CRS-15`, `CRS-21`, `CRS-22`), verify SQLite SQL projects in `examples/db-projects/`, and add `sql-mvcc-lab` and `storage-sharding-lab` educational simulators.
 - **ADR-018 (Accepted, Step 08):** Extend canonical Step 03 IDs (`CRS-18`, `CRS-19`, `CRS-20`, `CRS-29`) alongside Step 05 `CRS-16..17`, add 8 tested backend projects (`examples/backend-projects/`), and add `http-dns-lab` and `auth-browser-lab`.
 - **ADR-019 (Accepted, Step 09):** Extend canonical Step 03 IDs (`CRS-23`, `CRS-25`, `CRS-28`), add pure tested `scalability-math.ts`, 8 tested scalability projects (`examples/scalability-projects/`), and `capacity-tail-lab` + `stampede-cdn-lab` (`20` labs).
+- **ADR-020 (Accepted, Step 10):** Reuse canonical `CRS-21..22` (0 duplicates), add `ds-sim-engines.ts`, 6 interactive DS labs (`26` total), 8 tested DS projects (`36` total), searchable `reference.ts` (40 concepts, 15 hypothetical cases, 40 glossary entries), and +8 QBank answers (`77` total).
 
 ---
 
 ## 5. Testing Status
 
 - `npm run validate:lessons`: 116 published / 160 approved, 112/116 code verified, 0 errors (verified)
-- `npm run validate:qbank`: 69 total, 0 errors (verified)
+- `npm run validate:qbank`: 77 total, 12 distributed-systems, 0 errors (verified)
 - `npm run typecheck`: 0 errors (verified)
 - `npm run lint`: 0 errors, 0 warnings (verified)
-- `npm test`: 50 / 50 passed across 13 Vitest suites (verified)
-- `npm run test:examples`: 28 / 28 passed across SE + DB + Backend + Scalability projects via `node --test` (verified)
-- `npm run build`: clean, 0 chunk warnings (29 lazy Step 04..09 lesson chunks, 19 lazy QBank chunks)
+- `npm test`: 66 / 66 passed across 16 Vitest suites (verified)
+- `npm run test:examples`: 36 / 36 passed across SE + DB + Backend + Scalability + DS projects via `node --test` (`216.27 ms`, verified)
+- `npm run build`: clean, 0 chunk warnings (`2.41 s`, 29 lazy Step 04..09 lesson chunks, 19 lazy QBank chunks)
 
 ---
 
@@ -149,7 +152,7 @@ See full records in `docs/ARCHITECTURE_DECISIONS.md` and `docs/architecture/19_A
 
 ## 7. Next Recommended Action
 
-Wait for user approval before starting **Step 10** (Remaining 10 canonical courses: `CRS-26..27` Docker/K8s/IaC/GitOps, `CRS-30` Security Infra, `CRS-31` Kafka/Streaming, `CRS-32..33` Data/Search/Geo, `CRS-34..35` AI/ML/LLM/RAG/Agents, `CRS-37..38` 25 Case Studies -> `160 / 160`!) or parallel **Milestone M1** (URL routing + `vercel.json` + SEO + backup/restore).
+Wait for user approval before starting **Step 11** (Messaging Systems, Event-Driven Architecture, Message Brokers, Apache Kafka, Event Streaming, and Asynchronous Processing: `CRS-31` `LES-119..121`) or parallel **Milestone M1** (URL routing + `vercel.json` + SEO + backup/restore).
 
 Unresolved architecture choices to confirm before M1/M2/M8 (see `docs/architecture/22_ARCHITECTURE_REVIEW_REPORT.md`):
 - SPA SEO strategy (`vercel.json` + dynamic meta vs static prerender vs future SSR)

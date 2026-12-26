@@ -191,3 +191,13 @@ This log records settled technical and content architecture decisions so future 
 - **Decision:** Extend canonical Step 03 IDs with **3 newly completed courses** (`CRS-23`, `CRS-25`, `CRS-28` -> `10` new 16-section lessons) plus pure tested math engine `src/domain/scalability-math.ts`, 8 tested scalability projects (`examples/scalability-projects/`), and 2 interactive browser labs (`capacity-tail-lab`, `stampede-cdn-lab` -> `20` total).
 - **Alternatives considered:** Half-completing `CRS-37`/`CRS-38` case study courses (rejected: keep courses cleanly `100%` complete or honestly `not_started`).
 - **Consequences:** Clean `29 / 39` completed courses (`116 / 160` published lessons), `44` honestly `not_started`, `20` interactive labs, and `28 / 28` standalone tested projects.
+
+---
+
+## ADR-020: Step 10 Distributed Systems Lab, Engine, Reference & QBank Expansion
+
+- **Status:** Accepted (Step 10)
+- **Context:** Canonical Step 03 distributed systems courses `CRS-21` (`LES-087..090`) and `CRS-22` (`LES-091..095`) were already published and verified, while `validate-lessons.mjs` enforces the 160 approved Step 03 lesson IDs. However, learners still lacked deterministic simulation engines for Raft/clocks/2PC/Saga/fencing/retries, expanded distributed labs, standalone DS projects, searchable 40-concept/15-case/40-glossary references, and deeper DS QBank coverage.
+- **Decision:** Reuse `CRS-21` and `CRS-22` with zero duplicate course or `LES-161+` IDs. Add pure tested `src/domain/ds-sim-engines.ts`, **6 new interactive labs** (`LAB_CATALOG` `20 -> 26`, mapping all 14 requested simulations together with `quorum-cap`, `consistent-hashing`, `message-queue`), **8 tested standalone DS projects** (`examples/ds-projects/` -> `36 / 36`), searchable `src/data/distributed-systems/reference.ts` (`40` concepts, `15` hypothetical case studies, `40` glossary terms wired into `searchPlatform`), and **8 new validated 15-section QBank questions** (`ds-0005..ds-0012` -> `77` total, `12` in `distributed-systems`, honest `original_practice` provenance).
+- **Alternatives considered:** Inventing 12 duplicate distributed systems courses outside Step 03 DAG (rejected: violates `ADR-011` and breaks `validate-lessons.mjs`). Half-writing `CRS-38` case studies or `CRS-31` Kafka (rejected: `CRS-31` belongs to Step 11).
+- **Consequences:** Zero schema drift, `29 / 39` complete approved courses (`116 / 160` published lessons, `44` `not_started`), `26` interactive labs, `36 / 36` tested projects, `77` validated QBank questions, and `66 / 66` Vitest tests passing.
