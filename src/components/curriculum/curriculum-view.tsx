@@ -56,8 +56,11 @@ const AiMlView = lazy(() =>
 const TestingView = lazy(() =>
   import('./testing-view').then((m) => ({ default: m.TestingView })),
 );
+const EnterpriseArchView = lazy(() =>
+  import('./enterprise-arch-view').then((m) => ({ default: m.EnterpriseArchView })),
+);
 
-type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'data-eng' | 'search-geo' | 'ai-ml' | 'testing' | 'lessons' | 'guides';
+type SubTab = 'roadmap' | 'tracker' | 'courses' | 'cybersecurity' | 'sre' | 'data-eng' | 'search-geo' | 'ai-ml' | 'testing' | 'enterprise-arch' | 'lessons' | 'guides';
 
 export function CurriculumView({
   onOpenLesson,
@@ -175,6 +178,7 @@ export function CurriculumView({
             ['search-geo', 'Search & Geo (22 Courses)'],
             ['ai-ml', 'AI & ML (35 Courses)'],
             ['testing', 'Testing & QE (36 Courses)'],
+            ['enterprise-arch', 'Enterprise Arch (36 Courses)'],
             ['tracker', `Master Tracker (${masterChecklist.length}/${totalMasterItems})`],
             ['lessons', `Deep Lessons (${ALL_LESSONS.length} Live)`],
             ['guides', 'Tech Ecosystem & Level Guides'],
@@ -761,6 +765,15 @@ export function CurriculumView({
             <TestingView
               onOpenLesson={onOpenLesson}
               onOpenTestingLabs={() => onOpenLab('git-history-cicd')}
+            />
+          </Suspense>
+        ) : null}
+
+        {tab === 'enterprise-arch' ? (
+          <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading enterprise architecture programme...</div>}>
+            <EnterpriseArchView
+              onOpenLesson={onOpenLesson}
+              onOpenEaLabs={() => onOpenLab('storage-sharding-lab')}
             />
           </Suspense>
         ) : null}

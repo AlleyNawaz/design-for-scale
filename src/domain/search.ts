@@ -25,6 +25,10 @@ import { TESTING_CASE_STUDIES_20 } from '@/data/testing/case-studies';
 import { TESTING_GLOSSARY_45 } from '@/data/testing/glossary';
 import { TESTING_LAB_SPECS } from '@/data/testing/labs';
 import { TESTING_PROJECTS_27 } from '@/data/testing/projects';
+import { EA_CASE_STUDIES_25 } from '@/data/enterprise-arch/case-studies';
+import { EA_GLOSSARY_42 } from '@/data/enterprise-arch/glossary';
+import { EA_LAB_SPECS } from '@/data/enterprise-arch/labs';
+import { EA_PROJECTS_20 } from '@/data/enterprise-arch/projects';
 import { DS_CASE_STUDIES_15, DS_CONCEPT_DEEP_DIVES, DS_GLOSSARY } from '@/data/distributed-systems/reference';
 import { MESSAGING_CASE_STUDIES_18, MESSAGING_CONCEPTS, MESSAGING_GLOSSARY } from '@/data/messaging/reference';
 import { CASE_STUDIES } from '@/data/curriculum/case-studies';
@@ -675,6 +679,34 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
     const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
     if (score > 0) {
       results.push({ id: `qaglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `Testing Glossary · ${g.definition}`, score, targetId: g.lessonRef });
+    }
+  }
+
+  for (const lab of EA_LAB_SPECS) {
+    const score = scoreField(lab.title, tokens, 5.8) + scoreField(lab.objective, tokens, 2.2);
+    if (score > 0) {
+      results.push({ id: `ealab:${lab.id}`, kind: 'lab', title: `${lab.title} (Enterprise Arch)`, subtitle: `Enterprise Arch lab · ${lab.courseId}`, score, targetId: 'storage-sharding-lab' });
+    }
+  }
+
+  for (const proj of EA_PROJECTS_20) {
+    const score = scoreField(proj.title, tokens, 5.2) + scoreField(proj.problemStatement, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `eaproj:${proj.id}`, kind: 'case-study', title: `${proj.title} (EA Project)`, subtitle: `Enterprise Arch project · ${proj.courseId}`, score, targetId: 'writing-rfcs-and-adrs' });
+    }
+  }
+
+  for (const cs of EA_CASE_STUDIES_25) {
+    const score = scoreField(cs.title, tokens, 5.4) + scoreField(cs.businessContext, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `eacs:${cs.id}`, kind: 'case-study', title: cs.title, subtitle: `${cs.sourceType === 'publicly_documented_practice' ? 'Public practice' : 'Simulation'} · ${cs.chosenApproach}`, score, targetId: 'writing-rfcs-and-adrs' });
+    }
+  }
+
+  for (const g of EA_GLOSSARY_42) {
+    const score = scoreField(g.term, tokens, 5.8) + scoreField(g.definition, tokens, 2.0);
+    if (score > 0) {
+      results.push({ id: `eaglossary:${g.term}`, kind: 'glossary', title: g.term, subtitle: `Enterprise Arch Glossary · ${g.definition}`, score, targetId: g.lessonRef });
     }
   }
 
