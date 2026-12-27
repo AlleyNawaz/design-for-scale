@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/field';
+import { SidebarNav, type SidebarNavGroup } from '@/components/ui/sidebar-nav';
 import {
   AGENT_TOOLS,
   AI_FUNDAMENTALS,
@@ -52,31 +53,77 @@ import {
   type AiEngineeringProgress,
 } from '@/domain/ai-engineering';
 
-const SECTIONS = [
-  'Learn',
-  'Transformers',
-  'Tokens',
-  'Embeddings',
-  'Vectors',
-  'RAG',
-  'Advanced RAG',
-  'RAG Eval',
-  'Prompts',
-  'Agents',
-  'Agent Security',
-  'Serving',
-  'GPU',
-  'Quantization',
-  'Cost',
-  'Caching',
-  'Evaluation',
-  'Observability',
-  'Safety',
-  'Fine-tuning',
-  'Paths',
-] as const;
+type Section =
+  | 'Learn'
+  | 'Transformers'
+  | 'Tokens'
+  | 'Embeddings'
+  | 'Vectors'
+  | 'RAG'
+  | 'Advanced RAG'
+  | 'RAG Eval'
+  | 'Prompts'
+  | 'Agents'
+  | 'Agent Security'
+  | 'Serving'
+  | 'GPU'
+  | 'Quantization'
+  | 'Cost'
+  | 'Caching'
+  | 'Evaluation'
+  | 'Observability'
+  | 'Safety'
+  | 'Fine-tuning'
+  | 'Paths';
 
-type Section = (typeof SECTIONS)[number];
+const AI_NAV_GROUPS: SidebarNavGroup<Section>[] = [
+  {
+    heading: 'Overview',
+    items: [
+      { id: 'Learn', label: 'Learn' },
+      { id: 'Paths', label: 'Paths' },
+    ],
+  },
+  {
+    heading: 'Foundations',
+    items: [
+      { id: 'Transformers', label: 'Transformers' },
+      { id: 'Tokens', label: 'Tokens' },
+      { id: 'Embeddings', label: 'Embeddings' },
+      { id: 'Vectors', label: 'Vectors' },
+    ],
+  },
+  {
+    heading: 'RAG & Agents',
+    items: [
+      { id: 'RAG', label: 'RAG' },
+      { id: 'Advanced RAG', label: 'Advanced RAG' },
+      { id: 'RAG Eval', label: 'RAG Eval' },
+      { id: 'Prompts', label: 'Prompts' },
+      { id: 'Agents', label: 'Agents' },
+      { id: 'Agent Security', label: 'Agent Security' },
+    ],
+  },
+  {
+    heading: 'Serving & Cost',
+    items: [
+      { id: 'Serving', label: 'Serving' },
+      { id: 'GPU', label: 'GPU' },
+      { id: 'Quantization', label: 'Quantization' },
+      { id: 'Cost', label: 'Cost' },
+      { id: 'Caching', label: 'Caching' },
+    ],
+  },
+  {
+    heading: 'Quality & Ops',
+    items: [
+      { id: 'Evaluation', label: 'Evaluation' },
+      { id: 'Observability', label: 'Observability' },
+      { id: 'Safety', label: 'Safety' },
+      { id: 'Fine-tuning', label: 'Fine-tuning' },
+    ],
+  },
+];
 
 const selectClass =
   'h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-sm';
@@ -119,10 +166,10 @@ export function AiEngineeringView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 md:px-6">
+        <div className="container-workspace flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-lg font-semibold tracking-[-0.02em]">AI engineering</h1>
+            <h1 className="text-xl font-semibold tracking-[-0.02em]">AI engineering</h1>
             <p className="mt-1 max-w-[75ch] text-sm text-[var(--text-secondary)]">
               Design, retrieve, serve, evaluate, and operate AI applications. Simulations are educational.
               They do not call a live model, vector database, or GPU.
@@ -130,27 +177,16 @@ export function AiEngineeringView({
           </div>
           <Badge tone="neutral">Local progress {mastery.score}/{mastery.max}</Badge>
         </div>
-        <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="AI engineering sections">
-          {SECTIONS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={section === item}
-              onClick={() => setSection(item)}
-              className={`pressable rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs font-medium ${
-                section === item
-                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        <div className="mx-auto flex max-w-[1100px] flex-col gap-4 text-sm">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
+        <div className="container-workspace flex flex-col lg:flex-row lg:items-start gap-6">
+          <SidebarNav
+            title="AI sections"
+            groups={AI_NAV_GROUPS}
+            value={section}
+            onChange={setSection}
+          />
+          <div className="min-w-0 flex-1 flex flex-col gap-4 text-sm">
           {section === 'Learn' ? (
             <LearnSection
               onOpenLesson={onOpenLesson}
@@ -192,6 +228,7 @@ export function AiEngineeringView({
           {section === 'Safety' ? <SafetyLab onComplete={() => persist(markLab(progress, 'safety'))} /> : null}
           {section === 'Fine-tuning' ? <FineTuneLab onComplete={() => persist(markLab(progress, 'fine-tuning'))} /> : null}
           {section === 'Paths' ? <PathsSection onOpenLesson={onOpenLesson} onOpenInterviews={onOpenInterviews} /> : null}
+          </div>
         </div>
       </div>
     </div>
