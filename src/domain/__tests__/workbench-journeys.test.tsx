@@ -21,15 +21,17 @@ beforeEach(() => {
   });
 });
 
-function getNavButton(name: string) {
-  return within(screen.getByRole('navigation', { name: 'Primary navigation' })).getByRole('button', { name });
+async function openPlayground(user: ReturnType<typeof userEvent.setup>) {
+  const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
+  await user.click(within(nav).getByRole('button', { name: 'Studio' }));
+  await user.click(within(nav).getByRole('menuitem', { name: /Architecture Workbench/i }));
 }
 
 describe('workbench journeys', () => {
   it('opens the Simulate tab on the existing Playground', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(getNavButton('Playground'));
+    await openPlayground(user);
     expect(await screen.findByRole('region', { name: 'Architecture topology canvas' }, { timeout: 5000 })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Simulate' }));
     expect(await screen.findByRole('heading', { name: 'Architecture simulation' }, { timeout: 5000 })).toBeInTheDocument();
@@ -40,7 +42,7 @@ describe('workbench journeys', () => {
   it('keeps topology editing available from the list view', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(getNavButton('Playground'));
+    await openPlayground(user);
     await screen.findByRole('region', { name: 'Architecture topology canvas' }, { timeout: 5000 });
     await user.click(screen.getByRole('button', { name: 'List' }));
     expect(screen.getByRole('heading', { name: 'Architecture list' })).toBeInTheDocument();
