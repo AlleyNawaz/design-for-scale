@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/field';
+import { SidebarNav, type SidebarNavGroup } from '@/components/ui/sidebar-nav';
 import { PRESET_BLUEPRINTS } from '@/domain/presets';
 import { saveWorkspaceNote } from '@/domain/knowledge/actions';
 import { simulateCapacity } from '@/domain/workbench/capacity-lab';
@@ -70,30 +71,70 @@ import {
 import { calculateAvailabilityBudget, combineSerialAvailability, validatePostmortem } from '@/domain/sre-sim-engines';
 import { useWorkbench } from '@/state/workbench-store';
 
-const SECTIONS = [
-  'Learn',
-  'Dashboard',
-  'Metrics',
-  'Logs',
-  'Traces',
-  'SLO',
-  'Alerts',
-  'Incidents',
-  'Communication',
-  'Runbooks',
-  'Postmortems',
-  'On-call',
-  'Capacity',
-  'Deployments',
-  'Toil',
-  'Queries',
-  'Health map',
-  'Security',
-  'Paths',
-  'Interview',
-] as const;
+type Section =
+  | 'Learn'
+  | 'Dashboard'
+  | 'Metrics'
+  | 'Logs'
+  | 'Traces'
+  | 'SLO'
+  | 'Alerts'
+  | 'Incidents'
+  | 'Communication'
+  | 'Runbooks'
+  | 'Postmortems'
+  | 'On-call'
+  | 'Capacity'
+  | 'Deployments'
+  | 'Toil'
+  | 'Queries'
+  | 'Health map'
+  | 'Security'
+  | 'Paths'
+  | 'Interview';
 
-type Section = (typeof SECTIONS)[number];
+const SRE_NAV_GROUPS: SidebarNavGroup<Section>[] = [
+  {
+    heading: 'Overview',
+    items: [
+      { id: 'Learn', label: 'Learn' },
+      { id: 'Dashboard', label: 'Dashboard' },
+      { id: 'Paths', label: 'Paths' },
+      { id: 'Interview', label: 'Interview' },
+    ],
+  },
+  {
+    heading: 'Observability',
+    items: [
+      { id: 'Metrics', label: 'Metrics' },
+      { id: 'Logs', label: 'Logs' },
+      { id: 'Traces', label: 'Traces' },
+      { id: 'Queries', label: 'Queries' },
+      { id: 'Health map', label: 'Health map' },
+    ],
+  },
+  {
+    heading: 'Reliability & Response',
+    items: [
+      { id: 'SLO', label: 'SLO' },
+      { id: 'Alerts', label: 'Alerts' },
+      { id: 'Incidents', label: 'Incidents' },
+      { id: 'Communication', label: 'Communication' },
+      { id: 'Runbooks', label: 'Runbooks' },
+      { id: 'Postmortems', label: 'Postmortems' },
+      { id: 'On-call', label: 'On-call' },
+    ],
+  },
+  {
+    heading: 'Scale & Operations',
+    items: [
+      { id: 'Capacity', label: 'Capacity' },
+      { id: 'Deployments', label: 'Deployments' },
+      { id: 'Toil', label: 'Toil' },
+      { id: 'Security', label: 'Security' },
+    ],
+  },
+];
 
 const METRICS: MetricName[] = [
   'request_rate',
@@ -289,22 +330,14 @@ export function SreOpsView({
           </div>
         </header>
 
-        <div className="flex flex-wrap gap-1" role="tablist" aria-label="SRE operations sections">
-          {SECTIONS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={section === item}
-              onClick={() => setSection(item)}
-              className={`pressable rounded-[var(--radius-sm)] border px-2 py-1 text-[11px] cursor-pointer ${
-                section === item ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--border-subtle)]'
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
+        <div className="container-workspace flex flex-col lg:flex-row lg:items-start gap-6">
+          <SidebarNav
+            title="SRE sections"
+            groups={SRE_NAV_GROUPS}
+            value={section}
+            onChange={setSection}
+          />
+          <div className="min-w-0 flex-1 flex flex-col gap-4">
 
         {section === 'Learn' ? (
           <section className="flex flex-col gap-3" aria-label="SRE fundamentals">
@@ -864,6 +897,8 @@ export function SreOpsView({
             <p className="text-xs text-[var(--text-muted)]">Canonical scored answers remain in the existing SRE Question Bank. This list does not invent a second assessment engine.</p>
           </section>
         ) : null}
+          </div>
+        </div>
       </div>
     </div>
   );
