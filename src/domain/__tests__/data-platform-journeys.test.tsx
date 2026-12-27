@@ -19,7 +19,7 @@ describe('data platform journeys', () => {
     );
     expect(screen.getByRole('heading', { name: 'Data platform' })).toBeInTheDocument();
     expect(screen.getByText(/do not run Kafka, Spark, Flink/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Streaming' }));
+    await user.click(screen.getByRole('button', { name: 'Streaming' }));
     expect(screen.getByRole('heading', { name: 'Streaming simulator' })).toBeInTheDocument();
     expect(screen.getByText(/Educational simulation/i)).toBeInTheDocument();
   });
@@ -37,9 +37,9 @@ describe('data platform journeys', () => {
         onOpenInterviews={() => undefined}
       />,
     );
-    await user.click(screen.getByRole('tab', { name: 'SQL' }));
+    await user.click(screen.getByRole('button', { name: 'SQL' }));
     expect(screen.getByText(/not PostgreSQL and not a full SQLite engine/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Warehouse' }));
+    await user.click(screen.getByRole('button', { name: 'Warehouse' }));
     expect(screen.getByRole('heading', { name: 'Warehouse schema explorer' })).toBeInTheDocument();
   });
 
@@ -56,7 +56,7 @@ describe('data platform journeys', () => {
         onOpenInterviews={() => undefined}
       />,
     );
-    await user.click(screen.getByRole('tab', { name: 'Quality' }));
+    await user.click(screen.getByRole('button', { name: 'Quality' }));
     expect(screen.getByRole('heading', { name: 'Data quality laboratory' })).toBeInTheDocument();
     expect(screen.queryByText(/Findings:/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'completeness' }));

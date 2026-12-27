@@ -26,13 +26,14 @@ describe('SRE operations journeys', () => {
     const user = userEvent.setup();
     render(<App />);
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
-    await user.click(within(nav).getByRole('button', { name: 'SRE' }));
+    await user.click(within(nav).getByRole('button', { name: 'Engineering' }));
+    await user.click(within(nav).getByRole('menuitem', { name: 'SRE Operations' }));
     expect(await screen.findByRole('heading', { name: 'SRE operations' }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText(/Synthetic educational telemetry/i)).toBeInTheDocument();
     expect(screen.getByText(/no account sync/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Dashboard' }));
+    await user.click(screen.getByRole('button', { name: 'Dashboard' }));
     expect(await screen.findByRole('region', { name: 'Synthetic SRE dashboard' })).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Incidents' }));
+    await user.click(screen.getByRole('button', { name: 'Incidents' }));
     expect(screen.getByText(/Record a correct finding for every evidence stage/i)).toBeInTheDocument();
   });
 });
