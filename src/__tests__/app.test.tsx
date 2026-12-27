@@ -31,9 +31,24 @@ beforeEach(() => {
   });
 });
 
-function getNavButton(label: string) {
+const NAV_MENU_MAP: Record<string, { group: string; item: RegExp }> = {
+  Dashboard: { group: 'Learn', item: /^Dashboard/i },
+  Curriculum: { group: 'Learn', item: /^Curriculum/i },
+  Notes: { group: 'Learn', item: /^Knowledge Workspace/i },
+  Interviews: { group: 'Practice', item: /^Interview Prep/i },
+  Labs: { group: 'Explore', item: /^Interactive Labs/i },
+  Playground: { group: 'Studio', item: /^Architecture Workbench/i },
+};
+
+async function openNavItem(user: ReturnType<typeof userEvent.setup>, label: string) {
   const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
-  return within(nav).getByRole('button', { name: label });
+  const target = NAV_MENU_MAP[label];
+  if (!target) {
+    await user.click(within(nav).getByRole('button', { name: label }));
+    return;
+  }
+  await user.click(within(nav).getByRole('button', { name: target.group }));
+  await user.click(within(nav).getByRole('menuitem', { name: target.item }));
 }
 
 describe('Design for Scale platform integration', () => {
@@ -44,7 +59,7 @@ describe('Design for Scale platform integration', () => {
     expect(screen.getByText('Design for Scale')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
-        name: /Understand the systems behind the software you use every day/i,
+        name: /Understand how software systems actually work/i,
       }),
     ).toBeInTheDocument();
 
@@ -56,7 +71,7 @@ describe('Design for Scale platform integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(getNavButton('Curriculum'));
+    await openNavItem(user, 'Curriculum');
     expect(
       await screen.findByRole('heading', { name: 'System Design & Engineering Roadmap' }),
     ).toBeInTheDocument();
@@ -78,7 +93,7 @@ describe('Design for Scale platform integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(getNavButton('Labs'));
+    await openNavItem(user, 'Labs');
     expect(await screen.findByRole('heading', { name: 'Interactive visual learning labs' }, { timeout: 5000 })).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Load Balancing Simulator' }));
@@ -90,7 +105,7 @@ describe('Design for Scale platform integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(getNavButton('Playground'));
+    await openNavItem(user, 'Playground');
     expect(await screen.findByRole('region', { name: 'Architecture topology canvas' }, { timeout: 5000 })).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Capacity' }));
@@ -116,7 +131,7 @@ describe('Design for Scale platform integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(getNavButton('Interviews'));
+    await openNavItem(user, 'Interviews');
     expect(await screen.findByRole('heading', { name: 'Interview preparation' })).toBeInTheDocument();
 
     // Default tab: Question Bank lazy loads all 19 shards
@@ -147,7 +162,7 @@ describe('Design for Scale platform integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(getNavButton('Dashboard'));
+    await openNavItem(user, 'Dashboard');
     expect(await screen.findByRole('heading', { name: 'Learning dashboard' })).toBeInTheDocument();
     expect(screen.getByText(/0\/135 published lessons/i)).toBeInTheDocument();
     expect(screen.getByText(/No lesson has been opened in this browser yet/i)).toBeInTheDocument();
@@ -197,7 +212,7 @@ describe('Design for Scale platform integration', () => {
 
     const user = userEvent.setup();
     render(<App />);
-    await user.click(getNavButton('Dashboard'));
+    await openNavItem(user, 'Dashboard');
     expect(await screen.findByRole('heading', { name: 'Learning dashboard' })).toBeInTheDocument();
     expect(await screen.findByText(/This topic may need another review/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Continue lesson/i }));
@@ -208,7 +223,7 @@ describe('Design for Scale platform integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(getNavButton('Notes'));
+    await openNavItem(user, 'Notes');
     expect(await screen.findByRole('heading', { name: /Engineering knowledge workspace/i })).toBeInTheDocument();
     expect(screen.getByText(/No personal notes yet/i)).toBeInTheDocument();
   });
@@ -217,7 +232,7 @@ describe('Design for Scale platform integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(getNavButton('Labs'));
+    await openNavItem(user, 'Labs');
     await user.click(await screen.findByRole('tab', { name: /Number Systems & CPU Cycle Lab/i }));
     const input = await screen.findByLabelText('Decimal:');
     await user.clear(input);
@@ -229,7 +244,7 @@ describe('Design for Scale platform integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(getNavButton('Playground'));
+    await openNavItem(user, 'Playground');
     await user.click(await screen.findByRole('button', { name: 'Degrade Primary DB' }));
     expect(screen.getByText('Primary DB degraded')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Restore' }));
@@ -240,7 +255,7 @@ describe('Design for Scale platform integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(getNavButton('Playground'));
+    await openNavItem(user, 'Playground');
     await user.click(await screen.findByRole('tab', { name: /40 Cases/i }));
     const guides = await screen.findAllByRole('button', { name: /Deep guide/i });
     expect(guides.length).toBe(8);
