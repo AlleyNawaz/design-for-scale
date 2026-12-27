@@ -100,7 +100,7 @@ describe('Step 14 Cybersecurity Engineering simulation engines', () => {
     expect(evaluateApiAuthz({ callerUserId: 'u1', resourceOwnerId: 'u2', callerRole: 'user', adminEndpoint: false, bodyKeys: ['role'], allowedKeys: ['bio'] }).issues.length).toBe(2);
   });
 
-  it('evaluates uploads, firewalls, RLS, triage, IR order, forensics, and OWASP LLM Top 10:2025', () => {
+  it('evaluates uploads, firewalls, RLS, triage, IR order, forensics, and OWASP LLM Top 10:2026', () => {
     expect(validateFileUpload({ extension: '.png', mimeType: 'image/png', magicMatches: true, sizeMb: 2, maxMb: 5, renamedToUuid: true }).accepted).toBe(true);
     expect(validateFileUpload({ extension: '.exe', mimeType: 'application/octet-stream', magicMatches: false, sizeMb: 10, maxMb: 5, renamedToUuid: false }).errors.length).toBe(4);
 

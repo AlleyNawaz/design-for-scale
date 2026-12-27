@@ -16,21 +16,35 @@ import {
   BlueprintSchema,
   type Blueprint,
   type CapacityInputs,
+  type ComponentType,
   type NodeKind,
   type TopologyEdge,
   type TopologyNode,
   type TradeoffDecision,
 } from '@/domain/schema';
+import { COMPONENT_LIBRARY_BY_TYPE, defaultComponentType } from '@/domain/workbench/component-library';
+import { defaultConfigFor } from '@/domain/workbench/config';
+import { defaultProtocolFor, validateConnection } from '@/domain/workbench/connections';
 import { WORST_CASE_BLUEPRINT } from '@/domain/worst-case';
 
-export type WorkbenchView = 'topology' | 'capacity' | 'tradeoffs' | 'spec';
+export type WorkbenchView = 'topology' | 'capacity' | 'tradeoffs' | 'spec' | 'simulate';
 export type DataMode = 'demo' | 'worst' | 'empty';
 
 const STORAGE_KEY = 'dfs-workbench-v1';
 
+const VersionSnapshotSchema = z.object({
+  id: z.string(),
+  savedAt: z.string(),
+  label: z.string(),
+  blueprint: BlueprintSchema,
+});
+
+export type VersionSnapshot = z.infer<typeof VersionSnapshotSchema>;
+
 const PersistedStateSchema = z.object({
   blueprints: z.array(BlueprintSchema).min(1),
   activeId: z.string(),
+  history: z.record(z.string(), z.array(VersionSnapshotSchema).max(20)).optional(),
 });
 
 interface WorkbenchState {
@@ -40,13 +54,14 @@ interface WorkbenchState {
   selectedNodeId: string | null;
   selectedEdgeId: string | null;
   dataMode: DataMode;
+  history: Record<string, VersionSnapshot[]>;
 }
 
 type Action =
   | { type: 'SET_VIEW'; view: WorkbenchView }
   | { type: 'SELECT_BLUEPRINT'; id: string }
   | { type: 'CREATE_BLUEPRINT'; blueprint: Blueprint }
-  | { type: 'UPDATE_BLUEPRINT_META'; patch: Partial<Pick<Blueprint, 'name' | 'summary' | 'domain' | 'targetSla' | 'targetP95Ms'>> }
+  | { type: 'UPDATE_BLUEPRINT_META'; patch: Partial<Pick<Blueprint, 'name' | 'summary' | 'domain' | 'targetSla' | 'targetP95Ms' | 'tags' | 'draft' | 'groups' | 'studioProjectId' | 'caseStudyId'>> }
   | { type: 'DELETE_BLUEPRINT'; id: string }
   | { type: 'RESTORE_BLUEPRINT'; blueprint: Blueprint }
   | { type: 'SELECT_NODE'; id: string | null }
@@ -65,7 +80,9 @@ type Action =
   | { type: 'RESTORE_DECISION'; decision: TradeoffDecision }
   | { type: 'REPLACE_ACTIVE_BLUEPRINT'; blueprint: Blueprint }
   | { type: 'RESET_ALL' }
-  | { type: 'SET_DATA_MODE'; mode: DataMode };
+  | { type: 'SET_DATA_MODE'; mode: DataMode }
+  | { type: 'SAVE_VERSION'; snapshot: VersionSnapshot }
+  | { type: 'RESTORE_VERSION'; blueprint: Blueprint };
 
 function readInitialDataMode(): DataMode {
   if (typeof window === 'undefined') return 'demo';
@@ -89,6 +106,7 @@ function loadInitialState(): WorkbenchState {
           selectedNodeId: null,
           selectedEdgeId: null,
           dataMode,
+          history: parsed.data.history ?? {},
         };
       }
     }
@@ -102,6 +120,7 @@ function loadInitialState(): WorkbenchState {
     selectedNodeId: null,
     selectedEdgeId: null,
     dataMode,
+    history: {},
   };
 }
 
@@ -249,6 +268,18 @@ function reducer(state: WorkbenchState, action: Action): WorkbenchState {
       }));
     case 'REPLACE_ACTIVE_BLUEPRINT':
       return updateActive(state, () => action.blueprint);
+    case 'SAVE_VERSION': {
+      const current = state.history[state.activeId] ?? [];
+      return {
+        ...state,
+        history: {
+          ...state.history,
+          [state.activeId]: [action.snapshot, ...current].slice(0, 20),
+        },
+      };
+    }
+    case 'RESTORE_VERSION':
+      return updateActive(state, () => action.blueprint);
     case 'RESET_ALL':
       return {
         ...state,
@@ -257,6 +288,7 @@ function reducer(state: WorkbenchState, action: Action): WorkbenchState {
         selectedNodeId: null,
         selectedEdgeId: null,
         dataMode: 'demo',
+        history: {},
       };
     case 'SET_DATA_MODE':
       return {
@@ -311,11 +343,15 @@ interface WorkbenchContextValue {
   createBlueprint: (name: string, domain: string, summary: string) => void;
   duplicateActiveBlueprint: () => void;
   deleteBlueprint: (id: string) => void;
-  updateBlueprintMeta: (patch: Partial<Pick<Blueprint, 'name' | 'summary' | 'domain' | 'targetSla' | 'targetP95Ms'>>) => void;
+  updateBlueprintMeta: (patch: Partial<Pick<Blueprint, 'name' | 'summary' | 'domain' | 'targetSla' | 'targetP95Ms' | 'tags' | 'draft' | 'groups' | 'studioProjectId' | 'caseStudyId'>>) => void;
   importBlueprint: (blueprint: Blueprint) => void;
   selectNode: (id: string | null) => void;
   selectEdge: (id: string | null) => void;
-  addNodeFromCatalog: (kind: NodeKind, coords?: { x: number; y: number }) => TopologyNode;
+  addNodeFromCatalog: (kind: NodeKind, coords?: { x: number; y: number }, componentType?: ComponentType) => TopologyNode;
+  versions: VersionSnapshot[];
+  saveVersion: (label?: string) => void;
+  restoreVersion: (versionId: string) => void;
+  loadBlueprintCopy: (blueprint: Blueprint) => void;
   updateNode: (id: string, patch: Partial<TopologyNode>) => void;
   moveNode: (id: string, x: number, y: number) => void;
   deleteNode: (id: string) => void;
@@ -341,12 +377,12 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ blueprints: state.blueprints, activeId: state.activeId }),
+        JSON.stringify({ blueprints: state.blueprints, activeId: state.activeId, history: state.history }),
       );
     } catch {
       // Ignore quota errors
     }
-  }, [state.blueprints, state.activeId]);
+  }, [state.blueprints, state.activeId, state.history]);
 
   const activeBlueprint = useMemo(() => {
     if (state.dataMode === 'worst') return WORST_CASE_BLUEPRINT;
@@ -405,7 +441,7 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
   );
 
   const updateBlueprintMeta = useCallback(
-    (patch: Partial<Pick<Blueprint, 'name' | 'summary' | 'domain' | 'targetSla' | 'targetP95Ms'>>) => {
+    (patch: Partial<Pick<Blueprint, 'name' | 'summary' | 'domain' | 'targetSla' | 'targetP95Ms' | 'tags' | 'draft' | 'groups' | 'studioProjectId' | 'caseStudyId'>>) => {
       dispatch({ type: 'UPDATE_BLUEPRINT_META', patch });
     },
     [],
@@ -425,14 +461,16 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
   const selectEdge = useCallback((id: string | null) => dispatch({ type: 'SELECT_EDGE', id }), []);
 
   const addNodeFromCatalog = useCallback(
-    (kind: NodeKind, coords?: { x: number; y: number }): TopologyNode => {
+    (kind: NodeKind, coords?: { x: number; y: number }, componentType?: ComponentType): TopologyNode => {
       const spec = NODE_CATALOG[kind];
+      const library = componentType ? COMPONENT_LIBRARY_BY_TYPE[componentType] : undefined;
       const count = activeBlueprint.nodes.length;
+      const resolvedType = componentType ?? defaultComponentType(kind);
       const node: TopologyNode = {
         id: `n-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-        kind,
-        label: spec.name,
-        subtitle: spec.category,
+        kind: library?.kind ?? kind,
+        label: library?.name ?? spec.name,
+        subtitle: library?.category ?? spec.category,
         x: coords?.x ?? 220 + ((count % 4) * 180),
         y: coords?.y ?? 120 + (Math.floor(count / 4) * 130),
         replicas: spec.defaultReplicas,
@@ -440,9 +478,11 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
         latencyMs: spec.defaultLatencyMs,
         availability: spec.defaultAvailability,
         multiAz: spec.defaultMultiAz,
+        componentType: resolvedType,
+        config: defaultConfigFor(library?.kind ?? kind, resolvedType),
       };
       dispatch({ type: 'ADD_NODE', node });
-      toast.success(`Added ${spec.name}`);
+      toast.success(`Added ${node.label}`);
       return node;
     },
     [activeBlueprint.nodes.length],
@@ -489,21 +529,68 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
         toast.info('Connection already exists between those components.');
         return;
       }
+      const source = activeBlueprint.nodes.find((n) => n.id === sourceId);
       const target = activeBlueprint.nodes.find((n) => n.id === targetId);
-      const protocol = target ? NODE_CATALOG[target.kind].defaultProtocol : 'HTTPS';
+      const check = validateConnection(source, target, undefined, activeBlueprint.edges);
+      if (!check.ok) {
+        toast.error(check.reason ?? 'That connection is not valid.');
+        return;
+      }
+      const protocol = source && target ? defaultProtocolFor(source, target) : check.protocol;
       const edge: TopologyEdge = {
         id: `e-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
         sourceId,
         targetId,
         protocol,
         trafficShare: 1,
-        sync: target?.kind !== 'queue' && target?.kind !== 'worker',
+        sync: check.sync,
+        timeoutMs: 2000,
+        retries: 0,
       };
       dispatch({ type: 'ADD_EDGE', edge });
       toast.success('Connection added');
     },
     [activeBlueprint.edges, activeBlueprint.nodes],
   );
+
+  const versions = useMemo(
+    () => state.history[state.activeId] ?? [],
+    [state.history, state.activeId],
+  );
+
+  const saveVersion = useCallback(
+    (label?: string) => {
+      const snapshot: VersionSnapshot = {
+        id: `ver-${Date.now().toString(36)}`,
+        savedAt: new Date().toISOString(),
+        label: label?.trim() || `Version ${new Date().toLocaleString()}`,
+        blueprint: structuredClone(activeBlueprint),
+      };
+      dispatch({ type: 'SAVE_VERSION', snapshot });
+      toast.success('Saved a local version of this design');
+    },
+    [activeBlueprint],
+  );
+
+  const restoreVersion = useCallback(
+    (versionId: string) => {
+      const snapshot = (state.history[state.activeId] ?? []).find((item) => item.id === versionId);
+      if (!snapshot) return;
+      dispatch({ type: 'RESTORE_VERSION', blueprint: structuredClone(snapshot.blueprint) });
+      toast.success(`Restored ${snapshot.label}`);
+    },
+    [state.activeId, state.history],
+  );
+
+  const loadBlueprintCopy = useCallback((blueprint: Blueprint) => {
+    const copy: Blueprint = {
+      ...structuredClone(blueprint),
+      id: `bp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      updatedAt: new Date().toISOString(),
+    };
+    dispatch({ type: 'CREATE_BLUEPRINT', blueprint: copy });
+    toast.success(`Opened "${copy.name}"`);
+  }, []);
 
   const updateEdge = useCallback(
     (id: string, patch: Partial<TopologyEdge>) => dispatch({ type: 'UPDATE_EDGE', id, patch }),
@@ -589,6 +676,10 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
       selectNode,
       selectEdge,
       addNodeFromCatalog,
+      versions,
+      saveVersion,
+      restoreVersion,
+      loadBlueprintCopy,
       updateNode,
       moveNode,
       deleteNode,
@@ -623,6 +714,10 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
       selectNode,
       selectEdge,
       addNodeFromCatalog,
+      versions,
+      saveVersion,
+      restoreVersion,
+      loadBlueprintCopy,
       updateNode,
       moveNode,
       deleteNode,

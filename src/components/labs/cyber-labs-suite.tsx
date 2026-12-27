@@ -591,7 +591,7 @@ function InteractiveBody({ spec }: { spec: CyberLabSpec }) {
         ))}
       </div>
       <div role="status" aria-live="polite">
-        <Badge tone={ai.riskCount === 0 ? 'ok' : ai.riskCount <= 2 ? 'warn' : 'danger'}>Open LLM:2025 Risks: {ai.riskCount}</Badge>
+        <Badge tone={ai.riskCount === 0 ? 'ok' : ai.riskCount <= 2 ? 'warn' : 'danger'}>Open LLM:2026 Risks: {ai.riskCount}</Badge>
         {ai.risks.map((r) => <p key={r} className="mt-1 text-[var(--text-secondary)]">{r}</p>)}
       </div>
     </div>

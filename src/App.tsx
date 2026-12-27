@@ -75,6 +75,103 @@ const CollaborationView = lazy(() =>
 const DeveloperPortalView = lazy(() =>
   import('@/components/developers/developer-portal-view').then((m) => ({ default: m.DeveloperPortalView })),
 );
+const SreOpsView = lazy(() =>
+  import('@/components/sre-ops/sre-ops-view').then((m) => ({ default: m.SreOpsView })),
+);
+const DataPlatformView = lazy(() =>
+  import('@/components/data-platform/data-platform-view').then((m) => ({ default: m.DataPlatformView })),
+);
+const AiEngineeringView = lazy(() =>
+  import('@/components/ai-engineering/ai-engineering-view').then((m) => ({ default: m.AiEngineeringView })),
+);
+const CloudNativeView = lazy(() =>
+  import('@/components/cloud-native/cloud-native-view').then((m) => ({ default: m.CloudNativeView })),
+);
+const SecurityEngineeringView = lazy(() =>
+  import('@/components/security-engineering/security-engineering-view').then((m) => ({
+    default: m.SecurityEngineeringView,
+  })),
+);
+const NetworkingEngineeringView = lazy(() =>
+  import('@/components/networking-engineering/networking-engineering-view').then((m) => ({
+    default: m.NetworkingEngineeringView,
+  })),
+);
+const OperatingSystemsView = lazy(() =>
+  import('@/components/operating-systems/operating-systems-view').then((m) => ({
+    default: m.OperatingSystemsView,
+  })),
+);
+const DatabaseEngineeringView = lazy(() =>
+  import('@/components/database-engineering/database-engineering-view').then((m) => ({
+    default: m.DatabaseEngineeringView,
+  })),
+);
+const LanguageEngineeringView = lazy(() =>
+  import('@/components/language-engineering/language-engineering-view').then((m) => ({
+    default: m.LanguageEngineeringView,
+  })),
+);
+const AlgorithmEngineeringView = lazy(() =>
+  import('@/components/algorithm-engineering/algorithm-engineering-view').then((m) => ({
+    default: m.AlgorithmEngineeringView,
+  })),
+);
+const HardwareEngineeringView = lazy(() =>
+  import('@/components/hardware-engineering/hardware-engineering-view').then((m) => ({
+    default: m.HardwareEngineeringView,
+  })),
+);
+const DistributedEngineeringView = lazy(() =>
+  import('@/components/distributed-engineering/distributed-engineering-view').then((m) => ({
+    default: m.DistributedEngineeringView,
+  })),
+);
+const TestingEngineeringView = lazy(() =>
+  import('@/components/testing-engineering/testing-engineering-view').then((m) => ({
+    default: m.TestingEngineeringView,
+  })),
+);
+const SoftwareArchitectureView = lazy(() =>
+  import('@/components/software-architecture/software-architecture-view').then((m) => ({
+    default: m.SoftwareArchitectureView,
+  })),
+);
+const MobileEngineeringView = lazy(() =>
+  import('@/components/mobile-engineering/mobile-engineering-view').then((m) => ({
+    default: m.MobileEngineeringView,
+  })),
+);
+const FrontendEngineeringView = lazy(() =>
+  import('@/components/frontend-engineering/frontend-engineering-view').then((m) => ({
+    default: m.FrontendEngineeringView,
+  })),
+);
+const BackendEngineeringView = lazy(() =>
+  import('@/components/backend-engineering/backend-engineering-view').then((m) => ({
+    default: m.BackendEngineeringView,
+  })),
+);
+const MathematicsEngineeringView = lazy(() =>
+  import('@/components/mathematics-engineering/mathematics-engineering-view').then((m) => ({
+    default: m.MathematicsEngineeringView,
+  })),
+);
+const EmbeddedEngineeringView = lazy(() =>
+  import('@/components/embedded-engineering/embedded-engineering-view').then((m) => ({
+    default: m.EmbeddedEngineeringView,
+  })),
+);
+const GameEngineeringView = lazy(() =>
+  import('@/components/game-engineering/game-engineering-view').then((m) => ({
+    default: m.GameEngineeringView,
+  })),
+);
+const RoboticsEngineeringView = lazy(() =>
+  import('@/components/robotics-engineering/robotics-engineering-view').then((m) => ({
+    default: m.RoboticsEngineeringView,
+  })),
+);
 
 function ViewFallback() {
   return (
@@ -90,12 +187,13 @@ function ViewFallback() {
 
 function PlatformShell() {
   const { theme } = useTheme();
-  const { selectBlueprint, setView } = useWorkbench();
+  const { selectBlueprint, setView, importBlueprint } = useWorkbench();
 
   const [route, setRoute] = useState<PlatformRoute>('home');
   const [activeLessonId, setActiveLessonId] = useState<string>(ALL_LESSONS[0].id);
   const [activeTopicId, setActiveTopicId] = useState<string>(ALL_ROADMAP_TOPICS[0].id);
   const [activeLabId, setActiveLabId] = useState<LabId>('networking');
+  const [labsTrack, setLabsTrack] = useState<'core' | 'cyber' | 'qa'>('core');
   const [practiceLessonId, setPracticeLessonId] = useState<string | null>(null);
   const [practiceDesignLabId, setPracticeDesignLabId] = useState<string | null>(null);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
@@ -201,6 +299,17 @@ function PlatformShell() {
 
   const openLab = useCallback((labId: LabId) => {
     setActiveLabId(labId);
+    setLabsTrack('core');
+    setRoute('labs');
+  }, []);
+
+  const openCyberLabs = useCallback(() => {
+    setLabsTrack('cyber');
+    setRoute('labs');
+  }, []);
+
+  const openTestingLabs = useCallback(() => {
+    setLabsTrack('qa');
     setRoute('labs');
   }, []);
 
@@ -223,6 +332,15 @@ function PlatformShell() {
       setRoute('playground');
     },
     [selectBlueprint, setView],
+  );
+
+  const openWorkbenchDesign = useCallback(
+    (blueprint: Parameters<typeof importBlueprint>[0]) => {
+      importBlueprint(blueprint);
+      setView('simulate');
+      setRoute('playground');
+    },
+    [importBlueprint, setView],
   );
 
   return (
@@ -295,6 +413,7 @@ function PlatformShell() {
                   onOpenLesson={openLessonFromStudio}
                   onOpenCase={openEngineeringCase}
                   onOpenCollaborationPlan={(projectId) => openCollaboration('planning', projectId)}
+                  onOpenWorkbench={openWorkbenchDesign}
                 />
               ) : (
                 <StudioLibraryView onOpenProject={openStudioProject} />
@@ -307,6 +426,7 @@ function PlatformShell() {
                   onOpenLesson={openLessonFromCase}
                   onOpenCase={openEngineeringCase}
                   onOpenPracticeLab={openPracticeLab}
+                  onOpenWorkbench={openWorkbenchDesign}
                 />
               ) : (
                 <CaseLibraryView onOpenCase={openEngineeringCase} />
@@ -320,6 +440,29 @@ function PlatformShell() {
                 onOpenStudio={() => setRoute('studio')}
                 onOpenPractices={() => setRoute('practices')}
                 onOpenCollaboration={() => openCollaboration()}
+                onOpenSreOps={() => setRoute('sre')}
+                onOpenDataPlatform={() => setRoute('data')}
+                onOpenAiEngineering={() => setRoute('ai')}
+                onOpenCloudNative={() => setRoute('cloud')}
+                onOpenSecurityEngineering={() => setRoute('security')}
+                onOpenNetworkingEngineering={() => setRoute('network')}
+                onOpenOperatingSystems={() => setRoute('os')}
+                onOpenDatabaseEngineering={() => setRoute('database')}
+                onOpenLanguageEngineering={() => setRoute('language')}
+                onOpenAlgorithmEngineering={() => setRoute('algorithms')}
+                onOpenHardwareEngineering={() => setRoute('hardware')}
+                onOpenDistributedEngineering={() => setRoute('distributed')}
+                onOpenTestingEngineering={() => setRoute('testingeng')}
+                onOpenSoftwareArchitecture={() => setRoute('softarch')}
+                onOpenMobileEngineering={() => setRoute('mobile')}
+                onOpenFrontendEngineering={() => setRoute('frontend')}
+                onOpenBackendEngineering={() => setRoute('backend')}
+                onOpenMathematicsEngineering={() => setRoute('math')}
+                onOpenEmbeddedEngineering={() => setRoute('embedded')}
+                onOpenGameEngineering={() => setRoute('game')}
+                onOpenRoboticsEngineering={() => setRoute('robotics')}
+                onOpenTestingLabs={openTestingLabs}
+                onOpenCyberLabs={openCyberLabs}
               />
             ) : route === 'topic' ? (
               <TopicDetailView
@@ -368,9 +511,282 @@ function PlatformShell() {
                 activeLabId={activeLabId}
                 onSelectLab={setActiveLabId}
                 onOpenLesson={openLesson}
+                initialTrack={labsTrack}
               />
             ) : route === 'playground' ? (
-              <PlaygroundView onOpenNewBlueprint={() => setNewBpOpen(true)} />
+              <PlaygroundView
+                onOpenNewBlueprint={() => setNewBpOpen(true)}
+                onOpenLesson={openLesson}
+                onOpenLab={(labId) => openLab(labId as LabId)}
+              />
+            ) : route === 'sre' ? (
+              <SreOpsView
+                onOpenLesson={openLesson}
+                onOpenLab={() => openLab('capacity-tail-lab')}
+                onOpenCase={openEngineeringCase}
+                onOpenPlayground={() => setRoute('playground')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'data' ? (
+              <DataPlatformView
+                onOpenLesson={openLesson}
+                onOpenLab={() => openLab('storage-sharding-lab')}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenSre={() => setRoute('sre')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'ai' ? (
+              <AiEngineeringView
+                onOpenLesson={openLesson}
+                onOpenLab={() => openLab('capacity-tail-lab')}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenSre={() => setRoute('sre')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'cloud' ? (
+              <CloudNativeView
+                onOpenLesson={openLesson}
+                onOpenLab={() => openLab('docker-layers-cgroups')}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenSre={() => setRoute('sre')}
+                onOpenPlayground={() => setRoute('playground')}
+                onOpenPractices={() => setRoute('practices')}
+                onOpenDevelopers={() => setRoute('developers')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'security' ? (
+              <SecurityEngineeringView
+                onOpenLesson={openLesson}
+                onOpenLab={openCyberLabs}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenSre={() => setRoute('sre')}
+                onOpenPlayground={() => setRoute('playground')}
+                onOpenCloud={() => setRoute('cloud')}
+                onOpenAi={() => setRoute('ai')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'network' ? (
+              <NetworkingEngineeringView
+                onOpenLesson={openLesson}
+                onOpenLab={openLab}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenSre={() => setRoute('sre')}
+                onOpenPlayground={() => setRoute('playground')}
+                onOpenCloud={() => setRoute('cloud')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'testingeng' ? (
+              <TestingEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenTestingLabs={openTestingLabs}
+                onOpenDatabase={() => setRoute('database')}
+                onOpenDistributed={() => setRoute('distributed')}
+                onOpenSre={() => setRoute('sre')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'softarch' ? (
+              <SoftwareArchitectureView
+                onOpenLesson={openLesson}
+                onOpenLab={(labId) => openLab(labId as LabId)}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenPlayground={() => setRoute('playground')}
+                onOpenDistributed={() => setRoute('distributed')}
+                onOpenTesting={() => setRoute('testingeng')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'mobile' ? (
+              <MobileEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenNetwork={() => setRoute('network')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenTesting={() => setRoute('testingeng')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'frontend' ? (
+              <FrontendEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenNetwork={() => setRoute('network')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenTesting={() => setRoute('testingeng')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'backend' ? (
+              <BackendEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenDatabase={() => setRoute('database')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenTesting={() => setRoute('testingeng')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'math' ? (
+              <MathematicsEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenAlgorithms={() => setRoute('algorithms')}
+                onOpenLanguage={() => setRoute('language')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'embedded' ? (
+              <EmbeddedEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenHardware={() => setRoute('hardware')}
+                onOpenOs={() => setRoute('os')}
+                onOpenNetwork={() => setRoute('network')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'game' ? (
+              <GameEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenHardware={() => setRoute('hardware')}
+                onOpenOs={() => setRoute('os')}
+                onOpenNetwork={() => setRoute('network')}
+                onOpenAlgorithms={() => setRoute('algorithms')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenBackend={() => setRoute('backend')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'robotics' ? (
+              <RoboticsEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenHardware={() => setRoute('hardware')}
+                onOpenOs={() => setRoute('os')}
+                onOpenNetwork={() => setRoute('network')}
+                onOpenAlgorithms={() => setRoute('algorithms')}
+                onOpenEmbedded={() => setRoute('embedded')}
+                onOpenMath={() => setRoute('math')}
+                onOpenAi={() => setRoute('ai')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'distributed' ? (
+              <DistributedEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenLab={(labId) => openLab(labId as LabId)}
+                onOpenDatabase={() => setRoute('database')}
+                onOpenNetwork={() => setRoute('network')}
+                onOpenSre={() => setRoute('sre')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+                onOpenPlayground={() => setRoute('playground')}
+              />
+            ) : route === 'hardware' ? (
+              <HardwareEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenLab={(labId) => openLab(labId as LabId)}
+                onOpenOs={() => setRoute('os')}
+                onOpenLanguage={() => setRoute('language')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'algorithms' ? (
+              <AlgorithmEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenLab={(labId) => openLab(labId as LabId)}
+                onOpenDatabase={() => setRoute('database')}
+                onOpenLanguage={() => setRoute('language')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
+            ) : route === 'language' ? (
+              <LanguageEngineeringView
+                onOpenLesson={openLesson}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenOs={() => setRoute('os')}
+                onOpenDatabase={() => setRoute('database')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+                onOpenPlayground={() => setRoute('playground')}
+              />
+            ) : route === 'database' ? (
+              <DatabaseEngineeringView
+                onOpenLesson={openLesson}
+                onOpenLab={openLab}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenData={() => setRoute('data')}
+                onOpenSre={() => setRoute('sre')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+                onOpenPlayground={() => setRoute('playground')}
+              />
+            ) : route === 'os' ? (
+              <OperatingSystemsView
+                onOpenLesson={openLesson}
+                onOpenLab={openLab}
+                onOpenCase={openEngineeringCase}
+                onOpenStudio={() => setRoute('studio')}
+                onOpenSre={() => setRoute('sre')}
+                onOpenPlayground={() => setRoute('playground')}
+                onOpenCloud={() => setRoute('cloud')}
+                onOpenSecurity={() => setRoute('security')}
+                onOpenNetwork={() => setRoute('network')}
+                onOpenNotes={() => setRoute('notes')}
+                onOpenCurriculum={() => setRoute('curriculum')}
+                onOpenInterviews={() => setRoute('interviews')}
+              />
             ) : route === 'interviews' ? (
               <InterviewsView onOpenLesson={openLesson} />
             ) : route === 'notes' ? (
@@ -394,6 +810,7 @@ function PlatformShell() {
         onOpenLesson={openLesson}
         onOpenTopic={openTopic}
         onOpenLab={openLab}
+        onOpenTestingLabs={openTestingLabs}
         onOpenCaseStudy={openCaseStudy}
         onOpenEngineeringCase={openEngineeringCase}
         onOpenStudioProject={openStudioProject}

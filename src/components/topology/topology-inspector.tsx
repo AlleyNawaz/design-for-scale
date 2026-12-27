@@ -21,9 +21,13 @@ import {
   formatSlaPercent,
 } from '@/domain/format';
 import type { Protocol } from '@/domain/schema';
+import { COMPONENT_LIBRARY_BY_TYPE, defaultComponentType } from '@/domain/workbench/component-library';
+import { configFieldsFor, mergeConfig } from '@/domain/workbench/config';
+import { validateConnection } from '@/domain/workbench/connections';
+import { toast } from 'sonner';
 import { useWorkbench } from '@/state/workbench-store';
 
-const PROTOCOLS: Protocol[] = ['HTTPS', 'gRPC', 'TCP', 'AMQP', 'SQL', 'S3'];
+const PROTOCOLS: Protocol[] = ['HTTP', 'HTTPS', 'gRPC', 'SQL', 'TCP', 'AMQP', 'STREAM', 'WebSocket', 'S3'];
 
 export function TopologyInspectorContent({
   onClose,
@@ -43,6 +47,7 @@ export function TopologyInspectorContent({
     deleteNode,
     updateEdge,
     deleteEdge,
+    updateBlueprintMeta,
   } = useWorkbench();
 
   const selectedNode = selectedNodeId
@@ -229,6 +234,79 @@ export function TopologyInspectorContent({
             </>
           ) : null}
 
+          {configFieldsFor(selectedNode).map((field) => {
+            const value = mergeConfig(selectedNode, {})[field.key];
+            return (
+              <Field key={field.key} label={field.label} htmlFor={`cfg-${field.key}`} hint={field.effect}>
+                {field.kind === 'boolean' ? (
+                  <input
+                    id={`cfg-${field.key}`}
+                    type="checkbox"
+                    checked={Boolean(value)}
+                    onChange={(e) =>
+                      updateNode(selectedNode.id, {
+                        config: mergeConfig(selectedNode, { [field.key]: e.target.checked }),
+                      })
+                    }
+                  />
+                ) : field.kind === 'select' ? (
+                  <select
+                    id={`cfg-${field.key}`}
+                    value={String(value ?? '')}
+                    onChange={(e) =>
+                      updateNode(selectedNode.id, {
+                        config: mergeConfig(selectedNode, { [field.key]: e.target.value }),
+                      })
+                    }
+                    className="h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-sm"
+                  >
+                    {(field.options ?? []).map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <Input
+                    id={`cfg-${field.key}`}
+                    type="number"
+                    min={field.min}
+                    max={field.max}
+                    value={typeof value === 'number' ? value : ''}
+                    onChange={(e) =>
+                      updateNode(selectedNode.id, {
+                        config: mergeConfig(selectedNode, { [field.key]: Number(e.target.value) }),
+                      })
+                    }
+                  />
+                )}
+              </Field>
+            );
+          })}
+
+          <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+            {(COMPONENT_LIBRARY_BY_TYPE[selectedNode.componentType ?? defaultComponentType(selectedNode.kind)]).description}
+          </p>
+
+          <Field label="Group" htmlFor="node-group" hint="Groups organize components. They do not change simulation routing.">
+            <Input
+              id="node-group"
+              value={selectedNode.groupId ?? ''}
+              maxLength={64}
+              placeholder="e.g. edge, data, async"
+              onChange={(e) => {
+                const groupId = e.target.value.trim();
+                updateNode(selectedNode.id, { groupId: groupId || undefined });
+                if (groupId) {
+                  const groups = activeBlueprint.groups ?? [];
+                  if (!groups.some((group) => group.id === groupId)) {
+                    updateBlueprintMeta({ groups: [...groups, { id: groupId, name: groupId }] });
+                  }
+                }
+              }}
+            />
+          </Field>
+
           <Field label="Architecture notes" htmlFor="node-notes">
             <Textarea
               id="node-notes"
@@ -322,7 +400,15 @@ export function TopologyInspectorContent({
           <select
             id="edge-protocol"
             value={selectedEdge.protocol}
-            onChange={(e) => updateEdge(selectedEdge.id, { protocol: e.target.value as Protocol })}
+            onChange={(e) => {
+              const protocol = e.target.value as Protocol;
+              const check = validateConnection(source, target, protocol);
+              if (!check.ok) {
+                toast.error(check.reason ?? 'That protocol is not valid for this connection.');
+                return;
+              }
+              updateEdge(selectedEdge.id, { protocol, sync: check.sync });
+            }}
             className="h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-sm font-mono-tabular text-[var(--text-primary)] hover-border focus:border-[var(--accent)] focus:outline-none"
           >
             {PROTOCOLS.map((proto) => (
@@ -331,6 +417,28 @@ export function TopologyInspectorContent({
               </option>
             ))}
           </select>
+        </Field>
+
+        <Field label="Timeout (ms)" htmlFor="edge-timeout" hint="A hop that exceeds this timeout fails or retries.">
+          <Input
+            id="edge-timeout"
+            type="number"
+            min={0}
+            max={120000}
+            value={selectedEdge.timeoutMs ?? 2000}
+            onChange={(e) => updateEdge(selectedEdge.id, { timeoutMs: Number(e.target.value) || 0 })}
+          />
+        </Field>
+
+        <Field label="Retry limit" htmlFor="edge-retries" hint="Retries help transient faults and add load during an outage.">
+          <Input
+            id="edge-retries"
+            type="number"
+            min={0}
+            max={8}
+            value={selectedEdge.retries ?? 0}
+            onChange={(e) => updateEdge(selectedEdge.id, { retries: Math.max(0, Math.min(8, Number(e.target.value) || 0)) })}
+          />
         </Field>
 
         <Field

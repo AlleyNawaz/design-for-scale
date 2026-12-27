@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/field';
 import { getPublishedEngineeringCase } from '@/data/engineering-cases';
 import { getPublishedStudioProject } from '@/data/studio-projects';
+import { STUDIO_REFERENCE_ARCHITECTURES, blueprintForReference } from '@/domain/workbench/references';
 import { PUBLISHED_LESSON_SEARCH_INDEX } from '@/data/lessons-v2/published-search-index';
 import { RWE_IMPLEMENTATION_LABS_24 } from '@/data/real-world-projects/implementation-labs';
 import { isSafeHttpUrl } from '@/domain/projects-portfolio';
@@ -25,12 +26,14 @@ export function StudioProjectReader({
   onOpenLesson,
   onOpenCase,
   onOpenCollaborationPlan,
+  onOpenWorkbench,
 }: {
   projectId: string;
   onBack: () => void;
   onOpenLesson: (lessonId: string) => void;
   onOpenCase: (caseId: string) => void;
   onOpenCollaborationPlan?: (projectId: string) => void;
+  onOpenWorkbench?: (blueprint: import('@/domain/schema').Blueprint) => void;
 }) {
   const project = getPublishedStudioProject(projectId);
   const [progress, setProgress] = useState<StudioProjectProgress>(() => loadStudioProgress(projectId));
@@ -202,6 +205,32 @@ export function StudioProjectReader({
         </Section>
 
         <Section title="Architecture">
+          {onOpenWorkbench ? (
+            <div className="mb-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] p-3">
+              <p className="text-xs text-[var(--text-secondary)]">
+                Open a starter architecture in the Playground, simulate it, and record the design against this project. The canvas does not run the starter code.
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-2"
+                onClick={() => {
+                  const ref = STUDIO_REFERENCE_ARCHITECTURES.find((item) => item.id === project.id);
+                  const blueprint = ref ? blueprintForReference(ref) : undefined;
+                  if (!blueprint) return;
+                  const current = loadStudioProgress(project.id);
+                  saveStudioProgress({
+                    ...current,
+                    decisions: `${current.decisions}\nWorkbench design: ${blueprint.name}`.trim().slice(0, 2000),
+                    updatedAt: new Date().toISOString(),
+                  });
+                  onOpenWorkbench(blueprint);
+                }}
+              >
+                Design architecture in Playground
+              </Button>
+            </div>
+          ) : null}
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{project.architecture.overview}</p>
           <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{project.architecture.whyThisShape}</p>
           <h3 className="mt-3 text-sm font-semibold text-[var(--text-primary)]">Alternatives</h3>

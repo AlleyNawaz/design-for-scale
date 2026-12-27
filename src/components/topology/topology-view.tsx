@@ -36,12 +36,14 @@ export function TopologyView() {
     moveNode,
     addEdge,
     addNodeFromCatalog,
+    deleteNode,
   } = useWorkbench();
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 20, y: 20 });
   const [connectSourceId, setConnectSourceId] = useState<string | null>(null);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [listView, setListView] = useState(false);
 
   const worldRef = useRef<HTMLDivElement>(null);
   const panStateRef = useRef<{
@@ -223,6 +225,15 @@ export function TopologyView() {
                 <span className="hidden sm:inline">Connect</span>
               </>
             )}
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            className="h-8"
+            onClick={() => setListView((value) => !value)}
+          >
+            {listView ? 'Canvas' : 'List'}
           </Button>
 
           <Button
@@ -445,6 +456,27 @@ export function TopologyView() {
                       selectNode(node.id);
                       openInspectorIfMobile();
                     }
+                    if (e.key === 'Delete' || e.key === 'Backspace') {
+                      e.preventDefault();
+                      deleteNode(node.id);
+                    }
+                    const step = e.shiftKey ? 40 : 20;
+                    if (e.key === 'ArrowLeft') {
+                      e.preventDefault();
+                      moveNode(node.id, node.x - step, node.y);
+                    }
+                    if (e.key === 'ArrowRight') {
+                      e.preventDefault();
+                      moveNode(node.id, node.x + step, node.y);
+                    }
+                    if (e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      moveNode(node.id, node.x, node.y - step);
+                    }
+                    if (e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      moveNode(node.id, node.x, node.y + step);
+                    }
                   }}
                   className={clsx(
                     'drag-handle absolute left-0 top-0 z-10 flex flex-col justify-between rounded-[var(--radius-md)] border bg-[var(--bg-surface)] p-2.5 shadow-[var(--shadow-xs)] cursor-grab active:cursor-grabbing outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
@@ -537,6 +569,52 @@ export function TopologyView() {
           </div>
         )}
       </div>
+
+      {listView ? (
+        <div className="absolute inset-x-3 top-14 bottom-3 z-30 overflow-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 lg:right-[340px]">
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Architecture list</h2>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            Select a component, connect it, or remove it without dragging.
+          </p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {activeBlueprint.nodes.map((node) => (
+              <li key={node.id} className="flex flex-wrap items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] p-2 text-xs">
+                <button type="button" className="font-medium cursor-pointer" onClick={() => selectNode(node.id)}>
+                  {node.label}
+                </button>
+                <span className="text-[var(--text-muted)]">{node.kind}</span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    if (selectedNodeId && selectedNodeId !== node.id) addEdge(selectedNodeId, node.id);
+                    else selectNode(node.id);
+                  }}
+                >
+                  {selectedNodeId && selectedNodeId !== node.id ? 'Connect selected here' : 'Select'}
+                </Button>
+                <Button variant="danger" size="sm" onClick={() => deleteNode(node.id)}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <h3 className="mt-4 text-xs font-semibold">Connections</h3>
+          <ul className="mt-2 flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
+            {activeBlueprint.edges.map((edge) => {
+              const source = nodeMap.get(edge.sourceId);
+              const target = nodeMap.get(edge.targetId);
+              return (
+                <li key={edge.id}>
+                  <button type="button" className="cursor-pointer" onClick={() => selectEdge(edge.id)}>
+                    {source?.label ?? edge.sourceId} to {target?.label ?? edge.targetId} ({edge.protocol})
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
 
       {/* Desktop right-hand docked inspector rail */}
       <aside

@@ -344,6 +344,60 @@ export function TradeoffsView() {
                         />
                       </Field>
                     </div>
+                    <Field label="Problem" htmlFor="adr-problem">
+                      <Textarea
+                        id="adr-problem"
+                        rows={2}
+                        maxLength={1200}
+                        value={activeDecision.problem ?? ''}
+                        onChange={(e) => updateDecision(activeDecision.id, { problem: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Requirements" htmlFor="adr-requirements">
+                      <Textarea
+                        id="adr-requirements"
+                        rows={2}
+                        maxLength={1200}
+                        value={activeDecision.requirements ?? ''}
+                        onChange={(e) => updateDecision(activeDecision.id, { requirements: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Constraints" htmlFor="adr-constraints">
+                      <Textarea
+                        id="adr-constraints"
+                        rows={2}
+                        maxLength={1200}
+                        value={activeDecision.constraints ?? ''}
+                        onChange={(e) => updateDecision(activeDecision.id, { constraints: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Considered options" htmlFor="adr-options">
+                      <Textarea
+                        id="adr-options"
+                        rows={2}
+                        maxLength={1200}
+                        value={activeDecision.consideredOptions ?? ''}
+                        onChange={(e) => updateDecision(activeDecision.id, { consideredOptions: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Risks" htmlFor="adr-risks">
+                      <Textarea
+                        id="adr-risks"
+                        rows={2}
+                        maxLength={1200}
+                        value={activeDecision.risks ?? ''}
+                        onChange={(e) => updateDecision(activeDecision.id, { risks: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Reversal conditions" htmlFor="adr-reversal">
+                      <Textarea
+                        id="adr-reversal"
+                        rows={2}
+                        maxLength={1200}
+                        value={activeDecision.reversalConditions ?? ''}
+                        onChange={(e) => updateDecision(activeDecision.id, { reversalConditions: e.target.value })}
+                      />
+                    </Field>
                   </div>
                 </section>
 

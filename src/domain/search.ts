@@ -785,7 +785,7 @@ export function searchPlatform(query: string, limit = 20): SearchResult[] {
   for (const lab of TESTING_LAB_SPECS) {
     const score = scoreField(lab.title, tokens, 5.8) + scoreField(lab.objective, tokens, 2.2);
     if (score > 0) {
-      results.push({ id: `qalab:${lab.id}`, kind: 'lab', title: `${lab.title} (Testing)`, subtitle: `Testing & QE lab · ${lab.courseId}`, score, targetId: 'git-history-cicd' });
+      results.push({ id: `qalab:${lab.id}`, kind: 'lab', title: `${lab.title} (Testing)`, subtitle: `Testing and QE lab · ${lab.courseId}`, score, targetId: lab.id });
     }
   }
 

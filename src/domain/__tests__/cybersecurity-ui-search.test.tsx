@@ -32,9 +32,9 @@ describe('Step 14 Cybersecurity curriculum, labs, and search integration', () =>
     render(<CyberLabsSuite />);
     expect(screen.getByText(/1\. CIA Triad and Security Control Simulator/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /30\. AI Application Threat Modelling/i }));
-    expect(screen.getByText(/Open LLM:2025 Risks: 5/i)).toBeInTheDocument();
+    expect(screen.getByText(/Open LLM:2026 Risks: 5/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Separate Data\/Prompt: OFF/i }));
-    expect(screen.getByText(/Open LLM:2025 Risks: 4/i)).toBeInTheDocument();
+    expect(screen.getByText(/Open LLM:2026 Risks: 4/i)).toBeInTheDocument();
   });
 
   it('renders CybersecurityView and switches across Projects, Cases, and Diagrams tabs', async () => {

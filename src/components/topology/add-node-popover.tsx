@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { NodeIcon } from '@/components/shell/node-icon';
 import { Button } from '@/components/ui/button';
-import { NODE_CATALOG_LIST, NODE_CATEGORIES } from '@/domain/catalog';
+import { COMPONENT_LIBRARY, LIBRARY_CATEGORIES } from '@/domain/workbench/component-library';
 import { useWorkbench } from '@/state/workbench-store';
 
 export function AddNodePopover({
@@ -32,8 +32,8 @@ export function AddNodePopover({
               Infrastructure components
             </div>
             <div className="flex flex-col gap-3">
-              {NODE_CATEGORIES.map((category) => {
-                const items = NODE_CATALOG_LIST.filter((entry) => entry.category === category);
+              {LIBRARY_CATEGORIES.map((category) => {
+                const items = COMPONENT_LIBRARY.filter((entry) => entry.category === category);
                 return (
                   <div key={category}>
                     <div className="mb-1 px-1 text-[11px] font-medium text-[var(--text-muted)]">
@@ -42,10 +42,10 @@ export function AddNodePopover({
                     <div className="grid grid-cols-1 gap-0.5">
                       {items.map((entry) => (
                         <button
-                          key={entry.kind}
+                          key={entry.type}
                           type="button"
                           onClick={() => {
-                            addNodeFromCatalog(entry.kind);
+                            addNodeFromCatalog(entry.kind, undefined, entry.type);
                             setOpen(false);
                             onNodeAdded?.();
                           }}
@@ -59,7 +59,7 @@ export function AddNodePopover({
                               {entry.name}
                             </div>
                             <div className="text-[11px] leading-snug text-[var(--text-muted)] line-clamp-1">
-                              {entry.shortDescription}
+                              {entry.description}
                             </div>
                           </div>
                         </button>

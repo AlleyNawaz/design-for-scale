@@ -30,6 +30,6 @@ export const CYBER_GLOSSARY: CyberGlossaryEntry[] = [
   { term: 'SIEM', definition: 'Security Information and Event Management correlating telemetry for threat detection and triage.', courseId: 'CYB-16', lessonRef: 'LES-110' },
   { term: 'Chain of Custody', definition: 'Signed chronological log proving digital evidence remained unaltered during investigation.', courseId: 'CYB-17', lessonRef: 'LES-041' },
   { term: 'Data Minimization', definition: 'Collecting and retaining only personal data strictly required for a stated purpose.', courseId: 'CYB-18', lessonRef: 'LES-068' },
-  { term: 'OWASP LLM Top 10:2025', definition: '2025 LLM security list covering prompt injection, leakage, supply chain, RAG vectors, agency, and consumption.', courseId: 'CYB-19', lessonRef: 'LES-130' },
+  { term: 'OWASP LLM Top 10:2026', definition: 'Current 2026 LLM security list covering prompt injection, disclosure, excessive agency, supply chain, poisoning, consumption, misinformation, hidden context, vector weaknesses, and output handling. The 2025 list is previous.', courseId: 'CYB-19', lessonRef: 'LES-130' },
   { term: 'NIST CSF 2.0', definition: '2024 cybersecurity governance framework covering Govern, Identify, Protect, Detect, Respond, and Recover.', courseId: 'CYB-20', lessonRef: 'LES-114' },
 ];

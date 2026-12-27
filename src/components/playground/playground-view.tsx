@@ -13,6 +13,7 @@ import {
   Scale,
   SlidersHorizontal,
   Trash2,
+  Activity,
 } from 'lucide-react';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -36,18 +37,26 @@ const TradeoffsView = lazy(() =>
 const SpecView = lazy(() =>
   import('@/components/spec/spec-view').then((m) => ({ default: m.SpecView })),
 );
+const SimulateView = lazy(() =>
+  import('@/components/playground/simulate-view').then((m) => ({ default: m.SimulateView })),
+);
 
 const PLAYGROUND_TABS: Array<{ id: WorkbenchView; label: string; icon: typeof GitBranch }> = [
   { id: 'topology', label: 'Topology', icon: GitBranch },
   { id: 'capacity', label: 'Capacity', icon: SlidersHorizontal },
+  { id: 'simulate', label: 'Simulate', icon: Activity },
   { id: 'tradeoffs', label: 'Trade-offs', icon: Scale },
   { id: 'spec', label: 'Spec', icon: FileText },
 ];
 
 export function PlaygroundView({
   onOpenNewBlueprint,
+  onOpenLesson,
+  onOpenLab,
 }: {
   onOpenNewBlueprint: () => void;
+  onOpenLesson?: (lessonId: string) => void;
+  onOpenLab?: (labId: string) => void;
 }) {
   const {
     blueprints,
@@ -420,6 +429,10 @@ export function PlaygroundView({
         ) : activeView === 'capacity' ? (
           <Suspense fallback={<div className="p-6 text-xs text-[var(--text-muted)]">Loading Capacity Estimator…</div>}>
             <CapacityView />
+          </Suspense>
+        ) : activeView === 'simulate' ? (
+          <Suspense fallback={<div className="p-6 text-xs text-[var(--text-muted)]">Loading simulation workbench…</div>}>
+            <SimulateView onOpenLesson={onOpenLesson} onOpenLab={onOpenLab} />
           </Suspense>
         ) : activeView === 'tradeoffs' ? (
           <Suspense fallback={<div className="p-6 text-xs text-[var(--text-muted)]">Loading Trade-offs Matrix…</div>}>

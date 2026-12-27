@@ -1,6 +1,9 @@
 export const STUDIO_CATEGORIES = [
   'Backend engineering',
   'Database engineering',
+  'Programming language engineering',
+  'Algorithm engineering',
+  'Computer architecture',
   'Distributed systems',
   'Infrastructure engineering',
   'Full-stack engineering',

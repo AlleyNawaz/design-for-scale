@@ -1,4 +1,8 @@
 import type { QBankQuestion } from '@/domain/qbank-schema';
+import { TESTING_WB_QUESTIONS } from '../testing-engineering-items.ts';
+import { MOBILE_WB_QUESTIONS } from '../mobile-engineering-items.ts';
+import { FRONTEND_WB_QUESTIONS } from '../frontend-engineering-items.ts';
+import { BACKEND_WB_QUESTIONS } from '../backend-engineering-items.ts';
 
 export const WEB_BACKEND_QUESTIONS: QBankQuestion[] = [
   {
@@ -399,4 +403,8 @@ Promise.all([
       references: [],
     },
   },
+  ...TESTING_WB_QUESTIONS,
+  ...MOBILE_WB_QUESTIONS,
+  ...FRONTEND_WB_QUESTIONS,
+  ...BACKEND_WB_QUESTIONS,
 ];

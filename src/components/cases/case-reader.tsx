@@ -9,6 +9,7 @@ import { STRUCTURED_LEARNING_PATHS } from '@/domain/learning/catalog';
 import { claimKindLabel, evidenceLabel } from '@/domain/engineering-case';
 import { saveWorkspaceNote } from '@/domain/knowledge/actions';
 import { useLearning } from '@/state/learning-store';
+import { CASE_REFERENCE_ARCHITECTURES, blueprintForReference } from '@/domain/workbench/references';
 import { CaseChallengePanel } from './case-challenge-panel';
 
 export function CaseReader({
@@ -17,12 +18,14 @@ export function CaseReader({
   onOpenLesson,
   onOpenCase,
   onOpenPracticeLab,
+  onOpenWorkbench,
 }: {
   caseId: string;
   onBack: () => void;
   onOpenLesson: (lessonId: string) => void;
   onOpenCase: (caseId: string) => void;
   onOpenPracticeLab: (labId: string) => void;
+  onOpenWorkbench?: (blueprint: import('@/domain/schema').Blueprint) => void;
 }) {
   const study = getPublishedEngineeringCase(caseId);
   const { completedCaseStudies, toggleCaseStudyDone } = useLearning();
@@ -151,6 +154,27 @@ export function CaseReader({
         </Section>
 
         <Section title="Architecture">
+          {onOpenWorkbench ? (
+            <div className="mb-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] p-3">
+              <p className="text-xs text-[var(--text-secondary)]">
+                Open a simplified teaching topology for this case. Verified public facts stay in the case text. The canvas uses educational assumptions and is not a confidential company architecture.
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-2"
+                onClick={() => {
+                  const ref =
+                    CASE_REFERENCE_ARCHITECTURES.find((item) => item.id === study.id) ??
+                    CASE_REFERENCE_ARCHITECTURES.find((item) => item.id === 'ecs-url-shortener');
+                  const blueprint = ref ? blueprintForReference(ref) : undefined;
+                  if (blueprint) onOpenWorkbench(blueprint);
+                }}
+              >
+                Explore architecture in Playground
+              </Button>
+            </div>
+          ) : null}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {study.architecture.components.map((component) => (
               <div key={component.name} className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] p-3">

@@ -26,6 +26,27 @@ const DESKTOP_NAV: Array<{ id: PlatformRoute; label: string }> = [
   { id: 'collaboration', label: 'Collab' },
   { id: 'labs', label: 'Labs' },
   { id: 'playground', label: 'Playground' },
+  { id: 'sre', label: 'SRE' },
+  { id: 'data', label: 'Data' },
+  { id: 'ai', label: 'AI' },
+  { id: 'cloud', label: 'Cloud' },
+  { id: 'security', label: 'Security' },
+  { id: 'network', label: 'Network' },
+  { id: 'database', label: 'Database' },
+  { id: 'language', label: 'Language' },
+  { id: 'algorithms', label: 'Algorithms' },
+  { id: 'hardware', label: 'Hardware' },
+  { id: 'distributed', label: 'Distributed' },
+  { id: 'testingeng', label: 'Testing' },
+  { id: 'softarch', label: 'Design' },
+  { id: 'mobile', label: 'Mobile' },
+  { id: 'frontend', label: 'Frontend' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'math', label: 'Math' },
+  { id: 'embedded', label: 'Embedded' },
+  { id: 'game', label: 'Game' },
+  { id: 'robotics', label: 'Robotics' },
+  { id: 'os', label: 'OS' },
   { id: 'interviews', label: 'Interviews' },
   { id: 'notes', label: 'Notes' },
   { id: 'resources', label: 'Resources' },
@@ -159,7 +180,28 @@ export function PlatformMobileNav({
                 route === 'studio' ||
                 route === 'studio-project' ||
                 route === 'practices' ||
-                route === 'collaboration'));
+                route === 'collaboration' ||
+                route === 'sre' ||
+                route === 'data' ||
+                route === 'ai' ||
+                route === 'cloud' ||
+                route === 'security' ||
+                route === 'network' ||
+                route === 'os' ||
+                route === 'database' ||
+                route === 'language' ||
+                route === 'algorithms' ||
+                route === 'hardware' ||
+                route === 'distributed' ||
+                route === 'testingeng' ||
+                route === 'softarch' ||
+                route === 'mobile' ||
+                route === 'frontend' ||
+                route === 'backend' ||
+                route === 'math' ||
+                route === 'embedded' ||
+                route === 'game' ||
+                route === 'robotics'));
           return (
             <button
               key={item.id}

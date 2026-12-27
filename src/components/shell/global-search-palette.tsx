@@ -32,6 +32,27 @@ export type PlatformRoute =
   | 'lesson'
   | 'labs'
   | 'playground'
+  | 'sre'
+  | 'data'
+  | 'ai'
+  | 'cloud'
+  | 'security'
+  | 'network'
+  | 'os'
+  | 'database'
+  | 'language'
+  | 'algorithms'
+  | 'hardware'
+  | 'distributed'
+  | 'testingeng'
+  | 'softarch'
+  | 'mobile'
+  | 'frontend'
+  | 'backend'
+  | 'math'
+  | 'embedded'
+  | 'game'
+  | 'robotics'
   | 'interviews'
   | 'resources'
   | 'notes'
@@ -47,6 +68,7 @@ export function GlobalSearchPalette({
   onOpenLesson,
   onOpenTopic,
   onOpenLab,
+  onOpenTestingLabs,
   onOpenCaseStudy,
   onOpenEngineeringCase,
   onOpenStudioProject,
@@ -60,6 +82,7 @@ export function GlobalSearchPalette({
   onOpenLesson: (lessonId: string) => void;
   onOpenTopic: (topicId: string) => void;
   onOpenLab: (labId: LabId) => void;
+  onOpenTestingLabs?: () => void;
   onOpenCaseStudy: (presetId: string) => void;
   onOpenEngineeringCase: (caseId: string) => void;
   onOpenStudioProject: (projectId: string) => void;
@@ -142,7 +165,10 @@ export function GlobalSearchPalette({
                       run(() => {
                         if (item.kind === 'lesson' || item.kind === 'concept' || item.kind === 'glossary') onOpenLesson(item.targetId);
                         else if (item.kind === 'topic') onOpenTopic(item.targetId);
-                        else if (item.kind === 'lab') onOpenLab(item.targetId as LabId);
+                        else if (item.kind === 'lab') {
+                          if (item.id.startsWith('qalab:') && onOpenTestingLabs) onOpenTestingLabs();
+                          else onOpenLab(item.targetId as LabId);
+                        }
                         else if (item.kind === 'case-study') {
                           if (item.targetId.startsWith('ecs-')) onOpenEngineeringCase(item.targetId);
                           else if (item.targetId.startsWith('stu-')) onOpenStudioProject(item.targetId);
@@ -204,6 +230,90 @@ export function GlobalSearchPalette({
               <Command.Item onSelect={() => run(() => onNavigate('playground'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
                 <GitBranch className="h-4 w-4 text-[var(--text-muted)]" />
                 <span>System design playground</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('sre'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>SRE operations</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('data'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Data platform</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('ai'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>AI engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('cloud'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Cloud native engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('security'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Security engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('network'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Networking engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('os'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Operating systems engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('database'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Database engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('language'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Language and compiler engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('algorithms'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Algorithm engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('hardware'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Computer architecture</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('distributed'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Distributed systems engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('testingeng'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Software testing engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('softarch'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Software architecture</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('mobile'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Mobile engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('frontend'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Frontend engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('backend'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Backend engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('math'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Mathematics and theoretical computer science</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('embedded'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Embedded systems engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('game'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Game development engineering</span>
+              </Command.Item>
+              <Command.Item onSelect={() => run(() => onNavigate('robotics'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
+                <FlaskConical className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Robotics engineering</span>
               </Command.Item>
               <Command.Item onSelect={() => run(() => onNavigate('notes'))} className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm cursor-pointer data-[selected=true]:bg-[var(--bg-elevated)]">
                 <NotebookPen className="h-4 w-4 text-[var(--text-muted)]" />

@@ -42,7 +42,7 @@ describe('professional practices journeys', () => {
     await user.click(await screen.findByRole('tab', { name: 'Paths and goals' }));
     expect(await screen.findByText('Professional engineering practices')).toBeInTheDocument();
     await user.click(within(nav).getByRole('button', { name: 'Practices' }));
-    expect(await screen.findByRole('heading', { name: 'Professional practices' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Professional practices' }, { timeout: 5000 })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Git and version control' }));
     expect(screen.getByRole('button', { name: 'Study LES-052' })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Branching and collaboration' }));

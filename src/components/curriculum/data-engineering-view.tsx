@@ -18,9 +18,11 @@ type DeSubTab = 'courses' | 'projects' | 'cases' | 'diagrams' | 'glossary';
 export function DataEngineeringView({
   onOpenLesson,
   onOpenDeLabs,
+  onOpenDataPlatform,
 }: {
   onOpenLesson: (lessonId: string) => void;
   onOpenDeLabs?: () => void;
+  onOpenDataPlatform?: () => void;
 }) {
   const [subTab, setSubTab] = useState<DeSubTab>('courses');
   const [courses, setCourses] = useState<DeCourse[]>([]);
@@ -48,11 +50,18 @@ export function DataEngineeringView({
             20 courses covering dimensional modeling, warehousing, data lakes, Iceberg v3 / Delta 4.0 / Hudi 1.0, ETL/ELT, CDC, Spark 4.0, streaming, Airflow 3.0 / Dagster / Prefect, quality, lineage, governance, FinOps, and ML/RAG data pipelines.
           </p>
         </div>
-        {onOpenDeLabs ? (
-          <Button size="sm" variant="primary" onClick={onOpenDeLabs} className="shrink-0">
-            Open 30 Data Labs
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {onOpenDataPlatform ? (
+            <Button size="sm" variant="primary" onClick={onOpenDataPlatform} className="shrink-0">
+              Open data platform
+            </Button>
+          ) : null}
+          {onOpenDeLabs ? (
+            <Button size="sm" variant="secondary" onClick={onOpenDeLabs} className="shrink-0">
+              Open 30 Data Labs
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Data engineering programme sections">

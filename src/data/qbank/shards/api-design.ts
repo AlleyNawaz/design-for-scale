@@ -1,4 +1,9 @@
 import type { QBankQuestion } from '@/domain/qbank-schema';
+import { TESTING_API_QUESTIONS } from '../testing-engineering-items.ts';
+import { ARCHITECTURE_API_QUESTIONS } from '../software-architecture-items.ts';
+import { MOBILE_API_QUESTIONS } from '../mobile-engineering-items.ts';
+import { FRONTEND_API_QUESTIONS } from '../frontend-engineering-items.ts';
+import { BACKEND_API_QUESTIONS } from '../backend-engineering-items.ts';
 
 export const API_DESIGN_QUESTIONS: QBankQuestion[] = [
   {
@@ -453,4 +458,9 @@ LIMIT 20;`,
       references: [],
     },
   },
+  ...TESTING_API_QUESTIONS,
+  ...ARCHITECTURE_API_QUESTIONS,
+  ...MOBILE_API_QUESTIONS,
+  ...FRONTEND_API_QUESTIONS,
+  ...BACKEND_API_QUESTIONS,
 ];

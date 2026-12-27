@@ -1,4 +1,10 @@
 import type { QBankQuestion } from '@/domain/qbank-schema';
+import { ARCHITECTURE_HLD_QUESTIONS } from '../software-architecture-items.ts';
+import { MOBILE_HLD_QUESTIONS } from '../mobile-engineering-items.ts';
+import { FRONTEND_HLD_QUESTIONS } from '../frontend-engineering-items.ts';
+import { BACKEND_HLD_QUESTIONS } from '../backend-engineering-items.ts';
+import { GAME_HLD_QUESTIONS } from '../game-engineering-items.ts';
+import { ROBOTICS_HLD_QUESTIONS } from '../robotics-engineering-items.ts';
 
 export const HIGH_LEVEL_DESIGN_QUESTIONS: QBankQuestion[] = [
   {
@@ -642,4 +648,10 @@ console.log(encodeBase62(1000000), encodeBase62(3521614606207));`,
       references: [],
     },
   },
+  ...ARCHITECTURE_HLD_QUESTIONS,
+  ...MOBILE_HLD_QUESTIONS,
+  ...FRONTEND_HLD_QUESTIONS,
+  ...BACKEND_HLD_QUESTIONS,
+  ...GAME_HLD_QUESTIONS,
+  ...ROBOTICS_HLD_QUESTIONS,
 ];

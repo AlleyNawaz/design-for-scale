@@ -25,6 +25,7 @@ import {
   formatStorageGb,
 } from '@/domain/format';
 import { BlueprintSchema, WorkspaceExportSchema } from '@/domain/schema';
+import { exportMermaid, exportSvg, importBlueprintJson } from '@/domain/workbench/export';
 import { computeDecisionWinner, generateMarkdownSpec } from '@/domain/spec-export';
 import { useWorkbench } from '@/state/workbench-store';
 
@@ -111,6 +112,12 @@ export function SpecView() {
       parsedJson = JSON.parse(raw);
     } catch {
       setImportError('File is not valid JSON. Choose a .blueprint.json exported by Design for Scale.');
+      return;
+    }
+
+    const imported = importBlueprintJson(raw);
+    if (imported.ok) {
+      importBlueprint(imported.blueprint);
       return;
     }
 
@@ -215,6 +222,26 @@ export function SpecView() {
             <Button variant="primary" size="sm" onClick={handleDownloadMd}>
               <Download className="h-3.5 w-3.5" />
               <span>Export .md</span>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                triggerDownload(exportMermaid(activeBlueprint), `${toSlug(activeBlueprint.name)}.mmd`, 'text/plain;charset=utf-8');
+                toast.success('Exported Mermaid');
+              }}
+            >
+              Mermaid
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                triggerDownload(exportSvg(activeBlueprint), `${toSlug(activeBlueprint.name)}.svg`, 'image/svg+xml;charset=utf-8');
+                toast.success('Exported SVG');
+              }}
+            >
+              SVG
             </Button>
           </div>
         </header>

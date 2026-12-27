@@ -1,4 +1,5 @@
 import type { QBankQuestion } from '@/domain/qbank-schema';
+import { ARCHITECTURE_OOP_QUESTIONS } from '../software-architecture-items.ts';
 
 export const OOP_QUESTIONS: QBankQuestion[] = [
   {
@@ -271,4 +272,5 @@ console.log(archive.read('doc1'));`,
       references: [],
     },
   },
+  ...ARCHITECTURE_OOP_QUESTIONS,
 ];

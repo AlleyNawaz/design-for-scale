@@ -600,7 +600,7 @@ export function verifyEvidenceIntegrity(originalHash: string, currentContent: st
 }
 
 /* -------------------------------------------------------------------------- */
-/* 30. AI Application Threat Modelling Lab (OWASP LLM Top 10:2025)            */
+/* 30. AI Application Threat Modelling Lab (OWASP LLM Top 10:2026)            */
 /* -------------------------------------------------------------------------- */
 
 export function evaluateAiAppControls(cfg: {
@@ -611,10 +611,10 @@ export function evaluateAiAppControls(cfg: {
   tokenBudgetCapped: boolean;
 }) {
   const risks: string[] = [];
-  if (!cfg.separatesUntrustedData) risks.push('LLM01:2025 Prompt Injection exposure from unseparated external content.');
-  if (!cfg.validatesOutputs) risks.push('LLM05:2025 Improper Output Handling risk before rendering/executing tool output.');
-  if (!cfg.toolAllowlistEnforced) risks.push('LLM06:2025 Excessive Agency risk from unrestricted tool permissions.');
-  if (!cfg.ragTenantAclFiltered) risks.push('LLM02/LLM08:2025 Sensitive data leakage across RAG vector retrieval.');
-  if (!cfg.tokenBudgetCapped) risks.push('LLM10:2025 Unbounded Consumption cost and availability risk.');
+  if (!cfg.separatesUntrustedData) risks.push('LLM01:2026 Prompt Injection exposure from unseparated external content.');
+  if (!cfg.validatesOutputs) risks.push('LLM10:2026 Improper Output Handling risk before rendering or executing tool output.');
+  if (!cfg.toolAllowlistEnforced) risks.push('LLM03:2026 Excessive Agency risk from unrestricted tool permissions.');
+  if (!cfg.ragTenantAclFiltered) risks.push('LLM02:2026 and LLM09:2026 sensitive data leakage across RAG vector retrieval.');
+  if (!cfg.tokenBudgetCapped) risks.push('LLM06:2026 Unbounded Consumption cost and availability risk.');
   return { riskCount: risks.length, risks };
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { ArrowRight, Activity, BookOpen, Building2, CheckCircle2, Cpu, Database, FlaskConical, Search, Shield } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -71,13 +71,18 @@ export function LabsView({
   activeLabId,
   onSelectLab,
   onOpenLesson,
+  initialTrack = 'core',
 }: {
   activeLabId: LabId;
   onSelectLab: (labId: LabId) => void;
   onOpenLesson: (lessonId: string) => void;
+  initialTrack?: 'core' | 'cyber' | 'sre' | 'de' | 'sir' | 'ai' | 'qa' | 'ea' | 'sd';
 }) {
   const { completedLabs, toggleLabCompleted } = useLearning();
-  const [track, setTrack] = useState<'core' | 'cyber' | 'sre' | 'de' | 'sir' | 'ai' | 'qa' | 'ea' | 'sd'>('core');
+  const [track, setTrack] = useState<'core' | 'cyber' | 'sre' | 'de' | 'sir' | 'ai' | 'qa' | 'ea' | 'sd'>(initialTrack);
+  useEffect(() => {
+    setTrack(initialTrack);
+  }, [initialTrack]);
   const meta = LAB_CATALOG.find((l) => l.id === activeLabId) ?? LAB_CATALOG[0];
   const isDone = completedLabs.includes(meta.id);
 

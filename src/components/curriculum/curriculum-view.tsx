@@ -79,6 +79,29 @@ export function CurriculumView({
   onOpenStudio,
   onOpenPractices,
   onOpenCollaboration,
+  onOpenSreOps,
+  onOpenDataPlatform,
+  onOpenAiEngineering,
+  onOpenCloudNative,
+  onOpenSecurityEngineering,
+  onOpenNetworkingEngineering,
+  onOpenOperatingSystems,
+  onOpenDatabaseEngineering,
+  onOpenLanguageEngineering,
+  onOpenAlgorithmEngineering,
+  onOpenHardwareEngineering,
+  onOpenDistributedEngineering,
+  onOpenTestingEngineering,
+  onOpenSoftwareArchitecture,
+  onOpenMobileEngineering,
+  onOpenFrontendEngineering,
+  onOpenBackendEngineering,
+  onOpenMathematicsEngineering,
+  onOpenEmbeddedEngineering,
+  onOpenGameEngineering,
+  onOpenRoboticsEngineering,
+  onOpenTestingLabs,
+  onOpenCyberLabs,
 }: {
   onOpenLesson: (lessonId: string) => void;
   onOpenLab: (labId: LabId) => void;
@@ -87,6 +110,29 @@ export function CurriculumView({
   onOpenStudio?: () => void;
   onOpenPractices?: () => void;
   onOpenCollaboration?: () => void;
+  onOpenSreOps?: () => void;
+  onOpenDataPlatform?: () => void;
+  onOpenAiEngineering?: () => void;
+  onOpenCloudNative?: () => void;
+  onOpenSecurityEngineering?: () => void;
+  onOpenNetworkingEngineering?: () => void;
+  onOpenOperatingSystems?: () => void;
+  onOpenDatabaseEngineering?: () => void;
+  onOpenLanguageEngineering?: () => void;
+  onOpenAlgorithmEngineering?: () => void;
+  onOpenHardwareEngineering?: () => void;
+  onOpenDistributedEngineering?: () => void;
+  onOpenTestingEngineering?: () => void;
+  onOpenSoftwareArchitecture?: () => void;
+  onOpenMobileEngineering?: () => void;
+  onOpenFrontendEngineering?: () => void;
+  onOpenBackendEngineering?: () => void;
+  onOpenMathematicsEngineering?: () => void;
+  onOpenEmbeddedEngineering?: () => void;
+  onOpenGameEngineering?: () => void;
+  onOpenRoboticsEngineering?: () => void;
+  onOpenTestingLabs?: () => void;
+  onOpenCyberLabs?: () => void;
 }) {
   const {
     progress,
@@ -462,6 +508,176 @@ export function CurriculumView({
             <p className="text-xs leading-relaxed text-[var(--text-secondary)] max-w-[72ch]">
               {STRUCTURED_COURSES.length} published courses with {STRUCTURED_LESSON_IDS.length} structured lessons, diagrams, exercises, and knowledge checks. Code examples marked verified were executed. The remaining {160 - STRUCTURED_LESSON_IDS.length} approved Step 03 case-study lessons stay unpublished.
             </p>
+            {onOpenCloudNative ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Cloud, container, Kubernetes, and infrastructure lessons stay here. Open the cloud-native labs for Docker, cluster, Terraform, GitOps, FinOps, and recovery simulations.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenCloudNative}>
+                  Open cloud native engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenNetworkingEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Networking lessons stay in CRS-16 and CRS-17. Open the networking labs for subnetting, switching, routing, TCP, DNS, TLS, and troubleshooting simulations.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenNetworkingEngineering}>
+                  Open networking engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenOperatingSystems ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Operating system lessons stay in CRS-01, CRS-02, CRS-08, and CRS-09. Open the operating systems labs for processes, scheduling, memory, concurrency, files, and Linux diagnosis.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenOperatingSystems}>
+                  Open operating systems engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenDatabaseEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Database lessons stay in CRS-13, CRS-14, and CRS-15. Open the database labs for SQL, storage, indexes, plans, transactions, pooling, replication, and sharding simulations.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenDatabaseEngineering}>
+                  Open database engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenLanguageEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Language lessons stay in CRS-01, CRS-03, and CRS-10. Open the language labs for lexing, parsing, interpretation, bytecode, types, memory, and optimization.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenLanguageEngineering}>
+                  Open language engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenAlgorithmEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Algorithm lessons stay in CRS-04 through CRS-07. Open the algorithm labs for complexity, sorting, structures, dynamic programming, graphs, strings, and randomized traces.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenAlgorithmEngineering}>
+                  Open algorithm engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenHardwareEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Hardware lessons stay in CRS-01, CRS-02, and CRS-04. Open the computer architecture labs for logic, numbers, CPU execution, pipelines, caches, coherence, I/O, GPUs, and performance formulas.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenHardwareEngineering}>
+                  Open computer architecture
+                </Button>
+              </div>
+            ) : null}
+            {onOpenDistributedEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Distributed lessons stay in CRS-21 and CRS-22. Open the distributed systems labs for clusters, clocks, CAP, Raft, Paxos, replication, hashing, transactions, locks, CRDTs, failures, and fan-out.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenDistributedEngineering}>
+                  Open distributed systems
+                </Button>
+              </div>
+            ) : null}
+            {onOpenTestingEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Testing lessons stay in LES-018, LES-053, and the Step 19 catalogue. Open the testing engineering route for test design, unit, API, coverage, mutation, flake, load, distributed failure, accessibility, and strategy laboratories.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenTestingEngineering}>
+                  Open software testing engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenSoftwareArchitecture ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Architecture lessons stay in CRS-10, CRS-11, CRS-24, and CRS-36. Open the software architecture route for SOLID, patterns, UML, dependencies, Clean Architecture, DDD, CQRS, refactoring, and ADR laboratories.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenSoftwareArchitecture}>
+                  Open software architecture
+                </Button>
+              </div>
+            ) : null}
+            {onOpenMobileEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Networking, API, security, and testing lessons stay in the published courses. Open the mobile engineering route for lifecycle, iOS, Android, cross-platform, offline-first, and release laboratories.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenMobileEngineering}>
+                  Open mobile engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenFrontendEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Browser lessons stay in LES-076, LES-077, and LES-078. Open the frontend engineering route for HTML, CSS, runtime, rendering, networking, frameworks, performance, accessibility, security, and production laboratories.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenFrontendEngineering}>
+                  Open frontend engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenBackendEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Backend lessons stay in LES-079 through LES-086. Open the backend engineering route for runtime, HTTP internals, API contracts, data access, authentication, jobs, reliability, tenancy, and production laboratories.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenBackendEngineering}>
+                  Open backend engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenMathematicsEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Discrete mathematics stays in LES-019 through LES-025. Open the mathematics route for proofs, counting, graphs, number theory, linear algebra, automata, complexity, information theory, cryptography mathematics, optimization, numerics, statistics, and formal methods.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenMathematicsEngineering}>
+                  Open mathematics
+                </Button>
+              </div>
+            ) : null}
+            {onOpenEmbeddedEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Hardware, programming, operating system, networking, and security lessons stay published. Open the embedded route for microcontrollers, firmware, buses, real-time scheduling, IoT, and device security laboratories.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenEmbeddedEngineering}>
+                  Open embedded engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenGameEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Hardware, algorithms, operating system, networking, backend, and security lessons stay published. Open the game route for loops, engines, graphics, physics, game AI, multiplayer, and live operations laboratories.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenGameEngineering}>
+                  Open game engineering
+                </Button>
+              </div>
+            ) : null}
+            {onOpenRoboticsEngineering ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+                <p className="max-w-[72ch] text-[var(--text-secondary)]">
+                  Mathematics, embedded, operating system, networking, algorithm, and AI lessons stay published. Open the robotics route for kinematics, sensing, control, ROS 2 concepts, localization, planning, and safety laboratories.
+                </p>
+                <Button size="sm" variant="primary" onClick={onOpenRoboticsEngineering}>
+                  Open robotics engineering
+                </Button>
+              </div>
+            ) : null}
             <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
               <span className="font-semibold text-[var(--text-primary)]">
                 Foundation Progress:
@@ -759,7 +975,8 @@ export function CurriculumView({
           <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading cybersecurity programme...</div>}>
             <CybersecurityView
               onOpenLesson={onOpenLesson}
-              onOpenCyberLabs={() => onOpenLab('supply-chain-dora')}
+              onOpenCyberLabs={onOpenCyberLabs ?? (() => onOpenLab('supply-chain-dora'))}
+              onOpenSecurityEngineering={onOpenSecurityEngineering}
             />
           </Suspense>
         ) : null}
@@ -769,6 +986,7 @@ export function CurriculumView({
             <SreView
               onOpenLesson={onOpenLesson}
               onOpenSreLabs={() => onOpenLab('capacity-tail-lab')}
+              onOpenSreOps={onOpenSreOps}
             />
           </Suspense>
         ) : null}
@@ -778,6 +996,7 @@ export function CurriculumView({
             <DataEngineeringView
               onOpenLesson={onOpenLesson}
               onOpenDeLabs={() => onOpenLab('storage-sharding-lab')}
+              onOpenDataPlatform={onOpenDataPlatform}
             />
           </Suspense>
         ) : null}
@@ -796,6 +1015,7 @@ export function CurriculumView({
             <AiMlView
               onOpenLesson={onOpenLesson}
               onOpenAiLabs={() => onOpenLab('capacity-tail-lab')}
+              onOpenAiEngineering={onOpenAiEngineering}
             />
           </Suspense>
         ) : null}
@@ -804,7 +1024,7 @@ export function CurriculumView({
           <Suspense fallback={<div className="p-4 text-xs text-[var(--text-muted)]">Loading software testing programme...</div>}>
             <TestingView
               onOpenLesson={onOpenLesson}
-              onOpenTestingLabs={() => onOpenLab('git-history-cicd')}
+              onOpenTestingLabs={() => (onOpenTestingLabs ? onOpenTestingLabs() : onOpenLab('git-history-cicd'))}
             />
           </Suspense>
         ) : null}

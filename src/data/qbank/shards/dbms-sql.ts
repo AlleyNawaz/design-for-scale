@@ -1,4 +1,7 @@
 import type { QBankQuestion } from '@/domain/qbank-schema';
+import { TESTING_DB_QUESTIONS } from '../testing-engineering-items.ts';
+import { BACKEND_DB_QUESTIONS } from '../backend-engineering-items.ts';
+import { MATH_DB_QUESTIONS } from '../mathematics-engineering-items.ts';
 
 export const DBMS_SQL_QUESTIONS: QBankQuestion[] = [
   {
@@ -655,4 +658,224 @@ RETURNING sku_id, available;`,
       references: [],
     },
   },
+  dbQuestion({
+    id: 'db-0013',
+    slug: 'slotted-page-record-layout',
+    title: 'Why Databases Store Rows in Slotted Pages',
+    prompt: 'What is a slotted page, and why do many disk databases use that layout instead of packing records at fixed offsets?',
+    topic: 'Storage Internals',
+    subtopic: 'Pages and records',
+    difficulty: 'beginner',
+    questionType: 'technical_explanation',
+    lessons: ['LES-059'],
+    related: ['db-0014'],
+    direct: 'A slotted page keeps a header and a slot directory that grows in one direction, while records grow from the other end. A slot stores the offset and length of a record, so the record can move inside the page without changing the slot identifier that indexes and other structures hold.',
+    simple: 'Think of a page as a box. The labels stay at the front. The packed items sit at the back. If an item is rewritten and moves, the label still points to it.',
+    technical: 'Databases read and write fixed-size pages, often 8 KB in PostgreSQL and 16 KB in InnoDB, though those defaults are product choices. A heap file is a set of pages. Inside a slotted page, free space sits between the slot directory and the records. Inserts consume free space. Deletes can leave gaps until the page is compacted. Updates that no longer fit may move the record or create a new version, depending on the engine. The buffer pool caches these pages in memory. This layout is a common teaching model. Engines differ in headers, tuple formats, and whether rows live in a heap or in a clustered index.',
+    example: 'An index entry can store a page id and slot number. If vacuum or a page rewrite moves the bytes, the slot is updated and the index can still find the row.',
+    interview: 'Explain the header, slot directory, free space, and why a slot id can stay stable when a record moves.',
+  }),
+  dbQuestion({
+    id: 'db-0014',
+    slug: 'parameterized-sql-injection-defense',
+    title: 'Stopping SQL Injection with Bound Parameters',
+    prompt: 'Why does concatenating user text into SQL fail, and what must still be allowlisted even after parameters are bound?',
+    topic: 'Database Security',
+    subtopic: 'SQL injection',
+    difficulty: 'beginner',
+    questionType: 'sql',
+    lessons: ['LES-064'],
+    related: ['db-0013'],
+    direct: 'A bound parameter sends the user value separately from the SQL text, so the value cannot become new SQL syntax. Table names, column names, and sort directions are identifiers, not values, and must come from an allowlist.',
+    simple: 'Put the search word in a sealed envelope. The database reads the envelope as data. Do not paste the word into the sentence the database will parse.',
+    technical: 'String concatenation lets a crafted value close a quote and add clauses. Prepared statements and driver bind APIs keep the statement shape fixed. ORMs help only when they actually bind values. Dynamic ORDER BY or table selection cannot be bound as a value in most drivers, so the application must map the user choice to a known identifier. Least-privilege database roles limit the damage if a query is still wrong. Examples must use placeholders and never real credentials.',
+    example: 'A login form should run SELECT id FROM users WHERE email = $1 with the email bound, not by splicing the email into the SQL string.',
+    interview: 'Bind values, allowlist identifiers, and keep the database role narrow.',
+    sql: {
+      title: 'Bound lookup instead of concatenation',
+      code: "SELECT id, name FROM customers WHERE city = $1;",
+      explanation: 'The city value is bound as $1. The SQL text stays fixed even if the city contains quotes.',
+      expectedOutput: 'Rows whose city equals the bound value.',
+    },
+  }),
+  dbQuestion({
+    id: 'db-0015',
+    slug: 'covering-index-and-write-cost',
+    title: 'When a Covering Index Helps and When Extra Indexes Hurt',
+    prompt: 'What is a covering index, and why can adding more indexes slow a write-heavy system?',
+    topic: 'Indexing',
+    subtopic: 'Covering indexes',
+    difficulty: 'intermediate',
+    questionType: 'performance_optimization',
+    lessons: ['LES-060'],
+    related: ['db-0010'],
+    direct: 'A covering index contains every column the query needs, so the engine can answer from the index without fetching the table row. Each extra index also consumes storage and must be updated on insert, update, and delete.',
+    simple: 'If the index card already has the answer, you do not open the filing cabinet. Every extra card catalog still has to be updated when a file changes.',
+    technical: 'Index-only scans depend on the engine and on visibility. PostgreSQL may still visit the heap if the visibility map says a page is not all-visible. InnoDB can skip a clustered lookup when the secondary index covers the query and the record version is visible to the snapshot. Composite order still matters: equality columns usually come before range or sort columns. A low-selectivity index can lose to a sequential scan. Write amplification grows with index count, especially on wide secondary indexes.',
+    example: 'SELECT id, created_at FROM tickets WHERE tenant_id = 7 AND status = open can be covered by an index on tenant_id, status, created_at, and id if the engine can satisfy visibility from that index.',
+    interview: 'Define covering, mention visibility caveats, and say that indexes are not free on writes.',
+  }),
+  dbQuestion({
+    id: 'db-0016',
+    slug: 'connection-pool-exhaustion',
+    title: 'Diagnosing Connection Pool Exhaustion',
+    prompt: 'Requests time out before SQL starts, the pool is full, and the database still has spare CPU. What is happening, and how should the pool be sized?',
+    topic: 'Connections',
+    subtopic: 'Pooling',
+    difficulty: 'intermediate',
+    questionType: 'troubleshooting',
+    lessons: ['LES-063'],
+    related: ['db-0015'],
+    direct: 'The application is waiting for a free pooled connection. Slow queries, leaked connections, or long transactions can occupy the pool. The pool maximum must stay within the database connection limit.',
+    simple: 'There are only a few checkout lanes. If shoppers stand at a lane for a long time, new shoppers wait even if the warehouse itself is not busy.',
+    technical: 'Creating a connection costs authentication and session setup. A pool reuses connections and queues waiters with a timeout. Pool exhaustion is an application-side wait, not proof that the database CPU is saturated. Raising the pool without checking max connections can overload the server with too many backends or threads. Transaction-mode proxies multiplex clients and restrict session features. The fix is to find long holders, return connections promptly, set timeouts, and size the pool from concurrency and query time.',
+    example: 'Eight connections held for two seconds cannot serve a burst of twenty requests. The third waiter can time out even though the database is idle.',
+    interview: 'Separate pool wait from query time, find leaks and long transactions, and cap the pool at the database limit.',
+  }),
+  dbQuestion({
+    id: 'db-0017',
+    slug: 'cardinality-estimation-wrong-plan',
+    title: 'Why a Wrong Cardinality Estimate Chooses a Bad Plan',
+    prompt: 'A query is slow even though an index exists. EXPLAIN estimates 10 rows and the actual run returns 10,000. What went wrong?',
+    topic: 'Query Planning',
+    subtopic: 'Cardinality estimation',
+    difficulty: 'advanced',
+    questionType: 'troubleshooting',
+    lessons: ['LES-059'],
+    related: ['db-0015'],
+    direct: 'The planner chose a strategy from an underestimate. A nested loop or index lookup that is cheap for 10 rows can be expensive for 10,000 rows. Stale statistics, skewed data, or correlated predicates often cause the gap.',
+    simple: 'The map said the side street was empty, so the driver took it. The street was actually jammed, and the highway would have been faster. A cheap detour for ten cars becomes the slow path for ten thousand.',
+    technical: 'Cost-based planners estimate selectivity from histograms and distinct-value counts. They then compare sequential scan, index scan, nested loop, hash join, and merge join. If the estimate is far below the actual row count, the chosen join or scan can explode because random lookups repeat for every extra row. ANALYZE or equivalent statistics collection refreshes the estimates after bulk loads and skewed updates. Extended statistics can help correlated columns that a single-column histogram treats as independent. Parameter-sensitive plans can be good for one value and bad for another, so a cached plan is not always safe. EXPLAIN shows estimates. EXPLAIN ANALYZE shows actual rows where the engine supports it. The first response is to compare estimated and actual rows at each operator, not to add an index blindly. Teaching simulators must label estimates as simulated.',
+    example: 'A tenant filter estimated as rare may be common for one large tenant. The plan nested-loops an inner lookup once per outer row and becomes slow.',
+    interview: 'Compare estimated and actual rows, refresh or extend statistics, and reconsider the join or scan choice.',
+  }),
+  dbQuestion({
+    id: 'db-0018',
+    slug: 'isolation-names-are-not-universal',
+    title: 'Why Isolation Level Names Are Not Universal',
+    prompt: 'Two engines both offer repeatable read. Why can the same concurrent schedule produce different anomalies?',
+    topic: 'Isolation and MVCC',
+    subtopic: 'Engine differences',
+    difficulty: 'advanced',
+    questionType: 'comparison',
+    lessons: ['LES-062'],
+    related: ['db-0004'],
+    direct: 'SQL isolation names do not force every engine to use the same concurrency control. One engine may use snapshot isolation and still allow write skew. Another may use next-key locks and gap locks. The application must read the engine documentation before assuming a level prevents every anomaly.',
+    simple: 'Two hotels can both advertise a quiet room and still enforce quiet hours differently. The label is not the full rulebook. You still have to read the house rules for that hotel.',
+    technical: 'PostgreSQL documentation describes MVCC snapshots and says reads do not block writes and writes do not block reads. PostgreSQL repeatable read is snapshot isolation, so a transaction sees a stable snapshot and can still miss a concurrent write that another transaction commits. Serializable uses Serializable Snapshot Isolation and can abort a transaction that would break serializability. MySQL InnoDB documentation describes in-place clustered updates, undo logs for older versions, and different treatment of secondary indexes. InnoDB repeatable read also uses next-key locking for many current reads, which is not the same as PostgreSQL snapshot isolation. Dirty reads, non-repeatable reads, phantoms, lost updates, and write skew are the anomalies to name. A teaching simulator must publish its own model and must not claim that model is every database.',
+    example: 'Two doctors can both go off call under snapshot isolation. A lock on the shared invariant, or a serializable check, can stop that write skew.',
+    interview: 'Name the anomaly, then name the engine mapping instead of assuming the SQL level name is enough.',
+  }),
+  dbQuestion({
+    id: 'db-0019',
+    slug: 'async-replica-stale-read-failover',
+    title: 'Stale Reads and Data Loss with Asynchronous Replicas',
+    prompt: 'A user writes to the primary and immediately reads from an asynchronous replica. Later the primary crashes before the replica catches up. What can the user observe?',
+    topic: 'Replication',
+    subtopic: 'Lag and failover',
+    difficulty: 'advanced',
+    questionType: 'scenario_based',
+    lessons: ['LES-063', 'LES-088'],
+    related: ['db-0016'],
+    direct: 'The immediate replica read can return the old value because replication lag is normal for asynchronous replicas. If the primary fails before the write is shipped, failover can lose that acknowledged write. A replica is not a backup, because it also replays mistaken deletes and bad schema changes.',
+    simple: 'The copy of the notebook is a few lines behind. If the original burns before those lines are copied, the copy never receives them. If someone erases a page on the original, the copy will erase that page too.',
+    technical: 'Synchronous replication waits for a replica before acknowledging commit and pays latency on the write path. Asynchronous replication acknowledges earlier and accepts a loss window whose size depends on lag and crash timing. Semi-synchronous designs wait for at least one replica to receive the change and still need operational care if that replica later fails. Read-your-writes requires a primary read, a session guarantee, or a caught-up replica. A stale read is a temporary lag problem. A lost commit is a durability problem after failover. Failover must fence the old primary to avoid split brain, where two nodes both accept writes. Monitoring should track lag, apply delay, and promotion health. Backups and point-in-time recovery remain necessary because replicas replay mistaken deletes instead of preserving the previous state.',
+    example: 'A profile rename succeeds on the primary. The next page load reads a lagging replica and shows the old name. After a crash before shipping, an unreplicated rename can disappear even though the user already saw a success response.',
+    interview: 'Separate stale reads from lost commits, explain fence and promotion, and do not call the replica a backup.',
+  }),
+  dbQuestion({
+    id: 'db-0020',
+    slug: 'shard-key-rebalance-cross-shard',
+    title: 'Choosing a Shard Key and Surviving Rebalance',
+    prompt: 'A service shards by created_at and later adds a shard with hash modulo N. What breaks, and how should the shard key and rebalance plan change?',
+    topic: 'Sharding',
+    subtopic: 'Shard keys and rebalancing',
+    difficulty: 'expert',
+    questionType: 'system_design',
+    lessons: ['LES-063', 'LES-090'],
+    related: ['db-0009'],
+    direct: 'Sharding by created_at sends new writes to the newest range and creates a hot shard. Changing hash modulo N moves many keys because the divisor changed. Prefer a high-cardinality key that matches the common query, measure skew, and use a routing plan that limits movement, such as consistent hashing or fixed logical buckets.',
+    simple: 'Putting every new letter in today\'s mailbox overloads one box. Renumbering every mailbox when a new one is added moves almost every letter. A better plan keeps most letters where they already live and only moves the letters that the new box should own.',
+    technical: 'A shard key should keep the frequent transaction on one shard and spread writes across shards. Low-cardinality and monotonic keys create hot partitions even when the average load looks healthy. Cross-shard joins and transactions add latency, partial failure, and coordination cost. Range, hash, directory, and consistent-hash routing have different rebalance costs and different query locality. Adding a shard under naive modulo hashing remaps a large fraction of keys because hash modulo N changes for many inputs when N changes. Logical shards or virtual nodes reduce movement by mapping many buckets onto fewer physical nodes. Resharding needs a dual-read or copy plan, a backfill, and a routing cutover that does not lose writes. Directory routing can move one key without remapping the whole cluster, but the directory itself becomes a critical lookup. Exhaust indexes, pooling, and replicas before sharding, because sharding does not repair a bad query or a missing constraint.',
+    example: 'A multi-tenant product that hashes tenant_id keeps one tenant local for tenant-scoped queries. A celebrity tenant can still need a dedicated shard, a salted key, or a separate hot-key plan.',
+    interview: 'Name the hot-key failure, the rebalance cost of modulo hashing, and a shard key that keeps the main query local.',
+  }),
+  ...TESTING_DB_QUESTIONS,
+  ...BACKEND_DB_QUESTIONS,
+  ...MATH_DB_QUESTIONS,
 ];
+
+function dbQuestion(input: {
+  id: string;
+  slug: string;
+  title: string;
+  prompt: string;
+  topic: string;
+  subtopic: string;
+  difficulty: QBankQuestion['difficulty'];
+  questionType: QBankQuestion['questionType'];
+  lessons: string[];
+  related: string[];
+  direct: string;
+  simple: string;
+  technical: string;
+  example: string;
+  interview: string;
+  sql?: { title: string; code: string; explanation: string; expectedOutput: string };
+}): QBankQuestion {
+  return {
+    id: input.id,
+    slug: input.slug,
+    title: input.title,
+    prompt: input.prompt,
+    subject: 'dbms-sql',
+    topic: input.topic,
+    subtopic: input.subtopic,
+    difficulty: input.difficulty,
+    questionType: input.questionType,
+    requiredKnowledge: ['Relational databases', 'SQL basics'],
+    companies: [],
+    provenance: 'original_practice',
+    sources: [],
+    status: 'published',
+    qualityScore: 95,
+    answer: {
+      directAnswer: input.direct,
+      simpleExplanation: input.simple,
+      technicalExplanation: input.technical,
+      realWorldExample: input.example,
+      ...(input.sql
+        ? {
+            codeExample: {
+              language: 'sql',
+              title: input.sql.title,
+              code: input.sql.code,
+              explanation: input.sql.explanation,
+              expectedOutput: input.sql.expectedOutput,
+            },
+          }
+        : {}),
+      commonMistakes: [
+        'Treating one teaching model or one engine default as a universal database law.',
+        'Skipping the assumptions, such as isolation mapping, page size, or whether a value was measured.',
+      ],
+      edgeCases: [
+        'A different engine, stale statistics, or a lagging replica can change the observed result and must be named separately.',
+      ],
+      interviewReadyAnswer: input.interview,
+      followUps: [
+        {
+          question: 'Which assumption should the answer state first?',
+          answer: 'State the engine or teaching model, the isolation or replication mode, and whether a number is estimated or measured.',
+        },
+        {
+          question: 'What should stay out of the answer?',
+          answer: 'Do not invent production benchmarks, credentials, or claim that a simulator ran PostgreSQL or MySQL.',
+        },
+      ],
+      relatedLessonIds: input.lessons,
+      relatedQuestionIds: input.related,
+      references: [],
+    },
+  };
+}

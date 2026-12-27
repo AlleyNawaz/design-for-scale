@@ -25,6 +25,28 @@ jobs:
       - run: npm run validate:collaboration
       - run: npm run validate:knowledge
       - run: npm run validate:platform
+      - run: npm run validate:workbench
+      - run: npm run validate:sreops
+      - run: npm run validate:dataplatform
+      - run: npm run validate:aiengineering
+      - run: npm run validate:cloudnative
+      - run: npm run validate:securityengineering
+      - run: npm run validate:networking
+      - run: npm run validate:operatingsystems
+      - run: npm run validate:databaseengineering
+      - run: npm run validate:languageengineering
+      - run: npm run validate:algorithmengineering
+      - run: npm run validate:hardware
+      - run: npm run validate:distributed
+      - run: npm run validate:testingengineering
+      - run: npm run validate:softwarearchitecture
+      - run: npm run validate:mobileengineering
+      - run: npm run validate:frontendengineering
+      - run: npm run validate:backendengineering
+      - run: npm run validate:mathematics
+      - run: npm run validate:embedded
+      - run: npm run validate:game
+      - run: npm run validate:robotics
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test:examples

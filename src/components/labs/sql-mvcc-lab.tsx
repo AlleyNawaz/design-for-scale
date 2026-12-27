@@ -3,6 +3,8 @@ import { RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/field';
+import { evaluateEducationalSql, SQL_EVALUATOR_LABEL, type SqlCatalog } from '@/domain/data-platform';
 
 type Tab = 'sql' | 'mvcc' | 'plan';
 
@@ -65,6 +67,13 @@ export function SqlMvccLab() {
   const [nextTx, setNextTx] = useState(2);
   const [committedTx, setCommittedTx] = useState<number[]>([1]);
   const [mvccLog, setMvccLog] = useState('Initial row committed at tx 1 (balance = 100).');
+  const [freeSql, setFreeSql] = useState("SELECT name, plan FROM users WHERE plan = 'pro'");
+  const [freeMessage, setFreeMessage] = useState('');
+  const [freeRows, setFreeRows] = useState<Array<Record<string, string | number | null>>>([]);
+  const catalog: SqlCatalog = {
+    users: USERS.map((user) => ({ id: user.id, name: user.name, plan: user.plan })),
+    orders: ORDERS.map((order) => ({ id: order.id, user_id: order.user_id, status: order.status, cents: order.cents })),
+  };
 
   const activePreset = PRESETS[presetIdx];
   const rows = activePreset.run();
@@ -126,8 +135,26 @@ export function SqlMvccLab() {
       {tab === 'sql' ? (
         <div className="flex flex-col gap-4">
           <p className="text-xs text-[var(--text-muted)]">
-            Safe educational browser simulator using preset relational queries over sample <code>users</code> (3 rows) and <code>orders</code> (3 rows). Never executes against a real server database.
+            {SQL_EVALUATOR_LABEL} Sample tables are <code>users</code> (3 rows) and <code>orders</code> (3 rows). Preset buttons still show the original teaching results. Freeform queries use the labeled subset evaluator. Nothing runs against a production database.
           </p>
+          <Textarea value={freeSql} onChange={(event) => setFreeSql(event.target.value)} rows={4} aria-label="Freeform SQL editor" />
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="primary" onClick={() => {
+              const result = evaluateEducationalSql(freeSql, catalog);
+              if (!result.ok) {
+                setFreeRows([]);
+                setFreeMessage(result.error);
+                return;
+              }
+              setFreeRows(result.rows);
+              setFreeMessage('Educational evaluator returned these rows.');
+            }}>Run educational SQL</Button>
+            <Button size="sm" variant="secondary" onClick={() => { setFreeSql(''); setFreeRows([]); setFreeMessage('Editor reset.'); }}>Reset editor</Button>
+          </div>
+          {freeMessage ? <p className="text-xs text-[var(--text-secondary)]">{freeMessage}</p> : null}
+          {freeRows.length > 0 ? (
+            <pre className="overflow-x-auto rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] p-3 text-xs">{JSON.stringify(freeRows, null, 2)}</pre>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             {PRESETS.map((p, idx) => (
               <Button key={p.label} size="sm" variant={presetIdx === idx ? 'primary' : 'secondary'} onClick={() => setPresetIdx(idx)}>

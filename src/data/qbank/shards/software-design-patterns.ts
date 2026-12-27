@@ -1,4 +1,5 @@
 import type { QBankQuestion } from '@/domain/qbank-schema';
+import { ARCHITECTURE_DP_QUESTIONS } from '../software-architecture-items.ts';
 
 export const DESIGN_PATTERNS_QUESTIONS: QBankQuestion[] = [
   {
@@ -379,4 +380,5 @@ console.log(checkoutTotal(100, noDiscount), checkoutTotal(100, percentOff(15)));
       references: [],
     },
   },
+  ...ARCHITECTURE_DP_QUESTIONS,
 ];

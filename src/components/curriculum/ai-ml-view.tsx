@@ -20,9 +20,11 @@ type AiSubTab = 'courses' | 'paths' | 'projects' | 'cases' | 'diagrams' | 'gloss
 export function AiMlView({
   onOpenLesson,
   onOpenAiLabs,
+  onOpenAiEngineering,
 }: {
   onOpenLesson: (lessonId: string) => void;
   onOpenAiLabs?: () => void;
+  onOpenAiEngineering?: () => void;
 }) {
   const [subTab, setSubTab] = useState<AiSubTab>('courses');
   const [courses, setCourses] = useState<AiCourse[]>([]);
@@ -50,11 +52,18 @@ export function AiMlView({
             35 courses across 8 levels covering math, Python/NumPy, classical ML, PyTorch 2.16.0, CV, NLP, RecSys, RL, Transformers, LoRA/QLoRA, DPO, vLLM 0.36.0, RAG, bounded Agents, MLflow 3.x MLOps, OWASP LLM Top 10:2026, evals, and 20 enterprise architectures.
           </p>
         </div>
-        {onOpenAiLabs ? (
-          <Button size="sm" variant="primary" onClick={onOpenAiLabs} className="shrink-0">
-            Open {AI_ML_LAB_SPECS.length} AI &amp; ML Labs
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {onOpenAiEngineering ? (
+            <Button size="sm" variant="primary" onClick={onOpenAiEngineering} className="shrink-0">
+              Open AI engineering
+            </Button>
+          ) : null}
+          {onOpenAiLabs ? (
+            <Button size="sm" variant="secondary" onClick={onOpenAiLabs} className="shrink-0">
+              Open {AI_ML_LAB_SPECS.length} AI &amp; ML Labs
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="AI and ML programme sections">

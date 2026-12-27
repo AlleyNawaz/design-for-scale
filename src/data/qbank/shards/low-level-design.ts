@@ -1,4 +1,9 @@
 import type { QBankQuestion } from '@/domain/qbank-schema';
+import { ARCHITECTURE_LLD_QUESTIONS } from '../software-architecture-items.ts';
+import { FRONTEND_LLD_QUESTIONS } from '../frontend-engineering-items.ts';
+import { BACKEND_LLD_QUESTIONS } from '../backend-engineering-items.ts';
+import { GAME_LLD_QUESTIONS } from '../game-engineering-items.ts';
+import { ROBOTICS_LLD_QUESTIONS } from '../robotics-engineering-items.ts';
 
 export const LOW_LEVEL_DESIGN_QUESTIONS: QBankQuestion[] = [
   {
@@ -643,4 +648,9 @@ Delivered: 1`,
       references: [],
     },
   },
+  ...ARCHITECTURE_LLD_QUESTIONS,
+  ...FRONTEND_LLD_QUESTIONS,
+  ...BACKEND_LLD_QUESTIONS,
+  ...GAME_LLD_QUESTIONS,
+  ...ROBOTICS_LLD_QUESTIONS,
 ];

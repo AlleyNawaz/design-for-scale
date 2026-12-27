@@ -18,9 +18,11 @@ type CyberSubTab = 'courses' | 'projects' | 'cases' | 'diagrams' | 'glossary';
 export function CybersecurityView({
   onOpenLesson,
   onOpenCyberLabs,
+  onOpenSecurityEngineering,
 }: {
   onOpenLesson: (lessonId: string) => void;
   onOpenCyberLabs?: () => void;
+  onOpenSecurityEngineering?: () => void;
 }) {
   const [subTab, setSubTab] = useState<CyberSubTab>('courses');
   const [courses, setCourses] = useState<CyberCourse[]>([]);
@@ -45,14 +47,21 @@ export function CybersecurityView({
             </h2>
           </div>
           <p className="mt-1 max-w-[70ch] text-[var(--text-secondary)]">
-            20 courses aligned with OWASP Top 10:2025, OWASP API Top 10:2023, OWASP LLM Top 10:2025, RFC 9700, NIST SP 800-63B-4, NIST CSF 2.0, and Zero Trust architecture. All labs and projects use isolated, authorized synthetic data.
+            20 courses aligned with OWASP Top 10:2025, OWASP API Top 10:2023, OWASP LLM Top 10:2026, RFC 9700, NIST SP 800-63B-4, NIST CSF 2.0, and Zero Trust architecture. All labs and projects use isolated, authorized synthetic data. The 2025 LLM list is previous.
           </p>
         </div>
-        {onOpenCyberLabs ? (
-          <Button size="sm" variant="primary" onClick={onOpenCyberLabs} className="shrink-0">
-            Open 30 Security Labs
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap gap-2 shrink-0">
+          {onOpenSecurityEngineering ? (
+            <Button size="sm" variant="primary" onClick={onOpenSecurityEngineering}>
+              Open security engineering
+            </Button>
+          ) : null}
+          {onOpenCyberLabs ? (
+            <Button size="sm" variant="secondary" onClick={onOpenCyberLabs}>
+              Open 30 Security Labs
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Cybersecurity programme sections">

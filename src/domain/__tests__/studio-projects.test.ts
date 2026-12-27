@@ -49,7 +49,7 @@ describe('project studio library', () => {
   });
 
   it('publishes fifteen projects and hides the draft', () => {
-    expect(PUBLISHED_STUDIO_PROJECTS).toHaveLength(15);
+    expect(PUBLISHED_STUDIO_PROJECTS).toHaveLength(319);
     expect(getPublishedStudioProject('stu-draft-video-pipeline')).toBeUndefined();
     expect(STUDIO_PROJECTS.some((project) => project.publicationStatus === 'draft')).toBe(true);
     expect(STUDIO_PROJECT_SEARCH_INDEX.some((doc) => doc.id === 'stu-draft-video-pipeline')).toBe(false);
@@ -122,6 +122,6 @@ describe('project studio library', () => {
   });
 
   it('treats only published records as public', () => {
-    expect(STUDIO_PROJECTS.filter(isPublicStudioProject)).toHaveLength(15);
+    expect(STUDIO_PROJECTS.filter(isPublicStudioProject)).toHaveLength(319);
   });
 });

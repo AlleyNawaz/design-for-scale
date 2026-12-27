@@ -45,7 +45,10 @@ describe('project studio journeys', () => {
     const user = userEvent.setup();
     await openStudio(user);
     await user.type(screen.getByLabelText('Search studio projects'), 'URL shortener');
-    await user.click(screen.getByRole('button', { name: 'Open project' }));
+    const shortenerHeading = await screen.findByRole('heading', { name: 'URL shortener with safe redirects' });
+    const shortenerCard = shortenerHeading.closest('article');
+    expect(shortenerCard).not.toBeNull();
+    await user.click(within(shortenerCard as HTMLElement).getByRole('button', { name: 'Open project' }));
     expect(await screen.findByRole('heading', { name: 'URL shortener with safe redirects' })).toBeInTheDocument();
     expect(screen.getByText('Prerequisites and skills')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Start project' }));

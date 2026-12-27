@@ -195,16 +195,16 @@ export const CYBER_COURSES_PART4: CyberCourse[] = [
     title: 'AI Security and Emerging Cybersecurity Challenges',
     level: 'Advanced',
     estimatedHours: 14,
-    summary: 'Covers ML risks (poisoning, extraction, inversion, adversarial inputs) and OWASP Top 10 for LLM Applications 2025 (LLM01..LLM10) including direct/indirect prompt injection, sensitive disclosure, excessive agency, system prompt leakage, RAG/vector DB security, model supply chain, and output handling.',
+    summary: 'Covers ML risks (poisoning, extraction, inversion, adversarial inputs) and OWASP Top 10 for LLM Applications 2026 (LLM01..LLM10) including direct/indirect prompt injection, sensitive disclosure, excessive agency, hidden context, RAG/vector DB security, model supply chain, and output handling.',
     prerequisites: ['CYB-02', 'CYB-08', 'LES-116'],
     pairedCoreLessons: ['LES-116', 'LES-130'],
     pairedLabIds: ['cyb-lab-30'],
-    standardsReferenced: ['OWASP Top 10 for LLM Applications 2025', 'NIST AI RMF'],
-    dedupNote: 'Directly uses verified OWASP LLM Top 10:2025 categories (including new LLM07 System Prompt Leakage and LLM08 Vector/Embedding Weaknesses).',
+    standardsReferenced: ['OWASP Top 10 for LLM Applications 2026', 'NIST AI RMF'],
+    dedupNote: 'Uses the verified OWASP LLM Top 10:2026 categories published August 2026. The 2025 list is previous, including the older LLM07 System Prompt Leakage numbering.',
     modules: [
       {
         id: 'CYB-19-M1',
-        title: 'OWASP LLM Top 10:2025, RAG and Agent Security',
+        title: 'OWASP LLM Top 10:2026, RAG and Agent Security',
         lessons: [
           {
             id: 'CYB-19-L01',
@@ -213,17 +213,17 @@ export const CYBER_COURSES_PART4: CyberCourse[] = [
             summary: 'Secures LLM applications, vector stores, connected tools, and ML pipelines using deterministic engineering boundaries.',
             whyItMatters: 'Probabilistic models cannot reliably enforce authorization rules written only inside English system prompts.',
             objectives: [
-              'Differentiate all 10 categories of OWASP LLM Top 10:2025 including newly added LLM07 and LLM08.',
+              'Differentiate all 10 categories of OWASP LLM Top 10:2026 and note that the 2025 numbering is previous.',
               'Apply deterministic ACL pre-filtering in RAG, least-privilege tool allowlists, output escaping, and token budgets.',
             ],
             keyTerms: [
               { term: 'Indirect Prompt Injection', meaning: 'Untrusted instructions embedded inside retrieved web pages, emails, or RAG documents steering model behavior.' },
-              { term: 'LLM06 Excessive Agency', meaning: 'Granting an AI agent overly broad tool permissions, write scope, or autonomous execution without approvals.' },
-              { term: 'LLM08 Vector/Embedding Weaknesses', meaning: 'Access-control leakage, poisoning, or inversion risks inside RAG vector databases.' },
+              { term: 'LLM03 Excessive Agency', meaning: 'Granting an AI agent overly broad tool permissions, write scope, or autonomous execution without approvals.' },
+              { term: 'LLM09 Vector/Embedding Weaknesses', meaning: 'Access-control leakage, poisoning, or inversion risks inside RAG vector databases.' },
             ],
             explanation: [
-              'OWASP LLM Top 10:2025 lists: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Supply Chain Vulnerabilities, LLM04 Data and Model Poisoning, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM07 System Prompt Leakage (new), LLM08 Vector and Embedding Weaknesses (new), LLM09 Misinformation (updated), and LLM10 Unbounded Consumption (updated).',
-              'Separate risks by layer: model layer (adversarial inputs, extraction, inversion, poisoning), data/RAG layer (cross-tenant embeddings, poisoned docs), application layer (output XSS/SSRF, system prompt leaks, token DoS), and tool layer (unscoped deletes/emails/transfers).',
+              'OWASP LLM Top 10:2026, published August 2026, lists: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Excessive Agency, LLM04 Supply Chain, LLM05 Data and Model Poisoning, LLM06 Unbounded Consumption, LLM07 Misinformation, LLM08 Hidden Context Exposure, LLM09 Vector and Embedding Weaknesses, and LLM10 Improper Output Handling. The 2025 list is previous.',
+              'Separate risks by layer: model layer (adversarial inputs, extraction, inversion, poisoning), data/RAG layer (cross-tenant embeddings, poisoned docs), application layer (output XSS/SSRF, hidden context leaks, token DoS), and tool layer (unscoped deletes/emails/transfers).',
             ],
             mechanisms: [
               'Filter vector database queries by verified caller tenant/ACL metadata BEFORE returning chunks to the model context.',
@@ -248,7 +248,7 @@ export const CYBER_COURSES_PART4: CyberCourse[] = [
             },
             interviewPrompt: 'Threat-model a multi-tenant RAG assistant that summarizes customer emails and can file support tickets.',
             references: [
-              { title: 'OWASP Top 10 for LLM Applications 2025', url: 'https://genai.owasp.org/llm-top-10/' },
+              { title: 'OWASP Top 10 for LLM Applications 2026', url: 'https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/' },
               { title: 'NIST AI Risk Management Framework', url: 'https://www.nist.gov/itl/ai-risk-management-framework' },
             ],
           },

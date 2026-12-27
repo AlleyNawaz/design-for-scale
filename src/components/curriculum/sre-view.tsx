@@ -18,9 +18,11 @@ type SreSubTab = 'courses' | 'projects' | 'cases' | 'diagrams' | 'glossary';
 export function SreView({
   onOpenLesson,
   onOpenSreLabs,
+  onOpenSreOps,
 }: {
   onOpenLesson: (lessonId: string) => void;
   onOpenSreLabs?: () => void;
+  onOpenSreOps?: () => void;
 }) {
   const [subTab, setSubTab] = useState<SreSubTab>('courses');
   const [courses, setCourses] = useState<SreCourse[]>([]);
@@ -48,11 +50,18 @@ export function SreView({
             20 courses covering SLIs/SLOs/SLAs, error budgets, OpenTelemetry observability, multi-window burn-rate alerting, incident command, blameless postmortems, resilience, chaos, DR, on-call sustainability, and 8 end-to-end reliability architectures. All labs use synthetic sample data.
           </p>
         </div>
-        {onOpenSreLabs ? (
-          <Button size="sm" variant="primary" onClick={onOpenSreLabs} className="shrink-0">
-            Open 30 SRE Labs
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap gap-2 shrink-0">
+          {onOpenSreOps ? (
+            <Button size="sm" variant="primary" onClick={onOpenSreOps}>
+              Open SRE operations
+            </Button>
+          ) : null}
+          {onOpenSreLabs ? (
+            <Button size="sm" variant="secondary" onClick={onOpenSreLabs}>
+              Open 30 SRE Labs
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="SRE programme sections">
