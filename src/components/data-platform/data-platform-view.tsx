@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/field';
+import { SidebarNav, type SidebarNavGroup } from '@/components/ui/sidebar-nav';
 import {
   BROKEN_PIPELINE,
   CDC_STREAM,
@@ -48,27 +49,64 @@ import {
 } from '@/domain/data-platform';
 import { applyScdUpdate, chooseSparkJoinStrategy, compareFileFormats } from '@/domain/de-sim-engines';
 
-const SECTIONS = [
-  'Learn',
-  'Ingestion',
-  'Batch',
-  'Streaming',
-  'Delivery',
-  'CDC',
-  'Warehouse',
-  'Lakehouse',
-  'Distributed',
-  'SQL',
-  'Orchestration',
-  'Quality',
-  'Governance',
-  'Lineage',
-  'Observability',
-  'Cost',
-  'Paths',
-] as const;
+type Section =
+  | 'Learn'
+  | 'Ingestion'
+  | 'Batch'
+  | 'Streaming'
+  | 'Delivery'
+  | 'CDC'
+  | 'Warehouse'
+  | 'Lakehouse'
+  | 'Distributed'
+  | 'SQL'
+  | 'Orchestration'
+  | 'Quality'
+  | 'Governance'
+  | 'Lineage'
+  | 'Observability'
+  | 'Cost'
+  | 'Paths';
 
-type Section = (typeof SECTIONS)[number];
+const DATA_NAV_GROUPS: SidebarNavGroup<Section>[] = [
+  {
+    heading: 'Overview',
+    items: [
+      { id: 'Learn', label: 'Learn' },
+      { id: 'Paths', label: 'Paths' },
+    ],
+  },
+  {
+    heading: 'Pipelines & Flow',
+    items: [
+      { id: 'Ingestion', label: 'Ingestion' },
+      { id: 'Batch', label: 'Batch' },
+      { id: 'Streaming', label: 'Streaming' },
+      { id: 'Delivery', label: 'Delivery' },
+      { id: 'CDC', label: 'CDC' },
+      { id: 'Orchestration', label: 'Orchestration' },
+    ],
+  },
+  {
+    heading: 'Storage & Compute',
+    items: [
+      { id: 'Warehouse', label: 'Warehouse' },
+      { id: 'Lakehouse', label: 'Lakehouse' },
+      { id: 'Distributed', label: 'Distributed' },
+      { id: 'SQL', label: 'SQL' },
+    ],
+  },
+  {
+    heading: 'Trust & Ops',
+    items: [
+      { id: 'Quality', label: 'Quality' },
+      { id: 'Governance', label: 'Governance' },
+      { id: 'Lineage', label: 'Lineage' },
+      { id: 'Observability', label: 'Observability' },
+      { id: 'Cost', label: 'Cost' },
+    ],
+  },
+];
 
 const selectClass =
   'h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-sm';
@@ -107,10 +145,10 @@ export function DataPlatformView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 md:px-6">
+        <div className="container-workspace flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-lg font-semibold tracking-[-0.02em]">Data platform</h1>
+            <h1 className="text-xl font-semibold tracking-[-0.02em]">Data platform</h1>
             <p className="mt-1 max-w-[75ch] text-sm text-[var(--text-secondary)]">
               Follow data from source systems through ingestion, processing, storage, transformation, serving, and analytics.
               Simulations are educational. They do not run Kafka, Spark, Flink, or a cloud warehouse.
@@ -118,27 +156,16 @@ export function DataPlatformView({
           </div>
           <Badge tone="neutral">Local progress {mastery.score}/{mastery.max}</Badge>
         </div>
-        <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Data platform sections">
-          {SECTIONS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={section === item}
-              onClick={() => setSection(item)}
-              className={`pressable rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs font-medium ${
-                section === item
-                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        <div className="mx-auto flex max-w-[1100px] flex-col gap-4 text-sm">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
+        <div className="container-workspace flex flex-col lg:flex-row lg:items-start gap-6">
+          <SidebarNav
+            title="Data sections"
+            groups={DATA_NAV_GROUPS}
+            value={section}
+            onChange={setSection}
+          />
+          <div className="min-w-0 flex-1 flex flex-col gap-4 text-sm">
           {section === 'Learn' ? (
             <LearnSection
               onOpenLesson={onOpenLesson}
@@ -196,6 +223,7 @@ export function DataPlatformView({
           ) : null}
           {section === 'Cost' ? <CostLab onComplete={() => persist(markLab(progress, 'cost'))} /> : null}
           {section === 'Paths' ? <PathsSection onOpenLesson={onOpenLesson} onOpenInterviews={onOpenInterviews} /> : null}
+          </div>
         </div>
       </div>
     </div>
