@@ -42,7 +42,7 @@ export function recommendNextStep(catalog: CatalogLesson[], evidence: LearnerEvi
         title: lessonTitle(published, prereq),
         actionLabel: 'Complete prerequisite',
         reason: `${lessonTitle(published, last.lessonId)} lists this lesson as a prerequisite that is not finished yet.`,
-        evidence: `${last.lessonId} was opened, and ${prereq} is still incomplete.`,
+        evidence: `${lessonTitle(published, last.lessonId)} was opened, and ${lessonTitle(published, prereq)} is still incomplete.`,
         gain: 'You will have the background this lesson expects before continuing.',
       };
     }
@@ -74,7 +74,7 @@ export function recommendNextStep(catalog: CatalogLesson[], evidence: LearnerEvi
         title: lessonTitle(published, prereq),
         actionLabel: 'Complete prerequisite',
         reason: `The next lesson on ${path.title} depends on unfinished prerequisite work.`,
-        evidence: `${nextPathLesson} is next on the path, and ${prereq} is still incomplete.`,
+        evidence: `${lessonTitle(published, nextPathLesson)} is next on the path, and ${lessonTitle(published, prereq)} is still incomplete.`,
         gain: 'Finishing the prerequisite keeps the path sequence honest.',
       };
     }

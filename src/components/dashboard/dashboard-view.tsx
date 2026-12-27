@@ -250,7 +250,7 @@ export function DashboardView({
                 </p>
                 {recommendation ? (
                   <p className="mt-2 max-w-[68ch] text-[12px] leading-relaxed text-[var(--text-muted)]">
-                    Evidence: {recommendation.evidence} You will gain: {recommendation.gain}
+                    {recommendation.evidence} {recommendation.gain}
                   </p>
                 ) : null}
               </div>
