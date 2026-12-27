@@ -210,7 +210,7 @@ export function CurriculumView({
 
   return (
     <div className="scroll-pane flex-1">
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-6 p-4 md:p-6">
+      <div className="container-workspace flex flex-col gap-6 p-4 md:p-6">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div>
             <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">

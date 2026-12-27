@@ -92,7 +92,7 @@ export function HomeView({
           aria-hidden="true"
           className="dfs-blueprint-grid pointer-events-none absolute inset-0 opacity-60"
         />
-        <div className="relative mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-12 md:px-6 md:py-16 lg:py-20">
+        <div className="container-standard relative flex flex-col gap-10 px-4 py-12 md:px-6 md:py-16 lg:py-20">
           <section className="flex flex-col gap-10">
             <div className="max-w-3xl">
               <div className="dfs-eyebrow">Engineering Learning Environment</div>
@@ -129,7 +129,7 @@ export function HomeView({
       </div>
 
       {/* Main Content */}
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-20 px-4 py-14 md:px-6 md:py-20">
+      <div className="container-standard flex flex-col gap-20 px-4 py-14 md:px-6 md:py-20">
         {/* Learning Methodology */}
         <section className="flex flex-col gap-8">
           <div className="max-w-2xl">

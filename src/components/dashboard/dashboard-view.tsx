@@ -185,7 +185,7 @@ export function DashboardView({
 
   return (
     <div className="scroll-pane flex-1">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-6 p-4 md:p-6">
+      <div className="container-standard flex flex-col gap-6 p-4 md:p-6">
         <header className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
