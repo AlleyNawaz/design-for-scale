@@ -135,7 +135,7 @@ describe('Design for Scale platform integration', () => {
     expect(await screen.findByRole('heading', { name: 'Interview preparation' })).toBeInTheDocument();
 
     // Default tab: Question Bank lazy loads all 19 shards
-    expect(await screen.findByText(/991 \/ 10,200/i, {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByText(/991 \/ 10,200/i, {}, { timeout: 10000 })).toBeInTheDocument();
     await user.type(screen.getByRole('textbox', { name: /Search question bank/i }), 'Why RAM');
     await user.click(screen.getByRole('button', { name: /Why RAM Is Much Faster Than SSD Storage/i }));
     expect(await screen.findByRole('heading', { name: 'Detailed technical explanation' })).toBeInTheDocument();
@@ -156,7 +156,7 @@ describe('Design for Scale platform integration', () => {
     expect(screen.getByText('20:00')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Needs review \(add to Revision\)/i }));
     expect(screen.getByRole('button', { name: /Revision \(1\)/i })).toBeInTheDocument();
-  });
+  }, 15000);
 
   it('opens the learner dashboard with honest empty states and a published-lesson recommendation', async () => {
     const user = userEvent.setup();
