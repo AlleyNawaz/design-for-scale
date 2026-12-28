@@ -37,6 +37,7 @@ async function openStudio(user: ReturnType<typeof userEvent.setup>) {
   render(<App />);
   const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
   await user.click(within(nav).getByRole('button', { name: 'Studio' }));
+  await user.click(within(nav).getByRole('menuitem', { name: /Project Studio/ }));
   expect(await screen.findByRole('heading', { name: 'Project Studio' })).toBeInTheDocument();
 }
 

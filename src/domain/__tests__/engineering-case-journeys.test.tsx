@@ -37,7 +37,8 @@ beforeEach(() => {
 async function openCases(user: ReturnType<typeof userEvent.setup>) {
   render(<App />);
   const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
-  await user.click(within(nav).getByRole('button', { name: 'Cases' }));
+  await user.click(within(nav).getByRole('button', { name: 'Explore' }));
+  await user.click(within(nav).getByRole('menuitem', { name: /Case Studies/ }));
   expect(await screen.findByRole('heading', { name: 'Engineering case studies' })).toBeInTheDocument();
 }
 
@@ -105,7 +106,8 @@ describe('engineering case study journeys', () => {
     expect(screen.queryByRole('button', { name: /sign in|log in|create account/i })).not.toBeInTheDocument();
 
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
-    await user.click(within(nav).getByRole('button', { name: 'Cases' }));
+    await user.click(within(nav).getByRole('button', { name: 'Explore' }));
+  await user.click(within(nav).getByRole('menuitem', { name: /Case Studies/ }));
     expect(await screen.findByRole('heading', { name: 'Engineering case studies' })).toBeInTheDocument();
     await user.click(screen.getAllByRole('button', { name: 'Open case study' })[0]);
     expect(await screen.findByRole('heading', { name: 'Practical challenges' })).toBeInTheDocument();

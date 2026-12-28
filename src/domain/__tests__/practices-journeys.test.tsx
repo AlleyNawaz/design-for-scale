@@ -38,10 +38,12 @@ describe('professional practices journeys', () => {
     const user = userEvent.setup();
     render(<App />);
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
-    await user.click(within(nav).getByRole('button', { name: 'Dashboard' }));
+    await user.click(within(nav).getByRole('button', { name: 'Learn' }));
+    await user.click(within(nav).getByRole('menuitem', { name: /Dashboard/ }));
     await user.click(await screen.findByRole('tab', { name: 'Paths and goals' }));
     expect(await screen.findByText('Professional engineering practices')).toBeInTheDocument();
-    await user.click(within(nav).getByRole('button', { name: 'Practices' }));
+    await user.click(within(nav).getByRole('button', { name: 'Practice' }));
+    await user.click(within(nav).getByRole('menuitem', { name: /Engineering Practices/ }));
     expect(await screen.findByRole('heading', { name: 'Professional practices' }, { timeout: 5000 })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Git and version control' }));
     expect(screen.getByRole('button', { name: 'Study LES-052' })).toBeInTheDocument();

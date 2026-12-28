@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { StudyAssistantDrawer } from '@/components/assistant/study-assistant-drawer';
 import { HomeView } from '@/components/home/home-view';
@@ -185,21 +185,119 @@ function ViewFallback() {
   );
 }
 
+const VALID_ROUTES = new Set<PlatformRoute>([
+  'home',
+  'dashboard',
+  'practice',
+  'cases',
+  'case',
+  'studio',
+  'studio-project',
+  'practices',
+  'collaboration',
+  'curriculum',
+  'topic',
+  'lesson',
+  'labs',
+  'playground',
+  'sre',
+  'data',
+  'ai',
+  'cloud',
+  'security',
+  'network',
+  'os',
+  'database',
+  'language',
+  'algorithms',
+  'hardware',
+  'distributed',
+  'testingeng',
+  'softarch',
+  'mobile',
+  'frontend',
+  'backend',
+  'math',
+  'embedded',
+  'game',
+  'robotics',
+  'interviews',
+  'resources',
+  'notes',
+  'developers',
+]);
+
+function readLocationState(): { route: PlatformRoute; id: string | null } {
+  if (typeof window === 'undefined') return { route: 'home', id: null };
+  const slug = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] ?? '';
+  const route = VALID_ROUTES.has(slug as PlatformRoute) ? (slug as PlatformRoute) : 'home';
+  const id = new URLSearchParams(window.location.search).get('id');
+  return { route, id };
+}
+
+function buildLocationUrl(route: PlatformRoute, id?: string | null): string {
+  const path = route === 'home' ? '/' : `/${route}`;
+  if (id && (route === 'lesson' || route === 'topic' || route === 'case' || route === 'studio-project')) {
+    return `${path}?id=${encodeURIComponent(id)}`;
+  }
+  return path;
+}
+
 function PlatformShell() {
   const { theme } = useTheme();
   const { selectBlueprint, setView, importBlueprint } = useWorkbench();
 
-  const [route, setRoute] = useState<PlatformRoute>('home');
-  const [activeLessonId, setActiveLessonId] = useState<string>(ALL_LESSONS[0].id);
-  const [activeTopicId, setActiveTopicId] = useState<string>(ALL_ROADMAP_TOPICS[0].id);
+  const initialLocation = readLocationState();
+  const [route, setRoute] = useState<PlatformRoute>(initialLocation.route);
+  const [activeLessonId, setActiveLessonId] = useState<string>(
+    initialLocation.route === 'lesson' && initialLocation.id ? initialLocation.id : ALL_LESSONS[0].id,
+  );
+  const [activeTopicId, setActiveTopicId] = useState<string>(
+    initialLocation.route === 'topic' && initialLocation.id ? initialLocation.id : ALL_ROADMAP_TOPICS[0].id,
+  );
   const [activeLabId, setActiveLabId] = useState<LabId>('networking');
   const [labsTrack, setLabsTrack] = useState<'core' | 'cyber' | 'qa'>('core');
   const [practiceLessonId, setPracticeLessonId] = useState<string | null>(null);
   const [practiceDesignLabId, setPracticeDesignLabId] = useState<string | null>(null);
-  const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
+  const [activeCaseId, setActiveCaseId] = useState<string | null>(
+    initialLocation.route === 'case' ? initialLocation.id : null,
+  );
   const [returnCaseId, setReturnCaseId] = useState<string | null>(null);
-  const [activeStudioProjectId, setActiveStudioProjectId] = useState<string | null>(null);
+  const [activeStudioProjectId, setActiveStudioProjectId] = useState<string | null>(
+    initialLocation.route === 'studio-project' ? initialLocation.id : null,
+  );
   const [returnStudioProjectId, setReturnStudioProjectId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const id =
+      route === 'lesson'
+        ? activeLessonId
+        : route === 'topic'
+          ? activeTopicId
+          : route === 'case'
+            ? activeCaseId
+            : route === 'studio-project'
+              ? activeStudioProjectId
+              : null;
+    const nextUrl = buildLocationUrl(route, id);
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (currentUrl !== nextUrl) {
+      window.history.pushState(null, '', nextUrl);
+    }
+  }, [route, activeLessonId, activeTopicId, activeCaseId, activeStudioProjectId]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const { route: nextRoute, id } = readLocationState();
+      setRoute(nextRoute);
+      if (nextRoute === 'lesson' && id) setActiveLessonId(id);
+      if (nextRoute === 'topic' && id) setActiveTopicId(id);
+      if (nextRoute === 'case') setActiveCaseId(id);
+      if (nextRoute === 'studio-project') setActiveStudioProjectId(id);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [practiceTopicId, setPracticeTopicId] = useState<
     'codebase' | 'git' | 'branching' | 'quality' | 'review' | 'testing' | 'api' | 'docs' | 'debugging' | 'refactoring' | 'dependencies' | 'release' | 'cicd' | 'security' | 'collaboration' | 'decisions' | 'maintenance' | null
   >(null);

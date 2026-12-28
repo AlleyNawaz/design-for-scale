@@ -210,6 +210,7 @@ describe('assessment journeys', () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(within(screen.getByRole('navigation', { name: 'Primary navigation' })).getByRole('button', { name: 'Practice' }));
+    await user.click(within(screen.getByRole('navigation', { name: 'Primary navigation' })).getByRole('menuitem', { name: /Practice Hub/ }));
     expect(await screen.findByRole('heading', { name: 'Practice' })).toBeInTheDocument();
     expect(screen.queryByText(/sign in|log in|create an account/i)).not.toBeInTheDocument();
   });

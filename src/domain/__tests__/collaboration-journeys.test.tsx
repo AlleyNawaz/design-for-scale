@@ -37,7 +37,8 @@ describe('collaborative learning journeys', () => {
     const user = userEvent.setup();
     render(<App />);
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
-    await user.click(within(nav).getByRole('button', { name: 'Collab' }));
+    await user.click(within(nav).getByRole('button', { name: 'Explore' }));
+    await user.click(within(nav).getByRole('menuitem', { name: /Collaboration/ }));
     expect(await screen.findByRole('heading', { name: 'Collaborative engineering learning' })).toBeInTheDocument();
     expect(screen.getByText(/not a community/i)).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Study groups' }));
